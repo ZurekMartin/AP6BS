@@ -1,0 +1,38 @@
+{
+  "name": "ap6bs",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "emulators": "firebase emulators:start",
+    "emulators:start": "firebase emulators:start --only functions,firestore,storage,auth --import .firebase/localdb --project default",
+    "emulators:export": "firebase emulators:export --force .firebase/localdb/ --project default",
+    "emulators:kill": "kill-port --ports 4000 8080 8090 5001 9090"
+  },
+  "dependencies": {
+    "@headlessui/react": "^2.2.0",
+    "@heroicons/react": "^2.2.0",
+    "@xata.io/client": "^0.0.0-next.v93343b9646f57a1e5c51c35eccf0767c2bb80baa",
+    "firebase": "^11.3.1",
+    "firebase-admin": "^13.1.0",
+    "i18next": "^24.2.2",
+    "next": "15.1.7",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-i18next": "^15.4.1"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "15.1.7",
+    "postcss": "^8",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5"
+  }
+}

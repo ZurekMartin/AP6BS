@@ -1,0 +1,43 @@
+export const profileFields = [
+    { label: "settings.email", field: 'email' },
+    { label: "settings.username", field: 'username' },
+    { label: "settings.name", field: 'name' },
+    { label: "settings.surname", field: 'surname' },
+    { label: "settings.localization", field: 'localization' },
+];
+
+export const localizations = [
+    { value: 'cs', label: 'CZ' },
+    { value: 'en', label: 'EN' }
+]
+
+export const dashboardFaq = [
+
+]
+
+export const plannerFaq = [
+
+]
+
+export const dataFaq = [
+
+]
+
+export const settingsFaq = [
+    {
+      question: "Jak mohu změnit své uživatelské jméno?",
+      answer: "Uživatelské jméno můžete změnit kliknutím na ikonu editovat vedle svého jména.",
+    },
+    {
+      question: "Jak mohu změnit své jméno?",
+      answer: "Jméno můžete změnit kliknutím na ikonu editovat vedle svého jména.",
+    },
+    {
+      question: "Jak mohu změnit své příjmení?",
+      answer: "Příjmení můžete změnit kliknutím na ikonu editovat vedle svého příjmení.",
+    },
+    {
+      question: "Jak mohu změnit jazyk aplikace?",
+      answer: "Jazyk můžete změnit kliknutím na ikonu editovat vedle lokalizace a vyberte si požadovaný jazyk z nabídky.",
+    },
+]

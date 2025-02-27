@@ -1,0 +1,9 @@
+export type NavigationItem = {
+    name: string
+    href: string
+    current: boolean
+}
+
+export type ErrorNotificationProps = {
+    message: string | null;
+}

@@ -1,0 +1,58 @@
+{
+  "loading": "Načítání",
+  "update": "Aktualizovat",
+  "save": "Uložit",
+  "navigation": {
+    "dashboard": "Hlavní stránka",
+    "planner": "Plánovač",
+    "data": "Data",
+    "settings": "Nastavení",
+    "signOut": "Odhlásit se",
+    "login": "Přihlásit se",
+    "register": "Registrovat",
+    "openMainMenu": "Otevřít hlavní menu"
+  },
+  "error": {
+    "title": "Chyba",
+    "wrongEmail": "Neplatný email",
+    "wrongPassword": "Neplatné heslo",
+    "emailInUse": "Email je již použit",
+    "loginError": "Chyba při přihlášení",
+    "updateError": "Chyba při aktualizaci",
+    "fetchError": "Chyba při načítání"
+  },
+  "dashboard": {
+  },
+  "planner": {
+  },
+  "data": {
+  },
+  "settings": {
+    "profile": "Profil",
+    "email": "Email",
+    "username": "Uživatelské jméno",
+    "name": "Jméno",
+    "surname": "Příjmení",
+    "localization": "Lokalizace",
+    "history": "Historie",
+    "deleteAll": "Smazat vše",
+    "delete": "Smazat",
+    "faq": "Časté otázky"
+  },
+  "login": {
+    "title": "Přihlásit se",
+    "email": "Email",
+    "password": "Heslo",
+    "login": "Přihlásit se",
+    "loggingIn": "Přihlašuji se...",
+    "noAccount": "Nemáte ještě účet?"
+  },
+  "register": {
+    "title": "Registrovat",
+    "email": "Email",
+    "password": "Heslo",
+    "register": "Registrovat",
+    "registering": "Registruji se...",
+    "alreadyAccount": "Máte již účet?"
+  }
+}

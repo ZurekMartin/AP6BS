@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "prod": "ap6bs",
+    "default": "ap6bs"
+  }
+}
