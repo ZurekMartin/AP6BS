@@ -22,6 +22,12 @@
     "fetchError": "Chyba při načítání"
   },
   "dashboard": {
+    "title": "Hlavní stránka",
+    "hero": "Bakalářská práce <br /> z předmětu AP6BS",
+    "description": "Tato webová aplikace je implementací tématu 'Analýza vlivu vnějších podmínek na vlastnosti optických vláken a návrh aplikace pro optimální instalaci'. Obsahuje grafické zobrazení experimentálních dat a možnost uživatelsky nastavitelného účtu.",
+    "plannerButton": "Plánovač",
+    "dataButton": "Naměřená data",
+    "faq": "Časté otázky"
   },
   "planner": {
   },

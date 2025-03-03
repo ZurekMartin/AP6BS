@@ -9,6 +9,7 @@ import { onAuthStateChanged, User } from "firebase/auth";
 import { auth } from "./lib/firebase";
 import { useRouter, usePathname } from "next/navigation";
 import Loading from "./components/loading";
+import "./lib/i18n";
 
 const inter = Inter({ subsets: ["latin"] });
 

@@ -357,7 +357,7 @@ export default function SettingsPage() {
 
             <div id="faq">
               <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{t("settings.faq")}</h2>
-              <dl className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
+              <dl className="px-4 mb-6 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
                 {settingsFaq.map(({ question, answer }, index) => (
                   <div key={index} className="py-6">
                     <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>

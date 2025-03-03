@@ -10,6 +10,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Image from 'next/image'
 import ErrorNotification from './errorNotification'
+import Link from 'next/link'
 
 export default function Header() {
   const [error, setError] = useState("");
@@ -36,20 +37,22 @@ export default function Header() {
           <div className="flex h-16 justify-between">
             <div className="flex">
               <div className="flex shrink-0 items-center">
-                <Image
-                  alt="Your Company"
-                  src="https://tailwindui.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600"
-                  className="block h-8 w-auto lg:hidden"
-                  width={32}
-                  height={32}
-                />
-                <Image
-                  alt="Your Company"
-                  src="https://tailwindui.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600"
-                  className="hidden h-8 w-auto lg:block"
-                  width={32}
-                  height={32}
-                />
+                <Link href="/dashboard">
+                  <Image
+                    alt="Your Company"
+                    src="https://tailwindui.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600"
+                    className="block h-8 w-auto lg:hidden"
+                    width={32}
+                    height={32}
+                  />
+                  <Image
+                    alt="Your Company"
+                    src="https://tailwindui.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600"
+                    className="hidden h-8 w-auto lg:block"
+                    width={32}
+                    height={32}
+                  />
+                </Link>
               </div>
               <div className="hidden sm:-my-px sm:ml-6 sm:flex sm:space-x-8">
                 {navigation.map((item) => (

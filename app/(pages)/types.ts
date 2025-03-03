@@ -4,7 +4,7 @@ export interface UserData {
     email: string
     username?: string
     localization?: string
-  }
+}
 
 export interface HistoryData {
     id: string

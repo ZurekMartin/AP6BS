@@ -115,7 +115,7 @@ export default function LoginPage() {
                       type="submit"
                       className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm/6 font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                     >
-                      {isLoading ? t("auth.registering") : t("auth.register")}
+                      {isLoading ? t("register.registering") : t("register.register")}
                     </button>
                   </div>
                 </form>
@@ -132,8 +132,8 @@ export default function LoginPage() {
         </div>
         <div className="relative hidden w-0 flex-1 lg:block">
           <Image
-              src="/images/login-background.jpg"
-              alt="Login Background"
+              src="/images/register-background.jpg"
+              alt="Register Background"
               width={1920}
               height={1080}
             />
