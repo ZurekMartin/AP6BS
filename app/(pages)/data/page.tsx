@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Line } from 'react-chartjs-2';
 import {
@@ -24,7 +24,6 @@ ChartJS.register(
   Legend
 );
 
-// Hardcoded data pro měření optického vlákna
 const measurementData = [
   { radius: 5, voltage: 4.8 },
   { radius: 10, voltage: 4.5 },

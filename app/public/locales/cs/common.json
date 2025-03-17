@@ -30,6 +30,15 @@
     "faq": "Časté otázky"
   },
   "planner": {
+    "showGrid": "Zobrazit mřížku",
+    "window": "Okno",
+    "door": "Dveře",
+    "fiberStart": "Start vlákna",
+    "fiberEnd": "Konec vlákna",
+    "servicePoint": "Služební bod",
+    "wall": "Stěna",
+    "erase": "Smazat",
+    "planFiber": "Naplánovat trasu"
   },
   "data": {
   },

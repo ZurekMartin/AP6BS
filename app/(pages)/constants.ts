@@ -1,15 +1,6 @@
-export const profileFields = [
-    { label: "settings.email", field: 'email' },
-    { label: "settings.username", field: 'username' },
-    { label: "settings.name", field: 'name' },
-    { label: "settings.surname", field: 'surname' },
-    { label: "settings.localization", field: 'localization' },
-];
-
-export const localizations = [
-    { value: 'cs', label: 'CZ' },
-    { value: 'en', label: 'EN' }
-];
+export const GRID_SIZE = 16;
+export const CANVAS_WIDTH = 800;
+export const CANVAS_HEIGHT = 600;
 
 export const dashboardFaq = [
   {
@@ -55,4 +46,17 @@ export const settingsFaq = [
       question: "Jak mohu změnit jazyk aplikace?",
       answer: "Jazyk můžete změnit kliknutím na ikonu editovat vedle lokalizace a vyberte si požadovaný jazyk z nabídky.",
     },
+];
+
+export const profileFields = [
+  { label: "settings.email", field: 'email' },
+  { label: "settings.username", field: 'username' },
+  { label: "settings.name", field: 'name' },
+  { label: "settings.surname", field: 'surname' },
+  { label: "settings.localization", field: 'localization' },
+];
+
+export const localizations = [
+  { value: 'cs', label: 'CZ' },
+  { value: 'en', label: 'EN' }
 ];
