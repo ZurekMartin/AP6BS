@@ -1,5 +1,5 @@
-import { ObjectType, ObjectConfig } from '../types';
-import { GRID_SIZE } from '../constants';
+import { ObjectType, ObjectConfig } from '../(pages)/types';
+import { GRID_SIZE } from '../(pages)/constants';
 
 export const OBJECT_CONFIGS: Record<ObjectType, ObjectConfig> = {
   [ObjectType.WINDOW]: {

@@ -6,10 +6,11 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { GridObject, ObjectType, Point } from '../types';
 import { CANVAS_WIDTH, CANVAS_HEIGHT, GRID_SIZE } from '../constants';
-import { DEFAULT_ROUTING_CONFIG, RoutingConfig } from '../config/routing';
+import { DEFAULT_ROUTING_CONFIG, RoutingConfig } from '../../config/routing';
 import { GridManager } from '../../utils/gridUtils';
 import { PathFinder } from '../../utils/pathUtils';
 import { GridRenderer } from '../../utils/renderUtils';
+import { getAuth } from 'firebase/auth';
 
 export default function PlannerPage() {
   const { t } = useTranslation();
@@ -28,6 +29,16 @@ export default function PlannerPage() {
   const rendererRef = useRef<GridRenderer | null>(null);
   const [isErasing, setIsErasing] = useState(false);
   const [lastErasePoint, setLastErasePoint] = useState<Point | null>(null);
+  const [planName, setPlanName] = useState('');
+  const [savedPlans, setSavedPlans] = useState<Array<{id: string, name: string, date: string, image: string, settings?: string}>>([]);
+  const [selectedPlan, setSelectedPlan] = useState<string>('');
+  const [isExporting, setIsExporting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const auth = getAuth();
+  
+  useEffect(() => {
+    fetchSavedPlans();
+  }, []);
 
   useEffect(() => {
     document.title = t("navigation.planner");
@@ -54,6 +65,147 @@ export default function PlannerPage() {
   useEffect(() => {
     drawAll();
   }, [showGrid, currentPoint, fiberPaths]);
+
+  const fetchSavedPlans = async () => {
+    try {
+      const userEmail = auth.currentUser?.email;
+      if (!userEmail) {
+        return;
+      }
+
+      const response = await fetch(`/api/planner?email=${encodeURIComponent(userEmail)}`);
+      if (!response.ok) {
+        throw new Error('Chyba při načítání plánů');
+      }
+
+      const data = await response.json();
+      setSavedPlans(data);
+    } catch (error) {
+      setError('Chyba při načítání plánů');
+    }
+  };
+
+  const exportPlan = async () => {
+    try {
+      const userEmail = auth.currentUser?.email;
+      if (!userEmail) {
+        setError('Uživatel není přihlášen');
+        return;
+      }
+
+      if (!planName.trim()) {
+        setError('Zadejte název plánu');
+        return;
+      }
+
+      setIsExporting(true);
+
+      const planData = JSON.stringify(objects);
+      const settingsData = JSON.stringify(routingConfig);
+
+      let previewImage = '';
+      try {
+        if (canvasRef.current) {
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = 200;
+          tempCanvas.height = 150;
+          const tempCtx = tempCanvas.getContext('2d');
+          
+          if (tempCtx) {
+            tempCtx.fillStyle = '#ffffff';
+            tempCtx.fillRect(0, 0, 200, 150);
+            
+            const scaleX = 200 / CANVAS_WIDTH;
+            const scaleY = 150 / CANVAS_HEIGHT;
+            tempCtx.scale(scaleX, scaleY);
+            
+            const tempRenderer = new GridRenderer(tempCtx);
+            objects.forEach(obj => {
+              tempRenderer.drawObject(obj);
+            });
+            
+            previewImage = tempCanvas.toDataURL('image/png');
+          }
+        }
+      } catch (previewError) {
+        setError('Chyba při vytváření náhledu');
+      }
+
+      const response = await fetch('/api/planner', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: userEmail,
+          name: planName,
+          image: planData,
+          settings: settingsData,
+          preview: previewImage
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        if (response.status === 409) {
+          setError('Plán s tímto názvem již existuje');
+        } else if (response.status === 503) {
+          setError('Databáze není dostupná');
+        } else {
+          setError(errorData.error || 'Chyba při ukládání plánu');
+        }
+        return;
+      }
+
+      await fetchSavedPlans();
+      setError(null);
+      setPlanName('');
+    } catch (error) {
+      setError('Chyba při ukládání plánu');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const loadSelectedPlan = (planId?: string) => {
+    try {
+      const id = planId || selectedPlan;
+      if (!id) {
+        setError('Vyberte plán k načtení');
+        return;
+      }
+
+      const plan = savedPlans.find(p => p.id === id);
+      if (!plan) {
+        setError('Vybraný plán nebyl nalezen');
+        return;
+      }
+
+      const planObjects = JSON.parse(plan.image) as GridObject[];
+      
+      setObjects(planObjects);
+      
+      if (plan.settings) {
+        try {
+          const settings = JSON.parse(plan.settings) as RoutingConfig;
+          setRoutingConfig(settings);
+        } catch (e) {
+          setRoutingConfig(DEFAULT_ROUTING_CONFIG);
+        }
+      } else {
+        setRoutingConfig(DEFAULT_ROUTING_CONFIG);
+      }
+      
+      setFiberPaths([]);
+      setError(null);
+    } catch (error) {
+      setError('Chyba při načítání plánu');
+    }
+  };
+
+  const clearFiberPaths = () => {
+    setFiberPaths([]);
+  };
 
   const drawAll = () => {
     const ctx = canvasRef.current?.getContext('2d');
@@ -86,13 +238,11 @@ export default function PlannerPage() {
     
     const startObjects = objects.filter(obj => obj.type === 'fiberStart');
     if (startObjects.length !== 1) {
-      console.warn("Musí být přesně jeden počáteční bod vlákna.");
       return;
     }
     
     const endObjects = objects.filter(obj => obj.type === 'fiberEnd');
     if (endObjects.length === 0) {
-      console.warn("Nejsou definovány žádné koncové body vláken.");
       return;
     }
     
@@ -387,117 +537,202 @@ export default function PlannerPage() {
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="flex flex-col items-center p-4">
-        <canvas
-          ref={canvasRef}
-          width={CANVAS_WIDTH}
-          height={CANVAS_HEIGHT}
-          className={`border bg-white ${selectedTool === 'erase' ? 'cursor-eraser' : 'cursor-crosshair'}`}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
-        />
-        <div className="mt-4 flex gap-4">
-          <label className="flex items-center">
-            <input 
-              type="checkbox" 
-              checked={showGrid} 
-              onChange={() => setShowGrid(!showGrid)} 
-              className="mr-2" 
-            />
-            {t('planner.showGrid')}
-          </label>
-        </div>
-        <div className="mt-4 flex flex-col gap-4">
-          <div className="flex gap-2 items-center">
-            <span className="font-bold">Vložení objektů:</span>
-            <button
-              onClick={() => setSelectedTool('window')}
-              className={`px-4 py-2 ${selectedTool === 'window' ? 'bg-blue-500' : 'bg-gray-200'} text-${selectedTool === 'window' ? 'white' : 'black'} rounded`}
-            >
-              {t('planner.window')}
-            </button>
-            <button
-              onClick={() => setSelectedTool('door')}
-              className={`px-4 py-2 ${selectedTool === 'door' ? 'bg-blue-500' : 'bg-gray-200'} text-${selectedTool === 'door' ? 'white' : 'black'} rounded`}
-            >
-              {t('planner.door')}
-            </button>
-            <button
-              onClick={() => setSelectedTool('servicePoint')}
-              className={`px-4 py-2 ${selectedTool === 'servicePoint' ? 'bg-blue-500' : 'bg-gray-200'} text-${selectedTool === 'servicePoint' ? 'white' : 'black'} rounded`}
-            >
-              {t('planner.servicePoint')}
-            </button>
-            <button
-              onClick={() => setSelectedTool('fiberStart')}
-              className={`px-4 py-2 ${selectedTool === 'fiberStart' ? 'bg-blue-500' : 'bg-gray-200'} text-${selectedTool === 'fiberStart' ? 'white' : 'black'} rounded`}
-            >
-              {t('planner.fiberStart')}
-            </button>
-            <button
-              onClick={() => setSelectedTool('fiberEnd')}
-              className={`px-4 py-2 ${selectedTool === 'fiberEnd' ? 'bg-blue-500' : 'bg-gray-200'} text-${selectedTool === 'fiberEnd' ? 'white' : 'black'} rounded`}
-            >
-              {t('planner.fiberEnd')}
-            </button>
-          </div>
-          
-          <div className="flex gap-2 items-center">
-            <span className="font-bold">Kreslení:</span>
-            <button
-              onClick={() => setSelectedTool('wall')}
-              className={`px-4 py-2 ${selectedTool === 'wall' ? 'bg-blue-500' : 'bg-gray-200'} text-${selectedTool === 'wall' ? 'white' : 'black'} rounded`}
-            >
-              {t('planner.wall')}
-            </button>
-            <button
-              onClick={() => setSelectedTool('erase')}
-              className={`px-4 py-2 ${selectedTool === 'erase' ? 'bg-blue-500' : 'bg-gray-200'} text-${selectedTool === 'erase' ? 'white' : 'black'} rounded`}
-            >
-              {t('planner.erase')}
-            </button>
-          </div>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Levý sloupec - grid (2/3) */}
+          <div className="lg:col-span-2 flex flex-col gap-6">
+            <div className="bg-white rounded-lg shadow-md overflow-hidden relative">
+              <canvas
+                ref={canvasRef}
+                width={CANVAS_WIDTH}
+                height={CANVAS_HEIGHT}
+                className={`w-full ${selectedTool === 'erase' ? 'cursor-eraser' : 'cursor-crosshair'}`}
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseUp={handleMouseUp}
+                onMouseLeave={handleMouseUp}
+              />
+              
+              {/* Plovoucí widget pro zobrazení mřížky v pravém dolním rohu */}
+              <div className="absolute bottom-4 right-4">
+                <div className="bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-md border border-gray-200 flex items-center">
+                  <input 
+                    type="checkbox" 
+                    id="showGrid"
+                    checked={showGrid} 
+                    onChange={() => setShowGrid(!showGrid)} 
+                    className="mr-2 w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500" 
+                  />
+                  <label htmlFor="showGrid" className="text-sm font-medium text-gray-900">
+                    {t('planner.grid')}
+                  </label>
+                </div>
+              </div>
+            </div>
 
-          <div className="mt-4 flex flex-col gap-4">
-            <h2 className="font-bold">Objekty, kterými může vlákno projít</h2>
-            <div className="flex flex-col gap-2">
-              <label>
-                <input 
-                  type="checkbox" 
-                  checked={routingConfig.allowThroughDoors}
-                  onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughDoors: e.target.checked }))}
-                /> Dveře
-              </label>
-              <label>
-                <input 
-                  type="checkbox" 
-                  checked={routingConfig.allowThroughWindows}
-                  onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughWindows: e.target.checked }))}
-                /> Okna
-              </label>
-              <label>
-                <input 
-                  type="checkbox" 
-                  checked={routingConfig.allowThroughServicePoints}
-                  onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughServicePoints: e.target.checked }))}
-                /> Servisní body
-              </label>
+            {/* Správa plánů - nyní pod gridem */}
+            <div className="bg-white rounded-lg shadow-md p-4">
+              <h2 className="font-bold text-lg mb-3">{t('planner.planManagement')}</h2>
+              
+              {error && (
+                <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                  {error}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={planName}
+                  onChange={(e) => setPlanName(e.target.value)}
+                  placeholder={t('planner.planName')}
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+                <button
+                  onClick={exportPlan}
+                  disabled={isExporting}
+                  className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md transition-colors duration-200 disabled:bg-blue-300 disabled:cursor-not-allowed"
+                >
+                  {isExporting ? t('loading') : t('planner.exportPlan')}
+                </button>
+
+                {savedPlans.length > 0 && (
+                  <select
+                    value={selectedPlan}
+                    onChange={(e) => {
+                      setSelectedPlan(e.target.value);
+                      if (e.target.value) {
+                        loadSelectedPlan(e.target.value);
+                      }
+                    }}
+                    className="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    <option value="">{t('planner.selectPlan')}</option>
+                    {savedPlans.map((plan) => (
+                      <option key={plan.id} value={plan.id}>
+                        {plan.name} ({new Date(plan.date).toLocaleDateString()})
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="flex gap-2 items-center">
-            <span className="font-bold">Plánování:</span>
-            <button
-              onClick={findAllFiberPaths}
-              className="px-4 py-2 bg-green-500 text-white rounded"
-            >
-              {t('planner.planFiber')}
-            </button>
+          {/* Pravý sloupec - nastavení (1/3) */}
+          <div className="lg:col-span-1 space-y-6">
+            {/* Vložení objektů */}
+            <div className="bg-white rounded-lg shadow-md p-4">
+              <h2 className="font-bold text-lg mb-3">{t('planner.insertObjects')}</h2>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => setSelectedTool('window')}
+                  className={`px-4 py-2 ${selectedTool === 'window' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-md transition-colors duration-200`}
+                >
+                  {t('planner.window')}
+                </button>
+                <button
+                  onClick={() => setSelectedTool('door')}
+                  className={`px-4 py-2 ${selectedTool === 'door' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-md transition-colors duration-200`}
+                >
+                  {t('planner.door')}
+                </button>
+                <button
+                  onClick={() => setSelectedTool('servicePoint')}
+                  className={`px-4 py-2 ${selectedTool === 'servicePoint' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-md transition-colors duration-200`}
+                >
+                  {t('planner.servicePoint')}
+                </button>
+                <button
+                  onClick={() => setSelectedTool('fiberStart')}
+                  className={`px-4 py-2 ${selectedTool === 'fiberStart' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-md transition-colors duration-200`}
+                >
+                  {t('planner.fiberStart')}
+                </button>
+                <button
+                  onClick={() => setSelectedTool('fiberEnd')}
+                  className={`px-4 py-2 ${selectedTool === 'fiberEnd' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-md transition-colors duration-200`}
+                >
+                  {t('planner.fiberEnd')}
+                </button>
+                <div className="flex">
+                  <button
+                    onClick={() => {
+                      setSelectedTool('wall');
+                      setIsErasing(false);
+                    }}
+                    className={`flex-1 px-4 py-2 border-r ${selectedTool === 'wall' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-l-md transition-colors duration-200`}
+                  >
+                    {t('planner.wall')}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setSelectedTool('erase');
+                      setIsDrawing(false);  
+                    }}
+                    className={`flex-1 px-4 py-2 ${selectedTool === 'erase' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-r-md transition-colors duration-200`}
+                  >
+                    {t('planner.erase')}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Nastavení omezení vlákna */}
+            <div className="bg-white rounded-lg shadow-md p-4">
+              <h2 className="font-bold text-lg mb-3">{t('planner.fiberRestriction')}</h2>
+              <div className="space-y-2">
+                <label className="flex items-center space-x-2">
+                  <input 
+                    type="checkbox" 
+                    checked={routingConfig.allowThroughDoors}
+                    onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughDoors: e.target.checked }))}
+                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                  /> 
+                  <span>{t('planner.door')}</span>
+                </label>
+                <label className="flex items-center space-x-2">
+                  <input 
+                    type="checkbox" 
+                    checked={routingConfig.allowThroughWindows}
+                    onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughWindows: e.target.checked }))}
+                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                  /> 
+                  <span>{t('planner.window')}</span>
+                </label>
+                <label className="flex items-center space-x-2">
+                  <input 
+                    type="checkbox" 
+                    checked={routingConfig.allowThroughServicePoints}
+                    onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughServicePoints: e.target.checked }))}
+                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                  /> 
+                  <span>{t('planner.servicePoint')}</span>
+                </label>
+              </div>
+            </div>
+
+            {/* Plánování */}
+            <div className="bg-white rounded-lg shadow-md p-4">
+              <h2 className="font-bold text-lg mb-3">{t('planner.planning')}</h2>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={findAllFiberPaths}
+                  className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md transition-colors duration-200"
+                >
+                  {t('planner.planFiber')}
+                </button>
+                <button
+                  onClick={clearFiberPaths}
+                  className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-md transition-colors duration-200"
+                >
+                  {t('planner.clearFiberPaths')}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </DndProvider>
   );
-};
+}

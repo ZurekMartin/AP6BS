@@ -1,8 +1,8 @@
 import { GridObject, ObjectType } from '../(pages)/types';
 import { GRID_SIZE } from '../(pages)/constants';
-import { OBJECT_CONFIGS } from '../(pages)/config/objects';
+import { OBJECT_CONFIGS } from '../config/objects';
 import { getObjectBounds } from './objectUtils';
-import { RoutingConfig } from '../(pages)/config/routing';
+import { RoutingConfig } from '../config/routing';
 
 export class GridManager {
   private grid: boolean[][];
@@ -36,34 +36,36 @@ export class GridManager {
       }
     }
 
-    for (const obj of objects) {
-      if (obj.type === ObjectType.WALL) {
-        this.updateWall(obj);
-      }
+    const walls = objects.filter(obj => obj.type === ObjectType.WALL);
+    const windows = objects.filter(obj => obj.type === ObjectType.WINDOW);
+    const doors = objects.filter(obj => obj.type === ObjectType.DOOR);
+    const servicePoints = objects.filter(obj => obj.type === ObjectType.SERVICE_POINT);
+    const fiberPoints = objects.filter(obj => obj.type === ObjectType.FIBER_START || obj.type === ObjectType.FIBER_END);
+
+    for (const obj of walls) {
+      this.updateWall(obj);
     }
 
-    for (const obj of objects) {
-      if (obj.type === ObjectType.WINDOW) {
+    if (!this.routingConfig.allowThroughWindows) {
+      for (const obj of windows) {
         this.updateWindow(obj);
       }
     }
 
-    for (const obj of objects) {
-      if (obj.type === ObjectType.DOOR) {
+    if (!this.routingConfig.allowThroughDoors) {
+      for (const obj of doors) {
         this.updateDoor(obj);
       }
     }
 
-    for (const obj of objects) {
-      if (obj.type === ObjectType.SERVICE_POINT) {
+    if (!this.routingConfig.allowThroughServicePoints) {
+      for (const obj of servicePoints) {
         this.updateServicePoint(obj);
       }
     }
 
-    for (const obj of objects) {
-      if (obj.type === ObjectType.FIBER_START || obj.type === ObjectType.FIBER_END) {
-        this.updateFiberPoint(obj);
-      }
+    for (const obj of fiberPoints) {
+      this.updateFiberPoint(obj);
     }
   }
 

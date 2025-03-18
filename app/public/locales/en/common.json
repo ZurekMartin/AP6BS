@@ -30,15 +30,24 @@
     "faq": "Časté otázky"
   },
   "planner": {
-    "showGrid": "Zobrazit mřížku",
+    "grid": "Mřížka",
+    "insertObjects": "Editační režim",
     "window": "Okno",
     "door": "Dveře",
+    "servicePoint": "Servisní průchod",
     "fiberStart": "Start vlákna",
     "fiberEnd": "Konec vlákna",
-    "servicePoint": "Služební bod",
     "wall": "Stěna",
     "erase": "Smazat",
-    "planFiber": "Naplánovat trasu"
+    "fiberRestriction": "Omezení pro trasování vlákna",
+    "planning": "Plánování",
+    "planFiber": "Naplánovat trasu",
+    "clearFiberPaths": "Vyčistit trasy",
+    "planManagement": "Správa plánů",
+    "planName": "Název plánu",
+    "exportPlan": "Exportovat plán",
+    "selectPlan": "Načíst plán",
+    "loadPlan": "Načíst plán"
   },
   "data": {
   },
@@ -52,6 +61,7 @@
     "history": "Historie",
     "deleteAll": "Smazat vše",
     "delete": "Smazat",
+    "noPreview": "Bez náhledu",
     "faq": "Časté otázky"
   },
   "login": {

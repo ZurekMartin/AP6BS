@@ -1,6 +1,6 @@
 import { Point } from '../(pages)/types';
 import { GRID_SIZE } from '../(pages)/constants';
-import { RoutingConfig } from '../(pages)/config/routing';
+import { RoutingConfig } from '../config/routing';
 
 interface PathNode {
   x: number;
@@ -139,16 +139,6 @@ export class PathFinder {
       if (dx !== 0 && dy !== 0) {
         const canMoveDiagonally = this.grid[node.y + dy][node.x] && this.grid[node.y][node.x + dx];
         if (!canMoveDiagonally) {
-          continue;
-        }
-      }
-
-      if (node.parent && node.direction) {
-        const newDirection = { x: dx, y: dy };
-        const angle = this.calculateAngle(node.direction, newDirection);
-        const bendRadius = this.routingConfig.bendRadius / GRID_SIZE;
-        
-        if (angle > 90 && bendRadius < 1) {
           continue;
         }
       }

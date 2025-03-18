@@ -1,6 +1,6 @@
 import { Point, GridObject } from '../(pages)/types';
 import { GRID_SIZE } from '../(pages)/constants';
-import { OBJECT_CONFIGS } from '../(pages)/config/objects';
+import { OBJECT_CONFIGS } from '../config/objects';
 
 export const snapToGridCenter = (x: number, y: number): Point => ({
   x: Math.floor(x / GRID_SIZE) * GRID_SIZE + GRID_SIZE / 2,

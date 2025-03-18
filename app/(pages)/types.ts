@@ -36,6 +36,7 @@ export interface HistoryData {
     date: string
     name: string
     image: string
+    preview?: string
 }
 
 export interface ObjectConfig {

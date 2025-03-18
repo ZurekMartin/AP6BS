@@ -1,5 +1,5 @@
 import { GridObject, Point } from '../(pages)/types';
-import { OBJECT_CONFIGS } from '../(pages)/config/objects';
+import { OBJECT_CONFIGS } from '../config/objects';
 import { GRID_SIZE } from '../(pages)/constants';
 import { getObjectBounds } from './objectUtils';
 

@@ -35,7 +35,8 @@ export async function GET(request: Request) {
       id: record.xata_id,
       date: record.xata_createdat,
       name: record.name,
-      image: record.image
+      image: record.image || '',
+      preview: record.preview || ''
     }));
 
     return NextResponse.json({ user: userData, history: historyData }, { status: 200 })

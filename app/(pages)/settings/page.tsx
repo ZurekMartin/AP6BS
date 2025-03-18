@@ -24,6 +24,11 @@ export default function SettingsPage() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const { t } = useTranslation("");
 
+  const isValidImageData = (data: string | undefined | null): boolean => {
+    if (!data) return false;
+    return data.startsWith('data:image/') && data.includes('base64,');
+  };
+
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     const year = date.getFullYear();
@@ -295,7 +300,7 @@ export default function SettingsPage() {
                 </button>
               </h2>
               <dl className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
-                {historyData.map(({ id, date, name, image }, index) => (
+                {historyData.map(({ id, date, name, preview, image }, index) => (
                   <div key={index} className="py-6 flex justify-between items-center">
                     <div className="flex-1">
                       <span className="text-gray-500">{formatDate(date)}</span>
@@ -338,7 +343,27 @@ export default function SettingsPage() {
                       )}
                     </div>
                     <div className="flex-1">
-                      <img src={image} alt={name} className="w-10 h-10 rounded-full" />
+                      {isValidImageData(preview) ? (
+                        <img 
+                          src={preview} 
+                          alt={name} 
+                          className="w-16 h-12 rounded object-cover border border-gray-200" 
+                          onError={(e) => {
+                            console.error("Chyba při načítání náhledu:", preview?.substring(0, 30) + "...");
+                            e.currentTarget.style.display = 'none';
+                            e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                          }}
+                        />
+                      ) : (
+                        <div className="w-16 h-12 rounded bg-gray-200 flex items-center justify-center text-xs text-gray-500">
+                          {t("settings.noPreview")}
+                        </div>
+                      )}
+                      {isValidImageData(preview) && (
+                        <div className="hidden w-16 h-12 rounded bg-gray-200 flex items-center justify-center text-xs text-gray-500">
+                          {t("settings.noPreview")}
+                        </div>
+                      )}
                     </div>
                     <div className="flex-1 text-right">
                       <button

@@ -5,7 +5,7 @@ export interface RoutingConfig {
 }
 
 export const DEFAULT_ROUTING_CONFIG: RoutingConfig = {
-  allowThroughDoors: false,
-  allowThroughWindows: false,
+  allowThroughDoors: true,
+  allowThroughWindows: true,
   allowThroughServicePoints: true,
 }; 
