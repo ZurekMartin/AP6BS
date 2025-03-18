@@ -6,11 +6,14 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { GridObject, ObjectType, Point } from '../types';
 import { CANVAS_WIDTH, CANVAS_HEIGHT, GRID_SIZE } from '../constants';
-import { DEFAULT_ROUTING_CONFIG, RoutingConfig } from '../../config/routing';
-import { GridManager } from '../../utils/gridUtils';
-import { PathFinder } from '../../utils/pathUtils';
-import { GridRenderer } from '../../utils/renderUtils';
+import { 
+  DEFAULT_ROUTING_CONFIG, RoutingConfig, GridManager, 
+  PathFinder, GridRenderer, snapToGridCenter, distanceToLine, 
+  OBJECT_CONFIGS
+} from './utils';
 import { getAuth } from 'firebase/auth';
+import { Combobox, ComboboxButton, ComboboxOption, ComboboxOptions } from '@headlessui/react';
+import { CheckIcon, ChevronUpDownIcon, TrashIcon } from '@heroicons/react/20/solid';
 
 export default function PlannerPage() {
   const { t } = useTranslation();
@@ -266,87 +269,8 @@ export default function PlannerPage() {
     setFiberPaths(paths);
   };
 
-  const snapToGridCenter = (x: number, y: number): Point => {
-    return {
-      x: Math.floor(x / GRID_SIZE) * GRID_SIZE + GRID_SIZE / 2,
-      y: Math.floor(y / GRID_SIZE) * GRID_SIZE + GRID_SIZE / 2
-    };
-  };
-
-  const distanceToLine = (point: Point, lineStart: Point, lineEnd: Point) => {
-    const A = point.x - lineStart.x;
-    const B = point.y - lineStart.y;
-    const C = lineEnd.x - lineStart.x;
-    const D = lineEnd.y - lineStart.y;
-    const dot = A * C + B * D;
-    const lenSq = C * C + D * D;
-    let param = -1;
-    if (lenSq !== 0) param = dot / lenSq;
-    let xx, yy;
-    if (param < 0) {
-      xx = lineStart.x;
-      yy = lineStart.y;
-    } else if (param > 1) {
-      xx = lineEnd.x;
-      yy = lineEnd.y;
-    } else {
-      xx = lineStart.x + param * C;
-      yy = lineStart.y + param * D;
-    }
-    const dx = point.x - xx;
-    const dy = point.y - yy;
-    return Math.sqrt(dx * dx + dy * dy);
-  };
-
   const updateObjectOnWall = (x: number, y: number, type: 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd') => {
-    const objectConfig = {
-      'window': { 
-        width: GRID_SIZE * 5, 
-        height: GRID_SIZE, 
-        wallThreshold: GRID_SIZE / 2,
-        usePerpendicularDirection: true,
-        removeExisting: false,
-        eraseRadius: GRID_SIZE * 2.5
-      },
-      'door': { 
-        width: GRID_SIZE * 2 * 2,
-        height: GRID_SIZE * 2,
-        wallThreshold: GRID_SIZE / 2,
-        usePerpendicularDirection: true,
-        removeExisting: false,
-        eraseRadius: GRID_SIZE * 2
-      },
-      'servicePoint': { 
-        width: GRID_SIZE, 
-        height: GRID_SIZE / 2,
-        wallThreshold: GRID_SIZE / 2,
-        usePerpendicularDirection: true, 
-        removeExisting: false,
-        eraseRadius: GRID_SIZE
-      },
-      'fiberStart': {
-        width: GRID_SIZE,
-        height: GRID_SIZE / 2,
-        wallThreshold: 0,
-        usePerpendicularDirection: false,
-        removeExisting: true,
-        eraseRadius: GRID_SIZE
-      },
-      'fiberEnd': {
-        width: GRID_SIZE,
-        height: GRID_SIZE / 2,
-        wallThreshold: 0,
-        usePerpendicularDirection: false,
-        removeExisting: false,
-        eraseRadius: GRID_SIZE
-      },
-      'wall': {
-        wallThreshold: GRID_SIZE / 2,
-        eraseRadius: GRID_SIZE / 2
-      }
-    };
-    
-    const config = objectConfig[type];
+    const config = OBJECT_CONFIGS[type];
     
     if (config.removeExisting) {
       const newObjects = objects.filter(obj => obj.type !== type);
@@ -435,35 +359,14 @@ export default function PlannerPage() {
   };
 
   const eraseObjects = (x: number, y: number) => {
-    const objectConfig = {
-      'window': { 
-        eraseRadius: GRID_SIZE * 2.5
-      },
-      'door': { 
-        eraseRadius: GRID_SIZE * 2
-      },
-      'servicePoint': { 
-        eraseRadius: GRID_SIZE
-      },
-      'fiberStart': {
-        eraseRadius: GRID_SIZE
-      },
-      'fiberEnd': {
-        eraseRadius: GRID_SIZE
-      },
-      'wall': {
-        eraseRadius: GRID_SIZE / 2
-      }
-    };
-
     const newObjects = objects.filter(obj => {
       if (obj.type === 'wall' && obj.x2 !== undefined && obj.y2 !== undefined) {
         const distance = distanceToLine({ x, y }, { x: obj.x, y: obj.y }, { x: obj.x2, y: obj.y2 });
-        return distance > objectConfig.wall.eraseRadius;
+        return distance > OBJECT_CONFIGS.wall.eraseRadius;
       }
       
       const distance = Math.sqrt((obj.x - x) * (obj.x - x) + (obj.y - y) * (obj.y - y));
-      const config = objectConfig[obj.type] || { eraseRadius: GRID_SIZE };
+      const config = OBJECT_CONFIGS[obj.type];
       return distance > config.eraseRadius;
     });
     
@@ -535,6 +438,12 @@ export default function PlannerPage() {
     setLastErasePoint(null);
   };
 
+  const deleteCurrentPlan = () => {
+    setObjects([]);
+    setSelectedPlan('');
+    setFiberPaths([]);
+  };
+
   return (
     <DndProvider backend={HTML5Backend}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
@@ -597,24 +506,41 @@ export default function PlannerPage() {
                 </button>
 
                 {savedPlans.length > 0 && (
-                  <select
-                    value={selectedPlan}
-                    onChange={(e) => {
-                      setSelectedPlan(e.target.value);
-                      if (e.target.value) {
-                        loadSelectedPlan(e.target.value);
-                      }
-                    }}
-                    className="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  >
-                    <option value="">{t('planner.selectPlan')}</option>
-                    {savedPlans.map((plan) => (
-                      <option key={plan.id} value={plan.id}>
-                        {plan.name} ({new Date(plan.date).toLocaleDateString()})
-                      </option>
-                    ))}
-                  </select>
+                  <Combobox value={selectedPlan} onChange={(value) => {
+                    setSelectedPlan(value || '');
+                    if (value) {
+                      loadSelectedPlan(value);
+                    }
+                  }}>
+                    <div className="relative">
+                      <ComboboxButton className="flex items-center justify-between px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full text-left">
+                        <span className="block truncate">
+                          {selectedPlan ? savedPlans.find(plan => plan.id === selectedPlan)?.name : t('planner.selectPlan')}
+                        </span>
+                        <ChevronUpDownIcon className="w-5 h-5 flex-shrink-0" />
+                      </ComboboxButton>
+                      <ComboboxOptions className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black/5 focus:outline-none sm:text-sm">
+                        {savedPlans.map((plan) => (
+                          <ComboboxOption key={plan.id} value={plan.id} className={({ active }) => `cursor-default select-none relative py-2 pl-10 pr-4 ${active ? 'bg-blue-600 text-white' : 'text-gray-900'}`}>
+                            {({ active, selected }) => (
+                              <>
+                                <span className={`block truncate ${selected ? 'font-medium' : 'font-normal'}`}>{plan.name}</span>
+                                {selected && (
+                                  <span className={`absolute inset-y-0 left-0 flex items-center pl-3 text-blue-600`}>
+                                    <CheckIcon className="w-5 h-5" aria-hidden="true" />
+                                  </span>
+                                )}
+                              </>
+                            )}
+                          </ComboboxOption>
+                        ))}
+                      </ComboboxOptions>
+                    </div>
+                  </Combobox>
                 )}
+                <button onClick={deleteCurrentPlan} className="ml-2">
+                  <TrashIcon className="w-5 h-5 text-red-500" />
+                </button>
               </div>
             </div>
           </div>
