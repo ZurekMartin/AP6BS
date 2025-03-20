@@ -100,7 +100,7 @@ export default function DataPage() {
                   <thead>
                     <tr>
                       <th className="bg-gray-50 px-6 py-3 text-left text-sm font-semibold text-gray-900">
-                        {t("data.radiusLabel")} (mm)
+                        {t("data.radiusLabel")} (cm)
                       </th>
                       <th className="bg-gray-50 px-6 py-3 text-left text-sm font-semibold text-gray-900">
                         {t("data.voltageLabel")} (V)

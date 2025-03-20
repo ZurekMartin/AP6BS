@@ -30,6 +30,7 @@
     "faq": "Časté otázky"
   },
   "planner": {
+    "planner": "Plánovač",
     "grid": "Mřížka",
     "insertObjects": "Editační režim",
     "window": "Okno",
@@ -50,6 +51,10 @@
     "loadPlan": "Načíst plán"
   },
   "data": {
+    "task1Title": "Náhodná data pro ilustraci",
+    "radiusLabel": "Poloměr ohybu",
+    "voltageLabel": "Napětí",
+    "chartTitle": "Graf závislosti ilustrativních dat"
   },
   "settings": {
     "profile": "Profil",
@@ -70,7 +75,10 @@
     "password": "Heslo",
     "login": "Přihlásit se",
     "loggingIn": "Přihlašuji se...",
-    "noAccount": "Nemáte ještě účet?"
+    "noAccount": "Nemáte ještě účet?",
+    "wrongPassword": "Neplatné heslo",
+    "wrongEmail": "Neplatný email",
+    "loginError": "Chyba při přihlášení"
   },
   "register": {
     "title": "Registrovat",
@@ -78,6 +86,9 @@
     "password": "Heslo",
     "register": "Registrovat",
     "registering": "Registruji se...",
-    "alreadyAccount": "Máte již účet?"
+    "alreadyAccount": "Máte již účet?",
+    "wrongPassword": "Neplatné heslo",
+    "wrongEmail": "Neplatný email",
+    "emailInUse": "Email je již použit"
   }
 }

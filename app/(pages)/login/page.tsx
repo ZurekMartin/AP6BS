@@ -50,14 +50,14 @@ export default function LoginPage() {
 
   return (
     <>
-      <div className="flex min-h-full flex-1">
+      <div className="flex min-h-full flex-1 items-center justify-center">
         <div className="flex flex-1 flex-col justify-center px-4 py-12 sm:px-6 lg:flex-none lg:px-20 xl:px-24">
           <div className="mx-auto w-full max-w-sm lg:w-96">
             <div>
-              <h2 className="mt-8 text-2xl/9 font-bold tracking-tight text-gray-900">{t("login.title")}</h2>
+              <h2 className="text-2xl/9 font-bold tracking-tight text-gray-900">{t("login.title")}</h2>
             </div>
 
-            <div className="mt-10">
+            <div className="mt-8">
               <div>
                 <form onSubmit={handleLogin} className="space-y-6">
                   <div>
@@ -106,7 +106,7 @@ export default function LoginPage() {
                   </div>
                 </form>
               </div>
-              <div className="mt-10">
+              <div className="mt-8">
                 <p className="text-sm/6 text-gray-500">
                   <a href="/register" className="font-semibold text-indigo-600 hover:text-indigo-500">
                     {t("login.noAccount")}
@@ -115,14 +115,6 @@ export default function LoginPage() {
               </div>
             </div>
           </div>
-        </div>
-        <div className="relative hidden w-0 flex-1 lg:block">
-          <Image
-            src="/images/login-background.jpg"
-            alt="Login Background"
-            width={1920}
-            height={1080}
-          />
         </div>
       </div>
       <ErrorNotification message={error} />

@@ -110,17 +110,13 @@ export default function PlannerPage() {
       try {
         if (canvasRef.current) {
           const tempCanvas = document.createElement('canvas');
-          tempCanvas.width = 200;
-          tempCanvas.height = 150;
+          tempCanvas.width = CANVAS_WIDTH;
+          tempCanvas.height = CANVAS_HEIGHT;
           const tempCtx = tempCanvas.getContext('2d');
           
           if (tempCtx) {
             tempCtx.fillStyle = '#ffffff';
-            tempCtx.fillRect(0, 0, 200, 150);
-            
-            const scaleX = 200 / CANVAS_WIDTH;
-            const scaleY = 150 / CANVAS_HEIGHT;
-            tempCtx.scale(scaleX, scaleY);
+            tempCtx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
             
             const tempRenderer = new GridRenderer(tempCtx);
             objects.forEach(obj => {
@@ -447,213 +443,225 @@ export default function PlannerPage() {
   return (
     <DndProvider backend={HTML5Backend}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Levý sloupec - grid (2/3) */}
-          <div className="lg:col-span-2 flex flex-col gap-6">
-            <div className="bg-white rounded-lg shadow-md overflow-hidden relative">
-              <canvas
-                ref={canvasRef}
-                width={CANVAS_WIDTH}
-                height={CANVAS_HEIGHT}
-                className={`w-full ${selectedTool === 'erase' ? 'cursor-eraser' : 'cursor-crosshair'}`}
-                onMouseDown={handleMouseDown}
-                onMouseMove={handleMouseMove}
-                onMouseUp={handleMouseUp}
-                onMouseLeave={handleMouseUp}
-              />
-              
-              {/* Plovoucí widget pro zobrazení mřížky v pravém dolním rohu */}
-              <div className="absolute bottom-4 right-4">
-                <div className="bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-md border border-gray-200 flex items-center">
-                  <input 
-                    type="checkbox" 
-                    id="showGrid"
-                    checked={showGrid} 
-                    onChange={() => setShowGrid(!showGrid)} 
-                    className="mr-2 w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500" 
-                  />
-                  <label htmlFor="showGrid" className="text-sm font-medium text-gray-900">
-                    {t('planner.grid')}
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            {/* Správa plánů - nyní pod gridem */}
-            <div className="bg-white rounded-lg shadow-md p-4">
-              <h2 className="font-bold text-lg mb-3">{t('planner.planManagement')}</h2>
-              
-              {error && (
-                <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-                  {error}
-                </div>
-              )}
-
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  type="text"
-                  value={planName}
-                  onChange={(e) => setPlanName(e.target.value)}
-                  placeholder={t('planner.planName')}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-                <button
-                  onClick={exportPlan}
-                  disabled={isExporting}
-                  className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md transition-colors duration-200 disabled:bg-blue-300 disabled:cursor-not-allowed"
-                >
-                  {isExporting ? t('loading') : t('planner.exportPlan')}
-                </button>
-
-                {savedPlans.length > 0 && (
-                  <Combobox value={selectedPlan} onChange={(value) => {
-                    setSelectedPlan(value || '');
-                    if (value) {
-                      loadSelectedPlan(value);
-                    }
-                  }}>
-                    <div className="relative">
-                      <ComboboxButton className="flex items-center justify-between px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full text-left">
-                        <span className="block truncate">
-                          {selectedPlan ? savedPlans.find(plan => plan.id === selectedPlan)?.name : t('planner.selectPlan')}
-                        </span>
-                        <ChevronUpDownIcon className="w-5 h-5 flex-shrink-0" />
-                      </ComboboxButton>
-                      <ComboboxOptions className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black/5 focus:outline-none sm:text-sm">
-                        {savedPlans.map((plan) => (
-                          <ComboboxOption key={plan.id} value={plan.id} className={({ active }) => `cursor-default select-none relative py-2 pl-10 pr-4 ${active ? 'bg-blue-600 text-white' : 'text-gray-900'}`}>
-                            {({ active, selected }) => (
-                              <>
-                                <span className={`block truncate ${selected ? 'font-medium' : 'font-normal'}`}>{plan.name}</span>
-                                {selected && (
-                                  <span className={`absolute inset-y-0 left-0 flex items-center pl-3 text-blue-600`}>
-                                    <CheckIcon className="w-5 h-5" aria-hidden="true" />
-                                  </span>
-                                )}
-                              </>
-                            )}
-                          </ComboboxOption>
-                        ))}
-                      </ComboboxOptions>
+        <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">
+          {t("planner.planner")}
+        </h2>
+        <div className="mx-auto max-w-7xl pt-6 lg:flex lg:gap-x-16 lg:px-8">
+          <div className="sm:px-6 lg:flex-auto lg:px-0">
+            <div className="mx-auto max-w-2xl space-y-16 sm:space-y-20 lg:mx-0 lg:max-w-none">
+              {/* Obsah pro levý sloupec */}
+              <div>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  {/* Levý sloupec - grid (2/3) */}
+                  <div className="lg:col-span-2 flex flex-col gap-6">
+                    <div className="bg-white rounded-lg shadow-md overflow-hidden relative">
+                      <canvas
+                        ref={canvasRef}
+                        width={CANVAS_WIDTH}
+                        height={CANVAS_HEIGHT}
+                        className={`w-full ${selectedTool === 'erase' ? 'cursor-eraser' : 'cursor-crosshair'}`}
+                        onMouseDown={handleMouseDown}
+                        onMouseMove={handleMouseMove}
+                        onMouseUp={handleMouseUp}
+                        onMouseLeave={handleMouseUp}
+                      />
+                      
+                      {/* Plovoucí widget pro zobrazení mřížky v pravém dolním rohu */}
+                      <div className="absolute bottom-4 right-4">
+                        <div className="bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-md border border-gray-200 flex items-center">
+                          <input 
+                            type="checkbox" 
+                            id="showGrid"
+                            checked={showGrid} 
+                            onChange={() => setShowGrid(!showGrid)} 
+                            className="mr-2 w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500" 
+                          />
+                          <label htmlFor="showGrid" className="text-sm font-medium text-gray-900">
+                            {t('planner.grid')}
+                          </label>
+                        </div>
+                      </div>
                     </div>
-                  </Combobox>
-                )}
-                <button onClick={deleteCurrentPlan} className="ml-2">
-                  <TrashIcon className="w-5 h-5 text-red-500" />
-                </button>
-              </div>
-            </div>
-          </div>
 
-          {/* Pravý sloupec - nastavení (1/3) */}
-          <div className="lg:col-span-1 space-y-6">
-            {/* Vložení objektů */}
-            <div className="bg-white rounded-lg shadow-md p-4">
-              <h2 className="font-bold text-lg mb-3">{t('planner.insertObjects')}</h2>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => setSelectedTool('window')}
-                  className={`px-4 py-2 ${selectedTool === 'window' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-md transition-colors duration-200`}
-                >
-                  {t('planner.window')}
-                </button>
-                <button
-                  onClick={() => setSelectedTool('door')}
-                  className={`px-4 py-2 ${selectedTool === 'door' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-md transition-colors duration-200`}
-                >
-                  {t('planner.door')}
-                </button>
-                <button
-                  onClick={() => setSelectedTool('servicePoint')}
-                  className={`px-4 py-2 ${selectedTool === 'servicePoint' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-md transition-colors duration-200`}
-                >
-                  {t('planner.servicePoint')}
-                </button>
-                <button
-                  onClick={() => setSelectedTool('fiberStart')}
-                  className={`px-4 py-2 ${selectedTool === 'fiberStart' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-md transition-colors duration-200`}
-                >
-                  {t('planner.fiberStart')}
-                </button>
-                <button
-                  onClick={() => setSelectedTool('fiberEnd')}
-                  className={`px-4 py-2 ${selectedTool === 'fiberEnd' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-md transition-colors duration-200`}
-                >
-                  {t('planner.fiberEnd')}
-                </button>
-                <div className="flex">
-                  <button
-                    onClick={() => {
-                      setSelectedTool('wall');
-                      setIsErasing(false);
-                    }}
-                    className={`flex-1 px-4 py-2 border-r ${selectedTool === 'wall' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-l-md transition-colors duration-200`}
-                  >
-                    {t('planner.wall')}
-                  </button>
-                  <button
-                    onClick={() => {
-                      setSelectedTool('erase');
-                      setIsDrawing(false);  
-                    }}
-                    className={`flex-1 px-4 py-2 ${selectedTool === 'erase' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-r-md transition-colors duration-200`}
-                  >
-                    {t('planner.erase')}
-                  </button>
+                    {/* Správa plánů - nyní pod gridem */}
+                    <div className="bg-white rounded-lg shadow-md p-4">
+                      <h2 className="font-bold text-lg mb-3">{t('planner.planManagement')}</h2>
+                      
+                      {error && (
+                        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                          {error}
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          type="text"
+                          value={planName}
+                          onChange={(e) => setPlanName(e.target.value)}
+                          placeholder={t('planner.planName')}
+                          className="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        />
+                        <button
+                          onClick={exportPlan}
+                          disabled={isExporting}
+                          className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md transition-colors duration-200 disabled:bg-blue-300 disabled:cursor-not-allowed"
+                        >
+                          {isExporting ? t('loading') : t('planner.exportPlan')}
+                        </button>
+
+                        {savedPlans.length > 0 && (
+                          <Combobox value={selectedPlan} onChange={(value) => {
+                            setSelectedPlan(value || '');
+                            if (value) {
+                              loadSelectedPlan(value);
+                            }
+                          }}>
+                            <div className="relative flex-1 min-w-[180px]">
+                              <ComboboxButton className="relative w-full rounded-md bg-white py-1.5 pl-3 pr-10 text-left text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6">
+                                <span className="block truncate">
+                                  {selectedPlan ? savedPlans.find(plan => plan.id === selectedPlan)?.name : t('planner.selectPlan')}
+                                </span>
+                                <span className="absolute inset-y-0 right-0 flex items-center pr-2">
+                                  <ChevronUpDownIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
+                                </span>
+                              </ComboboxButton>
+                              <ComboboxOptions className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black/5 focus:outline-none sm:text-sm">
+                                {savedPlans.map((plan) => (
+                                  <ComboboxOption 
+                                    key={plan.id} 
+                                    value={plan.id} 
+                                    className="group relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 data-[focus]:bg-indigo-600 data-[focus]:text-white data-[focus]:outline-none"
+                                  >
+                                    <span className="block truncate group-data-[selected]:font-semibold">{plan.name}</span>
+                                    <span className="absolute inset-y-0 right-0 hidden items-center pr-4 text-indigo-600 group-data-[selected]:flex group-data-[focus]:text-white">
+                                      <CheckIcon className="h-5 w-5" aria-hidden="true" />
+                                    </span>
+                                  </ComboboxOption>
+                                ))}
+                              </ComboboxOptions>
+                            </div>
+                          </Combobox>
+                        )}
+                        <button onClick={deleteCurrentPlan} className="text-red-500">
+                          <TrashIcon className="w-5 h-5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Pravý sloupec - nastavení (1/3) */}
+                  <div className="lg:col-span-1 space-y-6">
+                    {/* Vložení objektů */}
+                    <div className="bg-white rounded-lg shadow-md p-4">
+                      <h2 className="font-bold text-lg mb-3">{t('planner.insertObjects')}</h2>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          onClick={() => setSelectedTool('window')}
+                          className={`px-4 py-2 ${selectedTool === 'window' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-md transition-colors duration-200`}
+                        >
+                          {t('planner.window')}
+                        </button>
+                        <button
+                          onClick={() => setSelectedTool('door')}
+                          className={`px-4 py-2 ${selectedTool === 'door' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-md transition-colors duration-200`}
+                        >
+                          {t('planner.door')}
+                        </button>
+                        <button
+                          onClick={() => setSelectedTool('servicePoint')}
+                          className={`px-4 py-2 ${selectedTool === 'servicePoint' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-md transition-colors duration-200`}
+                        >
+                          {t('planner.servicePoint')}
+                        </button>
+                        <button
+                          onClick={() => setSelectedTool('fiberStart')}
+                          className={`px-4 py-2 ${selectedTool === 'fiberStart' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-md transition-colors duration-200`}
+                        >
+                          {t('planner.fiberStart')}
+                        </button>
+                        <button
+                          onClick={() => setSelectedTool('fiberEnd')}
+                          className={`px-4 py-2 ${selectedTool === 'fiberEnd' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-md transition-colors duration-200`}
+                        >
+                          {t('planner.fiberEnd')}
+                        </button>
+                        <div className="flex">
+                          <button
+                            onClick={() => {
+                              setSelectedTool('wall');
+                              setIsErasing(false);
+                            }}
+                            className={`flex-1 px-4 py-2 border-r ${selectedTool === 'wall' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-l-md transition-colors duration-200`}
+                          >
+                            {t('planner.wall')}
+                          </button>
+                          <button
+                            onClick={() => {
+                              setSelectedTool('erase');
+                              setIsDrawing(false);  
+                            }}
+                            className={`flex-1 px-4 py-2 ${selectedTool === 'erase' ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-r-md transition-colors duration-200`}
+                          >
+                            {t('planner.erase')}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Nastavení omezení vlákna */}
+                    <div className="bg-white rounded-lg shadow-md p-4">
+                      <h2 className="font-bold text-lg mb-3">{t('planner.fiberRestriction')}</h2>
+                      <div className="space-y-2">
+                        <label className="flex items-center space-x-2">
+                          <input 
+                            type="checkbox" 
+                            checked={routingConfig.allowThroughDoors}
+                            onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughDoors: e.target.checked }))}
+                            className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                          /> 
+                          <span>{t('planner.door')}</span>
+                        </label>
+                        <label className="flex items-center space-x-2">
+                          <input 
+                            type="checkbox" 
+                            checked={routingConfig.allowThroughWindows}
+                            onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughWindows: e.target.checked }))}
+                            className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                          /> 
+                          <span>{t('planner.window')}</span>
+                        </label>
+                        <label className="flex items-center space-x-2">
+                          <input 
+                            type="checkbox" 
+                            checked={routingConfig.allowThroughServicePoints}
+                            onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughServicePoints: e.target.checked }))}
+                            className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                          /> 
+                          <span>{t('planner.servicePoint')}</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    {/* Plánování */}
+                    <div className="bg-white rounded-lg shadow-md p-4">
+                      <h2 className="font-bold text-lg mb-3">{t('planner.planning')}</h2>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          onClick={findAllFiberPaths}
+                          className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md transition-colors duration-200"
+                        >
+                          {t('planner.planFiber')}
+                        </button>
+                        <button
+                          onClick={clearFiberPaths}
+                          className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-md transition-colors duration-200"
+                        >
+                          {t('planner.clearFiberPaths')}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-
-            {/* Nastavení omezení vlákna */}
-            <div className="bg-white rounded-lg shadow-md p-4">
-              <h2 className="font-bold text-lg mb-3">{t('planner.fiberRestriction')}</h2>
-              <div className="space-y-2">
-                <label className="flex items-center space-x-2">
-                  <input 
-                    type="checkbox" 
-                    checked={routingConfig.allowThroughDoors}
-                    onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughDoors: e.target.checked }))}
-                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                  /> 
-                  <span>{t('planner.door')}</span>
-                </label>
-                <label className="flex items-center space-x-2">
-                  <input 
-                    type="checkbox" 
-                    checked={routingConfig.allowThroughWindows}
-                    onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughWindows: e.target.checked }))}
-                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                  /> 
-                  <span>{t('planner.window')}</span>
-                </label>
-                <label className="flex items-center space-x-2">
-                  <input 
-                    type="checkbox" 
-                    checked={routingConfig.allowThroughServicePoints}
-                    onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughServicePoints: e.target.checked }))}
-                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                  /> 
-                  <span>{t('planner.servicePoint')}</span>
-                </label>
-              </div>
-            </div>
-
-            {/* Plánování */}
-            <div className="bg-white rounded-lg shadow-md p-4">
-              <h2 className="font-bold text-lg mb-3">{t('planner.planning')}</h2>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={findAllFiberPaths}
-                  className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md transition-colors duration-200"
-                >
-                  {t('planner.planFiber')}
-                </button>
-                <button
-                  onClick={clearFiberPaths}
-                  className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-md transition-colors duration-200"
-                >
-                  {t('planner.clearFiberPaths')}
-                </button>
               </div>
             </div>
           </div>
