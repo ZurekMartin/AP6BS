@@ -10,6 +10,7 @@ import { localizations, profileFields, settingsFaq } from '../constants';
 import ErrorNotification from '../../components/errorNotification'
 import { UserData, HistoryData } from '../types'
 import { Combobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions, Label } from '@headlessui/react'
+import ImagePreview from '../../components/ImagePreview'
 
 export default function SettingsPage() {
   const [userData, setUserData] = useState<UserData | null>(null)
@@ -22,7 +23,7 @@ export default function SettingsPage() {
   const [user, setUser] = useState<User | null>(auth.currentUser);
   const [error, setError] = useState("");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const [hoveredImage, setHoveredImage] = useState<string | null>(null);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
   const { t } = useTranslation("");
 
   const isValidImageData = (data: string | undefined | null): boolean => {
@@ -188,20 +189,11 @@ export default function SettingsPage() {
 
   return (
     <>
-      {hoveredImage && (
-        <div 
-          className="fixed inset-0 flex items-center justify-center z-50 bg-black/40"
-          onClick={() => setHoveredImage(null)}
-          style={{ pointerEvents: 'none' }}
-        >
-          <div className="relative max-w-4xl max-h-[80vh] m-4 overflow-hidden rounded-lg shadow-xl">
-            <img 
-              src={hoveredImage} 
-              alt="Náhled v plné velikosti" 
-              className="max-w-full max-h-[80vh] object-contain bg-white p-2 rounded-lg"
-            />
-          </div>
-        </div>
+      {previewImage && (
+        <ImagePreview 
+          src={previewImage} 
+          onClose={() => setPreviewImage(null)} 
+        />
       )}
       <div className="mx-auto max-w-7xl pt-6 lg:flex lg:gap-x-16 lg:px-8">
         <div className="sm:px-6 lg:flex-auto lg:px-0">
@@ -357,9 +349,8 @@ export default function SettingsPage() {
                         <img 
                           src={preview} 
                           alt={name} 
-                          className="w-16 h-12 rounded object-cover border border-gray-200 cursor-pointer hover:border-indigo-500 transition-all duration-200" 
-                          onMouseEnter={() => preview && setHoveredImage(preview)}
-                          onMouseLeave={() => setHoveredImage(null)}
+                          className="w-16 h-12 rounded object-cover border border-gray-200 cursor-pointer transition-all duration-200" 
+                          onClick={() => setPreviewImage(preview || null)}
                           onError={(e) => {
                             console.error("Chyba při načítání náhledu:", preview?.substring(0, 30) + "...");
                             e.currentTarget.style.display = 'none';
@@ -368,11 +359,6 @@ export default function SettingsPage() {
                         />
                       ) : (
                         <div className="w-16 h-12 rounded bg-gray-200 flex items-center justify-center text-xs text-gray-500">
-                          {t("settings.noPreview")}
-                        </div>
-                      )}
-                      {isValidImageData(preview) && (
-                        <div className="hidden w-16 h-12 rounded bg-gray-200 flex items-center justify-center text-xs text-gray-500">
                           {t("settings.noPreview")}
                         </div>
                       )}

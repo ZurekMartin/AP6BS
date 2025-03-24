@@ -1,5 +1,6 @@
 import { GridObject, Point } from '../types';
-import { GRID_SIZE } from '../constants';
+
+const GRID_SIZE = Number(process.env.NEXT_PUBLIC_GRID_SIZE) || 16;
 
 export interface RoutingConfig {
   allowThroughDoors: boolean;
@@ -76,10 +77,20 @@ export const OBJECT_CONFIGS = {
   }
 };
 
-export const snapToGridCenter = (x: number, y: number): Point => ({
-  x: Math.floor(x / GRID_SIZE) * GRID_SIZE + GRID_SIZE / 2,
-  y: Math.floor(y / GRID_SIZE) * GRID_SIZE + GRID_SIZE / 2
-});
+export const snapToGridCenter = (x: number, y: number, canvasRect?: DOMRect): Point => {
+  if (canvasRect) {
+    const scaleX = canvasRect.width / (Number(process.env.NEXT_PUBLIC_CANVAS_WIDTH) || 800);
+    const scaleY = canvasRect.height / (Number(process.env.NEXT_PUBLIC_CANVAS_HEIGHT) || 600);
+    
+    x = x / scaleX;
+    y = y / scaleY;
+  }
+  
+  return {
+    x: Math.floor(x / GRID_SIZE) * GRID_SIZE + GRID_SIZE / 2,
+    y: Math.floor(y / GRID_SIZE) * GRID_SIZE + GRID_SIZE / 2
+  };
+};
 
 export const distanceToLine = (point: Point, lineStart: Point, lineEnd: Point): number => {
   const A = point.x - lineStart.x;
@@ -622,10 +633,47 @@ export class GridRenderer {
     this.ctx.lineWidth = 2;
     
     this.ctx.beginPath();
+    
     this.ctx.moveTo(path[0].x, path[0].y);
     
-    for (let i = 1; i < path.length; i++) {
-      this.ctx.lineTo(path[i].x, path[i].y);
+    const cornerRadius = GRID_SIZE / 2;
+    
+    for (let i = 1; i < path.length - 1; i++) {
+      const pt1 = path[i-1];
+      const pt2 = path[i];
+      const pt3 = path[i+1];
+      
+      const dx1 = pt2.x - pt1.x;
+      const dy1 = pt2.y - pt1.y;
+      const dx2 = pt3.x - pt2.x;
+      const dy2 = pt3.y - pt2.y;
+      
+      if (dx1 !== dx2 || dy1 !== dy2) {
+        const len1 = Math.sqrt(dx1 * dx1 + dy1 * dy1);
+        const len2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+        
+        const actualRadius = Math.min(cornerRadius, len1 / 2, len2 / 2);
+        
+        const nx1 = dx1 / len1;
+        const ny1 = dy1 / len1;
+        const nx2 = dx2 / len2;
+        const ny2 = dy2 / len2;
+        
+        const control1x = pt2.x - nx1 * actualRadius;
+        const control1y = pt2.y - ny1 * actualRadius;
+        const control2x = pt2.x + nx2 * actualRadius;
+        const control2y = pt2.y + ny2 * actualRadius;
+        
+        this.ctx.lineTo(control1x, control1y);
+        
+        this.ctx.quadraticCurveTo(pt2.x, pt2.y, control2x, control2y);
+      } else {
+        this.ctx.lineTo(pt2.x, pt2.y);
+      }
+    }
+    
+    if (path.length > 1) {
+      this.ctx.lineTo(path[path.length - 1].x, path[path.length - 1].y);
     }
     
     this.ctx.stroke();

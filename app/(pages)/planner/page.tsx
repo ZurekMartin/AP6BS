@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { GridObject, ObjectType, Point } from '../types';
-import { CANVAS_WIDTH, CANVAS_HEIGHT, GRID_SIZE } from '../constants';
 import { 
   DEFAULT_ROUTING_CONFIG, RoutingConfig, GridManager, 
   PathFinder, GridRenderer, snapToGridCenter, distanceToLine, 
@@ -14,6 +13,10 @@ import {
 import { getAuth } from 'firebase/auth';
 import { Combobox, ComboboxButton, ComboboxOption, ComboboxOptions } from '@headlessui/react';
 import { CheckIcon, ChevronUpDownIcon, TrashIcon } from '@heroicons/react/20/solid';
+
+const GRID_SIZE = Number(process.env.NEXT_PUBLIC_GRID_SIZE) || 16;
+const CANVAS_WIDTH = Number(process.env.NEXT_PUBLIC_CANVAS_WIDTH) || 800;
+const CANVAS_HEIGHT = Number(process.env.NEXT_PUBLIC_CANVAS_HEIGHT) || 600;
 
 export default function PlannerPage() {
   const { t } = useTranslation();
@@ -229,6 +232,27 @@ export default function PlannerPage() {
       ctx.strokeStyle = '#000';
       ctx.lineWidth = 4;
       ctx.stroke();
+      
+      const dx = currentPoint.x - startPoint.x;
+      const dy = currentPoint.y - startPoint.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      
+      const meters = (distance / GRID_SIZE) * 0.5;
+      const formattedDistance = meters.toFixed(1) + ' m';
+      
+      ctx.font = '12px Arial';
+      ctx.fillStyle = '#000';
+      
+      const textX = startPoint.x + dx / 2;
+      const textY = startPoint.y + dy / 2 - 8;
+      
+      const textWidth = ctx.measureText(formattedDistance).width;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+      ctx.fillRect(textX - textWidth / 2 - 2, textY - 12, textWidth + 4, 16);
+      
+      ctx.fillStyle = '#000';
+      ctx.textAlign = 'center';
+      ctx.fillText(formattedDistance, textX, textY);
     }
   };
 
@@ -355,39 +379,103 @@ export default function PlannerPage() {
   };
 
   const eraseObjects = (x: number, y: number) => {
-    const newObjects = objects.filter(obj => {
+    let newObjects: GridObject[] = [...objects];
+    let modified = false;
+    
+    for (let i = 0; i < newObjects.length; i++) {
+      const obj = newObjects[i];
+      
       if (obj.type === 'wall' && obj.x2 !== undefined && obj.y2 !== undefined) {
         const distance = distanceToLine({ x, y }, { x: obj.x, y: obj.y }, { x: obj.x2, y: obj.y2 });
-        return distance > OBJECT_CONFIGS.wall.eraseRadius;
+        
+        if (distance <= OBJECT_CONFIGS.wall.eraseRadius) {
+          modified = true;
+          
+          const wallVector = { x: obj.x2 - obj.x, y: obj.y2 - obj.y };
+          const wallLength = Math.sqrt(wallVector.x * wallVector.x + wallVector.y * wallVector.y);
+          
+          if (wallLength <= GRID_SIZE) {
+            newObjects.splice(i, 1);
+            i--;
+          } else {
+            const t = ((x - obj.x) * wallVector.x + (y - obj.y) * wallVector.y) / (wallLength * wallLength);
+            const clampedT = Math.max(0, Math.min(1, t));
+            
+            const nearestPointOnWall = {
+              x: obj.x + clampedT * wallVector.x,
+              y: obj.y + clampedT * wallVector.y
+            };
+            
+            const segment1Length = Math.sqrt(
+              (nearestPointOnWall.x - obj.x) * (nearestPointOnWall.x - obj.x) + 
+              (nearestPointOnWall.y - obj.y) * (nearestPointOnWall.y - obj.y)
+            );
+            
+            const segment2Length = Math.sqrt(
+              (obj.x2 - nearestPointOnWall.x) * (obj.x2 - nearestPointOnWall.x) + 
+              (obj.y2 - nearestPointOnWall.y) * (obj.y2 - nearestPointOnWall.y)
+            );
+            
+            newObjects.splice(i, 1);
+            i--;
+            
+            if (segment1Length > GRID_SIZE) {
+              newObjects.push({
+                type: 'wall',
+                x: obj.x,
+                y: obj.y,
+                x2: nearestPointOnWall.x - (wallVector.x / wallLength) * (GRID_SIZE / 2),
+                y2: nearestPointOnWall.y - (wallVector.y / wallLength) * (GRID_SIZE / 2)
+              });
+            }
+            
+            if (segment2Length > GRID_SIZE) {
+              newObjects.push({
+                type: 'wall',
+                x: nearestPointOnWall.x + (wallVector.x / wallLength) * (GRID_SIZE / 2),
+                y: nearestPointOnWall.y + (wallVector.y / wallLength) * (GRID_SIZE / 2),
+                x2: obj.x2,
+                y2: obj.y2
+              });
+            }
+          }
+        }
+      } else {
+        const distance = Math.sqrt((obj.x - x) * (obj.x - x) + (obj.y - y) * (obj.y - y));
+        const config = OBJECT_CONFIGS[obj.type];
+        if (distance <= config.eraseRadius) {
+          newObjects.splice(i, 1);
+          i--;
+          modified = true;
+        }
       }
-      
-      const distance = Math.sqrt((obj.x - x) * (obj.x - x) + (obj.y - y) * (obj.y - y));
-      const config = OBJECT_CONFIGS[obj.type];
-      return distance > config.eraseRadius;
-    });
+    }
     
-    setObjects(newObjects);
+    if (modified) {
+      setObjects(newObjects);
+    }
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect || !selectedTool) return;
+    
     const rawX = e.clientX - rect.left;
     const rawY = e.clientY - rect.top;
-    const { x, y } = snapToGridCenter(rawX, rawY);
-
+    const snapped = snapToGridCenter(rawX, rawY, rect);
+    
     if (selectedTool === 'wall') {
       setIsDrawing(true);
-      setStartPoint({ x, y });
-      setCurrentPoint({ x, y });
+      setStartPoint(snapped);
+      setCurrentPoint(snapped);
     } else if (selectedTool === 'erase') {
       setIsErasing(true);
-      setLastErasePoint({ x, y });
-      eraseObjects(x, y);
+      setLastErasePoint(snapped);
+      eraseObjects(snapped.x, snapped.y);
     } else if (['window', 'door', 'servicePoint', 'fiberStart', 'fiberEnd'].includes(selectedTool)) {
-      updateObjectOnWall(x, y, selectedTool as 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd');
+      updateObjectOnWall(snapped.x, snapped.y, selectedTool as 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd');
     } else {
-      setObjects(prev => [...prev, { type: selectedTool as ObjectType, x, y }]);
+      setObjects(prev => [...prev, { type: selectedTool as ObjectType, x: snapped.x, y: snapped.y }]);
     }
     
     if (selectedTool !== 'wall' && selectedTool !== 'erase') {
@@ -398,20 +486,17 @@ export default function PlannerPage() {
   const handleMouseMove = (e: React.MouseEvent) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
+    
     const rawX = e.clientX - rect.left;
     const rawY = e.clientY - rect.top;
-    const { x, y } = snapToGridCenter(rawX, rawY);
+    const snapped = snapToGridCenter(rawX, rawY, rect);
 
     if (isDrawing && startPoint) {
-      setCurrentPoint({ x, y });
+      setCurrentPoint(snapped);
     } else if (isErasing && lastErasePoint) {
-      const dx = x - lastErasePoint.x;
-      const dy = y - lastErasePoint.y;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      
-      if (distance >= GRID_SIZE / 2) {
-        eraseObjects(x, y);
-        setLastErasePoint({ x, y });
+      if (snapped.x !== lastErasePoint.x || snapped.y !== lastErasePoint.y) {
+        eraseObjects(snapped.x, snapped.y);
+        setLastErasePoint(snapped);
       }
     }
   };
@@ -459,7 +544,9 @@ export default function PlannerPage() {
                         ref={canvasRef}
                         width={CANVAS_WIDTH}
                         height={CANVAS_HEIGHT}
-                        className={`w-full ${selectedTool === 'erase' ? 'cursor-eraser' : 'cursor-crosshair'}`}
+                        style={{
+                          cursor: selectedTool === 'wall' ? 'crosshair' : selectedTool === 'erase' ? 'not-allowed' : 'default'
+                        }}
                         onMouseDown={handleMouseDown}
                         onMouseMove={handleMouseMove}
                         onMouseUp={handleMouseUp}
@@ -476,9 +563,12 @@ export default function PlannerPage() {
                             onChange={() => setShowGrid(!showGrid)} 
                             className="mr-2 w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500" 
                           />
-                          <label htmlFor="showGrid" className="text-sm font-medium text-gray-900">
+                          <label htmlFor="showGrid" className="text-sm font-medium text-gray-900 mr-3">
                             {t('planner.grid')}
                           </label>
+                          <span className="text-sm font-medium text-gray-500 border-l border-gray-300 pl-3">
+                            0,5 m
+                          </span>
                         </div>
                       </div>
                     </div>
