@@ -1,7 +1,3 @@
-export const GRID_SIZE = 16;
-export const CANVAS_WIDTH = 800;
-export const CANVAS_HEIGHT = 600;
-
 export const dashboardFaq = [
   {
     question: "Jaké jsou základní funkce webové aplikace?",

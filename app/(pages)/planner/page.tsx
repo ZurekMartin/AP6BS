@@ -30,6 +30,7 @@ export default function PlannerPage() {
   const [startPoint, setStartPoint] = useState<Point | null>(null);
   const [currentPoint, setCurrentPoint] = useState<Point | null>(null);
   const [fiberPaths, setFiberPaths] = useState<Point[][]>([]);
+  const [highlightedPathIndex, setHighlightedPathIndex] = useState<number | null>(null);
   const [routingConfig, setRoutingConfig] = useState<RoutingConfig>(DEFAULT_ROUTING_CONFIG);
   const gridManagerRef = useRef<GridManager | null>(null);
   const rendererRef = useRef<GridRenderer | null>(null);
@@ -70,7 +71,7 @@ export default function PlannerPage() {
 
   useEffect(() => {
     drawAll();
-  }, [showGrid, currentPoint, fiberPaths]);
+  }, [showGrid, currentPoint, fiberPaths, highlightedPathIndex]);
 
   const fetchSavedPlans = async () => {
     try {
@@ -221,7 +222,17 @@ export default function PlannerPage() {
     
     objects.forEach(obj => rendererRef.current?.drawObject(obj));
     drawTemporaryWall(ctx);
-    fiberPaths.forEach(path => rendererRef.current?.drawFiberPath(path));
+    
+    fiberPaths.forEach((path, index) => {
+      if (index === highlightedPathIndex) {
+        return;
+      }
+      rendererRef.current?.drawFiberPath(path);
+    });
+    
+    if (highlightedPathIndex !== null && fiberPaths[highlightedPathIndex]) {
+      rendererRef.current?.drawFiberPath(fiberPaths[highlightedPathIndex], true);
+    }
   };
 
   const drawTemporaryWall = (ctx: CanvasRenderingContext2D) => {
@@ -258,6 +269,7 @@ export default function PlannerPage() {
 
   const findAllFiberPaths = () => {
     setFiberPaths([]);
+    setHighlightedPathIndex(null);
     
     const startObjects = objects.filter(obj => obj.type === 'fiberStart');
     if (startObjects.length !== 1) {
@@ -287,6 +299,23 @@ export default function PlannerPage() {
     }
     
     setFiberPaths(paths);
+  };
+
+  const calculatePathDistance = (path: Point[]): number => {
+    if (path.length < 2) return 0;
+    
+    let totalDistance = 0;
+    for (let i = 1; i < path.length; i++) {
+      const dx = path[i].x - path[i-1].x;
+      const dy = path[i].y - path[i-1].y;
+      totalDistance += Math.sqrt(dx * dx + dy * dy);
+    }
+    
+    return (totalDistance / GRID_SIZE) * 0.5;
+  };
+
+  const highlightPath = (index: number) => {
+    setHighlightedPathIndex(index === highlightedPathIndex ? null : index);
   };
 
   const updateObjectOnWall = (x: number, y: number, type: 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd') => {
@@ -534,10 +563,9 @@ export default function PlannerPage() {
         <div className="mx-auto max-w-7xl pt-6 lg:flex lg:gap-x-16 lg:px-8">
           <div className="sm:px-6 lg:flex-auto lg:px-0">
             <div className="mx-auto max-w-2xl space-y-16 sm:space-y-20 lg:mx-0 lg:max-w-none">
-              {/* Obsah pro levý sloupec */}
               <div>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  {/* Levý sloupec - grid (2/3) */}
+                  {/* Levý sloupec */}
                   <div className="lg:col-span-2 flex flex-col gap-6">
                     <div className="bg-white rounded-lg shadow-md overflow-hidden relative">
                       <canvas
@@ -553,7 +581,7 @@ export default function PlannerPage() {
                         onMouseLeave={handleMouseUp}
                       />
                       
-                      {/* Plovoucí widget pro zobrazení mřížky v pravém dolním rohu */}
+                      {/* Plovoucí widget v pravém dolním rohu gridu */}
                       <div className="absolute bottom-4 right-4">
                         <div className="bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-md border border-gray-200 flex items-center">
                           <input 
@@ -573,7 +601,7 @@ export default function PlannerPage() {
                       </div>
                     </div>
 
-                    {/* Správa plánů - nyní pod gridem */}
+                    {/* Správa plánů */}
                     <div className="bg-white rounded-lg shadow-md p-4">
                       <h2 className="font-bold text-lg mb-3">{t('planner.planManagement')}</h2>
                       
@@ -639,9 +667,9 @@ export default function PlannerPage() {
                     </div>
                   </div>
 
-                  {/* Pravý sloupec - nastavení (1/3) */}
+                  {/* Pravý sloupec */}
                   <div className="lg:col-span-1 space-y-6">
-                    {/* Vložení objektů */}
+                    {/* Editační režim */}
                     <div className="bg-white rounded-lg shadow-md p-4">
                       <h2 className="font-bold text-lg mb-3">{t('planner.insertObjects')}</h2>
                       <div className="grid grid-cols-2 gap-2">
@@ -698,7 +726,7 @@ export default function PlannerPage() {
                       </div>
                     </div>
 
-                    {/* Nastavení omezení vlákna */}
+                    {/* Omezení pro trasování vlákna */}
                     <div className="bg-white rounded-lg shadow-md p-4">
                       <h2 className="font-bold text-lg mb-3">{t('planner.fiberRestriction')}</h2>
                       <div className="space-y-2">
@@ -750,6 +778,43 @@ export default function PlannerPage() {
                         </button>
                       </div>
                     </div>
+
+                    {/* Trasy vláken */}
+                    {fiberPaths.length > 0 && (
+                      <div className="bg-white rounded-lg shadow-md p-4">
+                        <h2 className="font-bold text-lg mb-3">{t('planner.fiberPaths')}</h2>
+                        <div className="overflow-hidden rounded-md border border-gray-200">
+                          <table className="min-w-full divide-y divide-gray-200">
+                            <thead className="bg-gray-50">
+                              <tr>
+                                <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                  {t('planner.path')}
+                                </th>
+                                <th scope="col" className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                  {t('planner.distance')}
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody className="bg-white divide-y divide-gray-200">
+                              {fiberPaths.map((path, index) => (
+                                <tr 
+                                  key={index}
+                                  onClick={() => highlightPath(index)}
+                                  className={`cursor-pointer hover:bg-gray-50 ${highlightedPathIndex === index ? 'bg-blue-50' : ''}`}
+                                >
+                                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                                    {t('planner.pathNumber')} {index + 1}
+                                  </td>
+                                  <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-gray-900">
+                                    {calculatePathDistance(path).toFixed(1)} m
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

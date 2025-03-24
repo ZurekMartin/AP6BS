@@ -48,7 +48,11 @@
     "planName": "Plan name",
     "exportPlan": "Export plan",
     "selectPlan": "Load plan",
-    "loadPlan": "Load plan"
+    "loadPlan": "Load plan",
+    "fiberPaths": "Fiber paths",
+    "path": "Path",
+    "distance": "Distance",
+    "pathNumber": "Fiber path no."
   },
   "data": {
     "task1Title": "Random data for illustration",

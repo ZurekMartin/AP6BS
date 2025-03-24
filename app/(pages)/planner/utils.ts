@@ -26,23 +26,23 @@ export const OBJECT_CONFIGS = {
     fillColor: 'transparent'
   },
   door: {
-    width: GRID_SIZE * 2 * 2,
-    height: GRID_SIZE * 2,
+    width: GRID_SIZE * 2,
+    height: GRID_SIZE,
     wallThreshold: GRID_SIZE / 2,
     usePerpendicularDirection: true,
     removeExisting: false,
     eraseRadius: GRID_SIZE * 2,
-    color: '#000',
+    color: '#00cc00',
     fillColor: 'transparent'
   },
   servicePoint: {
     width: GRID_SIZE,
-    height: GRID_SIZE / 2,
+    height: GRID_SIZE,
     wallThreshold: GRID_SIZE / 2,
     usePerpendicularDirection: true,
     removeExisting: false,
     eraseRadius: GRID_SIZE,
-    color: '#ff6b6b',
+    color: '#ff0000',
     fillColor: 'transparent'
   },
   fiberStart: {
@@ -204,7 +204,6 @@ export class GridManager {
     for (const obj of windows) this.updateWindow(obj);
     for (const obj of doors) this.updateDoor(obj);
     for (const obj of servicePoints) this.updateServicePoint(obj);
-    for (const obj of fiberPoints) this.updateFiberPoint(obj);
   }
 
   private updateWall(obj: GridObject) {
@@ -223,9 +222,8 @@ export class GridManager {
   }
 
   private updateServicePoint(obj: GridObject) {
-    const config = OBJECT_CONFIGS[obj.type];
-    const radius = Math.ceil(config.width / (2 * GRID_SIZE));
-    this.updateCircularObject(obj, radius, !this.routingConfig.allowThroughServicePoints);
+    if (obj.x2 === undefined || obj.y2 === undefined) return;
+    this.updateLinearObject(obj, !this.routingConfig.allowThroughServicePoints);
   }
 
   private updateLinearObject(obj: GridObject, isBlocked: boolean) {
@@ -242,31 +240,6 @@ export class GridManager {
         }
       }
     }
-  }
-
-  private updateCircularObject(obj: GridObject, radius: number, isBlocked: boolean) {
-    const centerX = Math.floor(obj.x / GRID_SIZE);
-    const centerY = Math.floor(obj.y / GRID_SIZE);
-
-    for (let dy = -radius; dy <= radius; dy++) {
-      for (let dx = -radius; dx <= radius; dx++) {
-        const x = centerX + dx;
-        const y = centerY + dy;
-        
-        if (this.isValidPosition(x, y)) {
-          const distance = Math.sqrt(dx * dx + dy * dy);
-          if (distance <= radius) {
-            this.grid[y][x] = !isBlocked;
-          }
-        }
-      }
-    }
-  }
-
-  private updateFiberPoint(obj: GridObject) {
-    const config = OBJECT_CONFIGS[obj.type];
-    const radius = Math.ceil(config.width / (2 * GRID_SIZE));
-    this.updateCircularObject(obj, radius, false);
   }
 
   private isValidPosition(x: number, y: number): boolean {
@@ -558,8 +531,6 @@ export class GridRenderer {
   }
 
   private drawDoor(obj: GridObject, config: any) {
-    const radius = config.width / 2;
-    
     if (obj.x2 !== undefined && obj.y2 !== undefined) {
       const dirX = obj.x2 - obj.x;
       const dirY = obj.y2 - obj.y;
@@ -571,34 +542,47 @@ export class GridRenderer {
         const wallDirX = -dirUnitY;
         const wallDirY = dirUnitX;
         
-        const wallAngle = Math.atan2(wallDirY, wallDirX);
-        const startAngle = wallAngle;
-        const endAngle = startAngle + Math.PI / 2;
+        const halfWidth = config.width / 2;
         
         this.ctx.beginPath();
-        this.ctx.arc(obj.x, obj.y, radius, startAngle, endAngle);
-        this.ctx.stroke();
-        
-        this.ctx.beginPath();
-        this.ctx.moveTo(obj.x, obj.y);
-        this.ctx.lineTo(obj.x + wallDirX * radius, obj.y + wallDirY * radius);
+        this.ctx.moveTo(obj.x - wallDirX * halfWidth, obj.y - wallDirY * halfWidth);
+        this.ctx.lineTo(obj.x + wallDirX * halfWidth, obj.y + wallDirY * halfWidth);
         this.ctx.stroke();
       }
     } else {
       this.ctx.beginPath();
-      this.ctx.arc(obj.x, obj.y, radius, Math.PI, Math.PI * 1.5);
-      this.ctx.stroke();
-      this.ctx.beginPath();
-      this.ctx.moveTo(obj.x, obj.y);
-      this.ctx.lineTo(obj.x, obj.y - radius);
+      this.ctx.moveTo(obj.x - config.width / 2, obj.y);
+      this.ctx.lineTo(obj.x + config.width / 2, obj.y);
       this.ctx.stroke();
     }
   }
 
   private drawServicePoint(obj: GridObject, config: any) {
-    this.ctx.beginPath();
-    this.ctx.arc(obj.x, obj.y, config.width / 2, 0, Math.PI * 2);
-    this.ctx.stroke();
+    if (obj.x2 !== undefined && obj.y2 !== undefined) {
+      const dirX = obj.x2 - obj.x;
+      const dirY = obj.y2 - obj.y;
+      const dirLength = Math.sqrt(dirX * dirX + dirY * dirY);
+      
+      if (dirLength > 0) {
+        const dirUnitX = dirX / dirLength;
+        const dirUnitY = dirY / dirLength;
+        const wallDirX = -dirUnitY;
+        const wallDirY = dirUnitX;
+        
+        const halfWidth = config.width / 2;
+        const halfHeight = config.height / 2;
+        
+        this.ctx.beginPath();
+        this.ctx.moveTo(obj.x - wallDirX * halfWidth, obj.y - wallDirY * halfWidth);
+        this.ctx.lineTo(obj.x + wallDirX * halfWidth, obj.y + wallDirY * halfWidth);
+        this.ctx.stroke();
+      }
+    } else {
+      this.ctx.beginPath();
+      this.ctx.moveTo(obj.x - config.width / 2, obj.y);
+      this.ctx.lineTo(obj.x + config.width / 2, obj.y);
+      this.ctx.stroke();
+    }
   }
 
   private drawFiberStart(obj: GridObject, config: any) {
@@ -626,11 +610,16 @@ export class GridRenderer {
     }
   }
 
-  drawFiberPath(path: Point[]) {
+  drawFiberPath(path: Point[], highlight: boolean = false) {
     if (path.length < 2) return;
     
-    this.ctx.strokeStyle = '#0000ff';
-    this.ctx.lineWidth = 2;
+    if (highlight) {
+      this.ctx.strokeStyle = '#ff0000';
+      this.ctx.lineWidth = 3;
+    } else {
+      this.ctx.strokeStyle = '#0000ff';
+      this.ctx.lineWidth = 2;
+    }
     
     this.ctx.beginPath();
     
@@ -677,5 +666,21 @@ export class GridRenderer {
     }
     
     this.ctx.stroke();
+    
+    if (highlight) {
+      this.ctx.fillStyle = '#ff0000';
+      this.ctx.beginPath();
+      this.ctx.arc(path[0].x, path[0].y, GRID_SIZE / 3, 0, Math.PI * 2);
+      this.ctx.fill();
+      
+      const endPoint = path[path.length - 1];
+      const size = GRID_SIZE / 3;
+      this.ctx.fillRect(
+        endPoint.x - size,
+        endPoint.y - size,
+        size * 2,
+        size * 2
+      );
+    }
   }
 } 

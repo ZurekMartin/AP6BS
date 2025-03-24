@@ -48,7 +48,11 @@
     "planName": "Název plánu",
     "exportPlan": "Exportovat plán",
     "selectPlan": "Načíst plán",
-    "loadPlan": "Načíst plán"
+    "loadPlan": "Načíst plán",
+    "fiberPaths": "Trasy vláken",
+    "path": "Trasa",
+    "distance": "Délka",
+    "pathNumber": "Trasa vlákna č."
   },
   "data": {
     "task1Title": "Náhodná data pro ilustraci",
