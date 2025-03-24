@@ -151,6 +151,14 @@ const tables = [
         comment: "",
       },
       {
+        name: "mode",
+        type: "text",
+        notNull: true,
+        unique: false,
+        defaultValue: null,
+        comment: "",
+      },
+      {
         name: "name",
         type: "text",
         notNull: false,
