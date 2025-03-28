@@ -59,6 +59,22 @@ const tables = [
         comment: "",
       },
       {
+        name: "preview",
+        type: "text",
+        notNull: true,
+        unique: false,
+        defaultValue: null,
+        comment: "",
+      },
+      {
+        name: "settings",
+        type: "text",
+        notNull: true,
+        unique: false,
+        defaultValue: null,
+        comment: "",
+      },
+      {
         name: "xata_createdat",
         type: "datetime",
         notNull: true,
@@ -132,6 +148,14 @@ const tables = [
         notNull: true,
         unique: false,
         defaultValue: "'cs'::text",
+        comment: "",
+      },
+      {
+        name: "mode",
+        type: "text",
+        notNull: true,
+        unique: false,
+        defaultValue: null,
         comment: "",
       },
       {

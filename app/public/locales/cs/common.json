@@ -22,10 +22,43 @@
     "fetchError": "Chyba při načítání"
   },
   "dashboard": {
+    "title": "Hlavní stránka",
+    "hero": "Bakalářská práce <br /> z předmětu AP6BS",
+    "description": "Tato webová aplikace je implementací tématu 'Analýza vlivu vnějších podmínek na vlastnosti optických vláken a návrh aplikace pro optimální instalaci'. Obsahuje grafické zobrazení experimentálních dat a možnost uživatelsky nastavitelného účtu.",
+    "plannerButton": "Plánovač",
+    "dataButton": "Naměřená data",
+    "faq": "Časté otázky"
   },
   "planner": {
+    "planner": "Plánovač",
+    "grid": "Mřížka",
+    "insertObjects": "Editační režim",
+    "window": "Okno",
+    "door": "Dveře",
+    "servicePoint": "Servisní průchod",
+    "fiberStart": "Start vlákna",
+    "fiberEnd": "Konec vlákna",
+    "wall": "Stěna",
+    "erase": "Smazat",
+    "fiberRestriction": "Omezení pro trasování vlákna",
+    "planning": "Plánování",
+    "planFiber": "Naplánovat trasu",
+    "clearFiberPaths": "Vyčistit trasy",
+    "planManagement": "Správa plánů",
+    "planName": "Název plánu",
+    "exportPlan": "Exportovat plán",
+    "selectPlan": "Načíst plán",
+    "loadPlan": "Načíst plán",
+    "fiberPaths": "Trasy vláken",
+    "path": "Trasa",
+    "distance": "Délka",
+    "pathNumber": "Trasa vlákna č."
   },
   "data": {
+    "task1Title": "Náhodná data pro ilustraci",
+    "radiusLabel": "Poloměr ohybu",
+    "voltageLabel": "Napětí",
+    "chartTitle": "Graf závislosti ilustrativních dat"
   },
   "settings": {
     "profile": "Profil",
@@ -37,6 +70,7 @@
     "history": "Historie",
     "deleteAll": "Smazat vše",
     "delete": "Smazat",
+    "noPreview": "Bez náhledu",
     "faq": "Časté otázky"
   },
   "login": {
@@ -45,7 +79,10 @@
     "password": "Heslo",
     "login": "Přihlásit se",
     "loggingIn": "Přihlašuji se...",
-    "noAccount": "Nemáte ještě účet?"
+    "noAccount": "Nemáte ještě účet?",
+    "wrongPassword": "Neplatné heslo",
+    "wrongEmail": "Neplatný email",
+    "loginError": "Chyba při přihlášení"
   },
   "register": {
     "title": "Registrovat",
@@ -53,6 +90,9 @@
     "password": "Heslo",
     "register": "Registrovat",
     "registering": "Registruji se...",
-    "alreadyAccount": "Máte již účet?"
+    "alreadyAccount": "Máte již účet?",
+    "wrongPassword": "Neplatné heslo",
+    "wrongEmail": "Neplatný email",
+    "emailInUse": "Email je již použit"
   }
 }

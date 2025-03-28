@@ -10,6 +10,7 @@ import { localizations, profileFields, settingsFaq } from '../constants';
 import ErrorNotification from '../../components/errorNotification'
 import { UserData, HistoryData } from '../types'
 import { Combobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions, Label } from '@headlessui/react'
+import ImagePreview from '../../components/ImagePreview'
 
 export default function SettingsPage() {
   const [userData, setUserData] = useState<UserData | null>(null)
@@ -22,7 +23,13 @@ export default function SettingsPage() {
   const [user, setUser] = useState<User | null>(auth.currentUser);
   const [error, setError] = useState("");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
   const { t } = useTranslation("");
+
+  const isValidImageData = (data: string | undefined | null): boolean => {
+    if (!data) return false;
+    return data.startsWith('data:image/') && data.includes('base64,');
+  };
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -182,6 +189,12 @@ export default function SettingsPage() {
 
   return (
     <>
+      {previewImage && (
+        <ImagePreview 
+          src={previewImage} 
+          onClose={() => setPreviewImage(null)} 
+        />
+      )}
       <div className="mx-auto max-w-7xl pt-6 lg:flex lg:gap-x-16 lg:px-8">
         <div className="sm:px-6 lg:flex-auto lg:px-0">
           <div className="mx-auto max-w-2xl space-y-16 sm:space-y-20 lg:mx-0 lg:max-w-none">
@@ -189,9 +202,9 @@ export default function SettingsPage() {
               <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{t("settings.profile")}</h2>
               <dl className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
                 {profileFields.map(({ label, field }, index) => (
-                  <div key={index} className="py-6 sm:flex">
-                    <dt className="font-medium text-gray-900 sm:w-64 sm:flex-none sm:pr-6">{t(label)}</dt>
-                    <dd className="mt-1 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto">
+                  <div key={index} className="py-6 sm:flex justify-between">
+                    <dt className="font-medium text-gray-900 sm:w-1/3 sm:flex-none sm:pr-6 text-left">{t(label)}</dt>
+                    <dd className="mt-1 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto sm:w-1/3 text-left">
                       {editField === field ? (
                         field === 'localization' ? (
                           <Combobox
@@ -202,7 +215,7 @@ export default function SettingsPage() {
                               <ComboboxInput
                                 className="block w-full rounded-md bg-white py-1.5 pl-3 pr-12 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
                                 onChange={(event) => setEditValue(event.target.value)}
-                                displayValue={(value) => value as string}
+                                displayValue={(value) => localizations.find(loc => loc.value === value)?.label || ''}
                               />
                               <ComboboxButton className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
                                 <ChevronUpDownIcon className="size-5 text-gray-400" aria-hidden="true" />
@@ -247,7 +260,7 @@ export default function SettingsPage() {
                           </div>
                         )
                       ) : (
-                        <div className="text-gray-900">
+                        <div className="text-gray-900 sm:w-1/3 text-left">
                           {field === 'email' 
                             ? <span className="text-gray-500">{userData?.[field as keyof UserData] || ''}</span>
                             : field === 'localization' 
@@ -295,12 +308,12 @@ export default function SettingsPage() {
                 </button>
               </h2>
               <dl className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
-                {historyData.map(({ id, date, name, image }, index) => (
+                {historyData.map(({ id, date, name, preview, image }, index) => (
                   <div key={index} className="py-6 flex justify-between items-center">
                     <div className="flex-1">
                       <span className="text-gray-500">{formatDate(date)}</span>
                     </div>
-                    <div className="flex-1">
+                    <div className="flex-1 text-left">
                       {editHistoryId === id ? (
                         <div className="relative w-full">
                           <input
@@ -326,21 +339,41 @@ export default function SettingsPage() {
                           </div>
                         </div>
                       ) : (
-                        <span 
-                          className="font-medium text-gray-900 cursor-pointer hover:text-indigo-600"
-                          onClick={() => {
-                            setEditHistoryId(id)
-                            setEditHistoryValue(name)
-                          }}
-                        >
+                        <span className="font-medium text-gray-900">
                           {name}
                         </span>
                       )}
                     </div>
                     <div className="flex-1">
-                      <img src={image} alt={name} className="w-10 h-10 rounded-full" />
+                      {isValidImageData(preview) ? (
+                        <img 
+                          src={preview} 
+                          alt={name} 
+                          className="w-16 h-12 rounded object-cover border border-gray-200 cursor-pointer transition-all duration-200" 
+                          onClick={() => setPreviewImage(preview || null)}
+                          onError={(e) => {
+                            console.error("Chyba při načítání náhledu:", preview?.substring(0, 30) + "...");
+                            e.currentTarget.style.display = 'none';
+                            e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                          }}
+                        />
+                      ) : (
+                        <div className="w-16 h-12 rounded bg-gray-200 flex items-center justify-center text-xs text-gray-500">
+                          {t("settings.noPreview")}
+                        </div>
+                      )}
                     </div>
-                    <div className="flex-1 text-right">
+                    <div className="flex-1 text-right flex justify-end items-center space-x-4">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditHistoryId(id)
+                          setEditHistoryValue(name)
+                        }}
+                        className="font-semibold text-indigo-600 hover:text-indigo-500"
+                      >
+                        <PencilSquareIcon className="h-5 w-5" />
+                      </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteHistoryRecord(id)}
@@ -357,7 +390,7 @@ export default function SettingsPage() {
 
             <div id="faq">
               <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{t("settings.faq")}</h2>
-              <dl className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
+              <dl className="px-4 mb-6 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
                 {settingsFaq.map(({ question, answer }, index) => (
                   <div key={index} className="py-6">
                     <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>

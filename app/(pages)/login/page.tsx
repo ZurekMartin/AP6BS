@@ -5,9 +5,9 @@ import { auth } from '../../lib/firebase'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import Image from 'next/image'
 import { FirebaseError } from 'firebase/app'
 import ErrorNotification from '../../components/errorNotification'
+import i18next from '../../lib/i18n'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -50,14 +50,31 @@ export default function LoginPage() {
 
   return (
     <>
-      <div className="flex min-h-full flex-1">
-        <div className="flex flex-1 flex-col justify-center px-4 py-12 sm:px-6 lg:flex-none lg:px-20 xl:px-24">
-          <div className="mx-auto w-full max-w-sm lg:w-96">
+      <div className="flex min-h-full flex-1 items-center justify-center relative">
+        <div className="absolute top-4 right-4">
+          <a
+            href="#"
+            onClick={(e) => { e.preventDefault(); i18next.changeLanguage('cs'); }}
+            className={`${i18next.language === 'cs' ? 'font-bold' : ''}`}
+          >
+            CS
+          </a>
+          <span className="mx-2 text-gray-500">|</span>
+          <a
+            href="#"
+            onClick={(e) => { e.preventDefault(); i18next.changeLanguage('en'); }}
+            className={`${i18next.language === 'en' ? 'font-bold' : ''}`}
+          >
+            EN
+          </a>
+        </div>
+        <div className="flex flex-col items-center justify-center px-4 py-12 sm:px-6 lg:flex-none lg:px-20 xl:px-24">
+          <div className="w-full max-w-sm lg:w-96">
             <div>
-              <h2 className="mt-8 text-2xl/9 font-bold tracking-tight text-gray-900">{t("login.title")}</h2>
+              <h2 className="text-2xl/9 font-bold tracking-tight text-gray-900">{t("login.title")}</h2>
             </div>
 
-            <div className="mt-10">
+            <div className="mt-8">
               <div>
                 <form onSubmit={handleLogin} className="space-y-6">
                   <div>
@@ -101,12 +118,12 @@ export default function LoginPage() {
                       type="submit"
                       className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm/6 font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                     >
-                      {isLoading ? t("auth.loggingIn") : t("auth.login")}
+                      {isLoading ? t("login.loggingIn") : t("login.login")}
                     </button>
                   </div>
                 </form>
               </div>
-              <div className="mt-10">
+              <div className="mt-8">
                 <p className="text-sm/6 text-gray-500">
                   <a href="/register" className="font-semibold text-indigo-600 hover:text-indigo-500">
                     {t("login.noAccount")}
@@ -115,14 +132,6 @@ export default function LoginPage() {
               </div>
             </div>
           </div>
-        </div>
-        <div className="relative hidden w-0 flex-1 lg:block">
-          <Image
-            src="/images/login-background.jpg"
-            alt="Login Background"
-            width={1920}
-            height={1080}
-          />
         </div>
       </div>
       <ErrorNotification message={error} />
