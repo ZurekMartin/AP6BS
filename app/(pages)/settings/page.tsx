@@ -1,7 +1,6 @@
 'use client'
 
 import { auth } from '../../lib/firebase'
-import { User } from 'firebase/auth'
 import { CheckIcon, XMarkIcon, PencilSquareIcon, ChevronUpDownIcon } from '@heroicons/react/24/outline'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,7 +8,7 @@ import i18next from "../../lib/i18n";
 import { localizations, profileFields, settingsFaq } from '../constants';
 import ErrorNotification from '../../components/errorNotification'
 import { UserData, HistoryData } from '../types'
-import { Combobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions, Label } from '@headlessui/react'
+import { Combobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions } from '@headlessui/react'
 import ImagePreview from '../../components/ImagePreview'
 
 export default function SettingsPage() {
@@ -19,8 +18,6 @@ export default function SettingsPage() {
   const [editValue, setEditValue] = useState('')
   const [editHistoryId, setEditHistoryId] = useState<string | null>(null)
   const [editHistoryValue, setEditHistoryValue] = useState('')
-  const [isLoading, setLoading] = useState(false);
-  const [user, setUser] = useState<User | null>(auth.currentUser);
   const [error, setError] = useState("");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
@@ -50,7 +47,7 @@ export default function SettingsPage() {
         setUserData(data.user)
         setHistoryData(data.history);
       }
-    } catch (error) {
+    } catch {
       setError(t("error.fetchError"));
     }
   }
@@ -78,7 +75,7 @@ export default function SettingsPage() {
           setEditField(null)
           setEditValue('')
         }
-      } catch (error) {
+      } catch {
         setError(t("error.updateError"));
       }
     } else {
@@ -109,7 +106,7 @@ export default function SettingsPage() {
         await i18next.changeLanguage(newValue)
         setEditField(null)
       }
-    } catch (error) {
+    } catch {
       setError(t("error.updateError"));
     }
   }
@@ -124,7 +121,7 @@ export default function SettingsPage() {
       if (response.ok) {
         setHistoryData([]);
       }
-    } catch (error) {
+    } catch {
       setError(t("error.deleteError"));
     }
   };
@@ -138,7 +135,7 @@ export default function SettingsPage() {
       if (response.ok) {
         setHistoryData(prev => prev.filter(record => record.id !== id));  
       }
-    } catch (error) {
+    } catch {
       setError(t("error.deleteError"));
     }
   };
@@ -168,20 +165,14 @@ export default function SettingsPage() {
         setEditHistoryId(null)
         setEditHistoryValue('')
       }
-    } catch (error) {
+    } catch {
       setError(t("error.updateError"));
     }
   }
 
   useEffect(() => {
-    if (user) {
-      setError("");
-      setLoading(true);
-      fetchUserData().finally(() => {
-        setLoading(false);
-      });
-    }
-  }, [user]);
+    fetchUserData();
+  }, []);
 
   useEffect(() => {
     document.title = t("navigation.settings");
@@ -308,7 +299,7 @@ export default function SettingsPage() {
                 </button>
               </h2>
               <dl className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
-                {historyData.map(({ id, date, name, preview, image }, index) => (
+                {historyData.map(({ id, date, name, preview }, index) => (
                   <div key={index} className="py-6 flex justify-between items-center">
                     <div className="flex-1">
                       <span className="text-gray-500">{formatDate(date)}</span>

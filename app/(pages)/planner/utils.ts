@@ -198,7 +198,6 @@ export class GridManager {
     const windows = objects.filter(obj => obj.type === 'window');
     const doors = objects.filter(obj => obj.type === 'door');
     const servicePoints = objects.filter(obj => obj.type === 'servicePoint');
-    const fiberPoints = objects.filter(obj => obj.type === 'fiberStart' || obj.type === 'fiberEnd');
 
     for (const obj of walls) this.updateWall(obj);
     for (const obj of windows) this.updateWindow(obj);
@@ -477,11 +476,11 @@ export class GridRenderer {
       case 'servicePoint': this.drawServicePoint(obj, config); break;
       case 'fiberStart': this.drawFiberStart(obj, config); break;
       case 'fiberEnd': this.drawFiberEnd(obj, config); break;
-      case 'wall': this.drawWall(obj, config); break;
+      case 'wall': this.drawWall(obj); break;
     }
   }
 
-  private drawWindow(obj: GridObject, config: any) {
+  private drawWindow(obj: GridObject, config: { width: number; height: number }) {
     if (obj.x2 !== undefined && obj.y2 !== undefined) {
       const dirX = obj.x2 - obj.x;
       const dirY = obj.y2 - obj.y;
@@ -530,7 +529,7 @@ export class GridRenderer {
     }
   }
 
-  private drawDoor(obj: GridObject, config: any) {
+  private drawDoor(obj: GridObject, config: { width: number; height: number }) {
     if (obj.x2 !== undefined && obj.y2 !== undefined) {
       const dirX = obj.x2 - obj.x;
       const dirY = obj.y2 - obj.y;
@@ -557,7 +556,7 @@ export class GridRenderer {
     }
   }
 
-  private drawServicePoint(obj: GridObject, config: any) {
+  private drawServicePoint(obj: GridObject, config: { width: number; height: number }) {
     if (obj.x2 !== undefined && obj.y2 !== undefined) {
       const dirX = obj.x2 - obj.x;
       const dirY = obj.y2 - obj.y;
@@ -570,7 +569,6 @@ export class GridRenderer {
         const wallDirY = dirUnitX;
         
         const halfWidth = config.width / 2;
-        const halfHeight = config.height / 2;
         
         this.ctx.beginPath();
         this.ctx.moveTo(obj.x - wallDirX * halfWidth, obj.y - wallDirY * halfWidth);
@@ -585,13 +583,13 @@ export class GridRenderer {
     }
   }
 
-  private drawFiberStart(obj: GridObject, config: any) {
+  private drawFiberStart(obj: GridObject, config: { width: number; height: number }) {
     this.ctx.beginPath();
     this.ctx.arc(obj.x, obj.y, config.width / 2, 0, Math.PI * 2);
     this.ctx.fill();
   }
 
-  private drawFiberEnd(obj: GridObject, config: any) {
+  private drawFiberEnd(obj: GridObject, config: { width: number; height: number }) {
     this.ctx.fillRect(
       obj.x - config.width / 2,
       obj.y - config.height / 2,
@@ -600,7 +598,7 @@ export class GridRenderer {
     );
   }
 
-  private drawWall(obj: GridObject, config: any) {
+  private drawWall(obj: GridObject) {
     if (obj.x2 !== undefined && obj.y2 !== undefined) {
       this.ctx.beginPath();
       this.ctx.moveTo(obj.x, obj.y);

@@ -5,7 +5,7 @@ import "./globals.css";
 import Header from "./components/header";
 import Footer from "./components/footer";
 import { useEffect, useState } from "react";
-import { onAuthStateChanged, User } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "./lib/firebase";
 import { useRouter, usePathname } from "next/navigation";
 import Loading from "./components/loading";
@@ -16,7 +16,6 @@ const inter = Inter({ subsets: ["latin"] });
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [user, setUser] = useState<User | null>(null);
   const [isLoading, setLoading] = useState(true);
   const isLoginPage = pathname === "/login";
   const isRegisterPage = pathname === "/register";
@@ -26,7 +25,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       try {
         setLoading(true);
         if (currentUser) {
-          setUser(currentUser);
           const response = await fetch(`/api/settings?email=${encodeURIComponent(currentUser.email || '')}`);
           const data = await response.json();
           if (response.ok && data.user.localization) {
@@ -40,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         unsubscribe();
       }
     });
-  }, [router]);
+  }, [router, isLoginPage, isRegisterPage]);
 
   if (isLoading) {
     return (

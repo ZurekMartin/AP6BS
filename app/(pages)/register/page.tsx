@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import ErrorNotification from '../../components/errorNotification'
 import i18next from '../../lib/i18n'
+import { FirebaseError } from 'firebase/app'
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -39,8 +40,9 @@ export default function RegisterPage() {
 
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/dashboard");
-    } catch (error: any) {
-      switch (error.code) {
+    } catch (error) {
+      const firebaseError = error as FirebaseError;
+      switch (firebaseError.code) {
         case "auth/wrong-password":
           setError(t("register.wrongPassword"));
           break;
@@ -51,7 +53,7 @@ export default function RegisterPage() {
           setError(t("register.emailInUse"));
           break;
         default:
-          setError(error.message);
+          setError(firebaseError.message);
       }
     } finally {
       setLoading(false);

@@ -28,7 +28,6 @@ export interface HistoryData {
   id: string;
   date: string;
   name: string;
-  image: string;
   preview?: string;
 }
 
