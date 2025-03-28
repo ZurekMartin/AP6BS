@@ -87,7 +87,7 @@ export default function PlannerPage() {
 
       const data = await response.json();
       setSavedPlans(data);
-    } catch (error) {
+    } catch {
       setError('Chyba při načítání plánů');
     }
   };
@@ -130,7 +130,7 @@ export default function PlannerPage() {
             previewImage = tempCanvas.toDataURL('image/png');
           }
         }
-      } catch (previewError) {
+      } catch {
         setError('Chyba při vytváření náhledu');
       }
 
@@ -163,7 +163,7 @@ export default function PlannerPage() {
       await fetchSavedPlans();
       setError(null);
       setPlanName('');
-    } catch (error) {
+    } catch {
       setError('Chyba při ukládání plánu');
     } finally {
       setIsExporting(false);
@@ -192,7 +192,7 @@ export default function PlannerPage() {
         try {
           const settings = JSON.parse(plan.settings) as RoutingConfig;
           setRoutingConfig(settings);
-        } catch (e) {
+        } catch {
           setRoutingConfig(DEFAULT_ROUTING_CONFIG);
         }
       } else {
@@ -201,7 +201,7 @@ export default function PlannerPage() {
       
       setFiberPaths([]);
       setError(null);
-    } catch (error) {
+    } catch {
       setError('Chyba při načítání plánu');
     }
   };
@@ -408,7 +408,7 @@ export default function PlannerPage() {
   };
 
   const eraseObjects = (x: number, y: number) => {
-    let newObjects: GridObject[] = [...objects];
+    const newObjects: GridObject[] = [...objects];
     let modified = false;
     
     for (let i = 0; i < newObjects.length; i++) {

@@ -39,12 +39,12 @@ export async function POST(request: Request) {
         id: newRecord.xata_id,
         success: true 
       }, { status: 201 })
-    } catch (dbError) {
+    } catch {
       return NextResponse.json({ 
         error: 'Databáze není dostupná' 
       }, { status: 503 })
     }
-  } catch (error) {
+  } catch {
     return NextResponse.json({ 
       error: 'Chyba serveru při ukládání plánu' 
     }, { status: 500 })
@@ -76,12 +76,12 @@ export async function GET(request: Request) {
       }))
 
       return NextResponse.json(historyData, { status: 200 })
-    } catch (dbError) {
+    } catch {
       return NextResponse.json({ 
         error: 'Databáze není dostupná' 
       }, { status: 503 })
     }
-  } catch (error) {
+  } catch {
     return NextResponse.json({ 
       error: 'Chyba serveru při načítání plánů' 
     }, { status: 500 })

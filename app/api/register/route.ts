@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     })
 
     return NextResponse.json({ status: 200 })
-  } catch (error) {
+  } catch {
     return NextResponse.json({ status: 500 })
   }
 } 

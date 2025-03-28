@@ -8,7 +8,6 @@ import { useRouter, usePathname } from 'next/navigation'
 import { navigation } from './constants'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import Image from 'next/image'
 import ErrorNotification from './errorNotification'
 import Link from 'next/link'
 
@@ -38,7 +37,7 @@ export default function Header() {
             <div className="flex">
               <div className="hidden sm:-my-px sm:ml-0 sm:flex sm:space-x-8">
                 {navigation.map((item) => (
-                  <a
+                  <Link
                     key={item.name}
                     href={item.href}
                     aria-current={item.href === currentPath ? 'page' : undefined}
@@ -49,7 +48,7 @@ export default function Header() {
                     }
                   >
                     {t(item.name)}
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>
