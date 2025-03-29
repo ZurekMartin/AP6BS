@@ -42,7 +42,7 @@
     "erase": "Erase",
     "fiberRestriction": "Fiber tracing restrictions",
     "planning": "Planning",
-    "planFiber": "Plan route",
+    "planFiber": "Plan routes",
     "clearFiberPaths": "Clear routes",
     "planManagement": "Plan management",
     "planName": "Plan name",
@@ -52,13 +52,16 @@
     "fiberPaths": "Fiber paths",
     "path": "Path",
     "distance": "Distance",
-    "pathNumber": "Fiber path no."
+    "pathNumber": "Fiber path no.",
+    "faq": "Frequently Asked Questions"
   },
   "data": {
     "task1Title": "Random data for illustration",
     "radiusLabel": "Bend radius",
     "voltageLabel": "Voltage",
-    "chartTitle": "Graph of illustrative data dependence"
+    "lossLabel": "Loss",
+    "chartTitle": "Graph of illustrative data dependence",
+    "faq": "Frequently Asked Questions"
   },
   "settings": {
     "profile": "Profile",

@@ -13,6 +13,7 @@ import {
 import { getAuth } from 'firebase/auth';
 import { Combobox, ComboboxButton, ComboboxOption, ComboboxOptions } from '@headlessui/react';
 import { CheckIcon, ChevronUpDownIcon, TrashIcon } from '@heroicons/react/20/solid';
+import { plannerFaq } from '../constants';
 
 const GRID_SIZE = Number(process.env.NEXT_PUBLIC_GRID_SIZE) || 16;
 const CANVAS_WIDTH = Number(process.env.NEXT_PUBLIC_CANVAS_WIDTH) || 800;
@@ -42,6 +43,7 @@ export default function PlannerPage() {
   const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const auth = getAuth();
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
   
   useEffect(() => {
     fetchSavedPlans();
@@ -66,6 +68,7 @@ export default function PlannerPage() {
       gridManagerRef.current.setRoutingConfig(routingConfig);
       gridManagerRef.current.updateGrid(objects);
       drawAll();
+      findAllFiberPaths();
     }
   }, [routingConfig, objects]);
 
@@ -821,7 +824,28 @@ export default function PlannerPage() {
             </div>
           </div>
         </div>
-      </div>
+        {/* FAQ sekce */}
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+          <h2 className="text-base/7 font-semibold text-gray-900">
+            {t("planner.faq")}
+          </h2>
+          <dl className="mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
+            {plannerFaq.map(({ question, answer }, index) => (
+              <div key={index} className="py-6">
+                <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>
+                  <span>{t(question)}</span>
+                  <span className="h-5 w-5">
+                    {openIndex === index ? '−' : '+'}
+                  </span>
+                </dt>  
+                <dd className={`mt-4 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto ${openIndex === index ? 'block' : 'hidden'}`}>
+                  {t(answer)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div> 
     </DndProvider>
   );
 }
