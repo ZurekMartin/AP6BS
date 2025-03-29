@@ -42,8 +42,8 @@
     "erase": "Smazat",
     "fiberRestriction": "Omezení pro trasování vlákna",
     "planning": "Plánování",
-    "planFiber": "Naplánovat trasu",
-    "clearFiberPaths": "Vyčistit trasy",
+    "planFiber": "Naplánovat trasy",
+    "clearFiberPaths": "Smazat trasy",
     "planManagement": "Správa plánů",
     "planName": "Název plánu",
     "exportPlan": "Exportovat plán",
@@ -52,13 +52,16 @@
     "fiberPaths": "Trasy vláken",
     "path": "Trasa",
     "distance": "Délka",
-    "pathNumber": "Trasa vlákna č."
+    "pathNumber": "Trasa vlákna č.",
+    "faq": "Časté otázky"
   },
   "data": {
     "task1Title": "Náhodná data pro ilustraci",
     "radiusLabel": "Poloměr ohybu",
     "voltageLabel": "Napětí",
-    "chartTitle": "Graf závislosti ilustrativních dat"
+    "lossLabel": "Útlum",
+    "chartTitle": "Graf závislosti ilustrativních dat",
+    "faq": "Časté otázky"
   },
   "settings": {
     "profile": "Profil",
