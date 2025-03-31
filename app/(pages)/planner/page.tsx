@@ -12,7 +12,7 @@ import {
 } from './utils';
 import { getAuth } from 'firebase/auth';
 import { Combobox, ComboboxButton, ComboboxOption, ComboboxOptions } from '@headlessui/react';
-import { CheckIcon, ChevronUpDownIcon, TrashIcon } from '@heroicons/react/20/solid';
+import { CheckIcon, ChevronUpDownIcon, TrashIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid';
 import { plannerFaq } from '../constants';
 
 const GRID_SIZE = Number(process.env.NEXT_PUBLIC_GRID_SIZE) || 16;
@@ -44,6 +44,8 @@ export default function PlannerPage() {
   const [error, setError] = useState<string | null>(null);
   const auth = getAuth();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [tooltipText, setTooltipText] = useState<string | null>(null);
+  const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
   
   useEffect(() => {
     fetchSavedPlans();
@@ -557,6 +559,15 @@ export default function PlannerPage() {
     setFiberPaths([]);
   };
 
+  const showTooltip = (text: string, e: React.MouseEvent) => {
+    setTooltipText(text);
+    setTooltipPosition({ x: e.clientX, y: e.clientY });
+  };
+
+  const hideTooltip = () => {
+    setTooltipText(null);
+  };
+
   return (
     <DndProvider backend={HTML5Backend}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
@@ -606,7 +617,14 @@ export default function PlannerPage() {
 
                     {/* Správa plánů */}
                     <div className="bg-white rounded-lg shadow-md p-4">
-                      <h2 className="font-bold text-lg mb-3">{t('planner.planManagement')}</h2>
+                      <h2 className="font-bold text-lg mb-3 flex items-center">
+                        {t('planner.planManagement')}
+                        <QuestionMarkCircleIcon 
+                          className="h-5 w-5 ml-2 text-gray-400 cursor-help"
+                          onMouseEnter={(e) => showTooltip(t('planner.planManagementTooltip'), e)}
+                          onMouseLeave={hideTooltip}
+                        />
+                      </h2>
                       
                       {error && (
                         <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
@@ -731,7 +749,14 @@ export default function PlannerPage() {
 
                     {/* Omezení pro trasování vlákna */}
                     <div className="bg-white rounded-lg shadow-md p-4">
-                      <h2 className="font-bold text-lg mb-3">{t('planner.fiberRestriction')}</h2>
+                      <h2 className="font-bold text-lg mb-3 flex items-center">
+                        {t('planner.fiberRestriction')}
+                        <QuestionMarkCircleIcon 
+                          className="h-5 w-5 ml-2 text-gray-400 cursor-help"
+                          onMouseEnter={(e) => showTooltip(t('planner.fiberRestrictionTooltip'), e)}
+                          onMouseLeave={hideTooltip}
+                        />
+                      </h2>
                       <div className="space-y-2">
                         <label className="flex items-center space-x-2">
                           <input 
@@ -785,7 +810,14 @@ export default function PlannerPage() {
                     {/* Trasy vláken */}
                     {fiberPaths.length > 0 && (
                       <div className="bg-white rounded-lg shadow-md p-4">
-                        <h2 className="font-bold text-lg mb-3">{t('planner.fiberPaths')}</h2>
+                        <h2 className="font-bold text-lg mb-3 flex items-center">
+                          {t('planner.fiberPaths')}
+                          <QuestionMarkCircleIcon 
+                            className="h-5 w-5 ml-2 text-gray-400 cursor-help"
+                            onMouseEnter={(e) => showTooltip(t('planner.fiberPathsTooltip'), e)}
+                            onMouseLeave={hideTooltip}
+                          />
+                        </h2>
                         <div className="overflow-hidden rounded-md border border-gray-200">
                           <table className="min-w-full divide-y divide-gray-200">
                             <thead className="bg-gray-50">
@@ -845,6 +877,17 @@ export default function PlannerPage() {
             ))}
           </dl>
         </div>
+        {tooltipText && (
+          <div 
+            className="fixed bg-black bg-opacity-80 text-white p-2 rounded text-sm z-50 max-w-xs"
+            style={{ 
+              left: `${tooltipPosition.x + 10}px`, 
+              top: `${tooltipPosition.y + 10}px` 
+            }}
+          >
+            {tooltipText}
+          </div>
+        )}
       </div> 
     </DndProvider>
   );
