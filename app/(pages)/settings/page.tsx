@@ -2,7 +2,7 @@
 
 import { auth } from '../../lib/firebase'
 import { CheckIcon, XMarkIcon, PencilSquareIcon, ChevronUpDownIcon } from '@heroicons/react/24/outline'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18next from "../../lib/i18n";
 import { localizations, profileFields, settingsFaq } from '../constants';
@@ -10,6 +10,7 @@ import ErrorNotification from '../../components/errorNotification'
 import { UserData, HistoryData } from '../types'
 import { Combobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions } from '@headlessui/react'
 import ImagePreview from '../../components/ImagePreview'
+import Image from 'next/image'
 
 export default function SettingsPage() {
   const [userData, setUserData] = useState<UserData | null>(null)
@@ -36,7 +37,7 @@ export default function SettingsPage() {
     return `${day}. ${month}. ${year}`;
   }
 
-  const fetchUserData = async () => {
+  const fetchUserData = useCallback(async () => {
     try {
       const userEmail = auth.currentUser?.email || '';
 
@@ -50,7 +51,7 @@ export default function SettingsPage() {
     } catch {
       setError(t("error.fetchError"));
     }
-  }
+  }, [t]);
 
   const handleUpdate = async (field: string) => {
     if (editField === field) {
@@ -172,7 +173,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     fetchUserData();
-  }, []);
+  }, [fetchUserData]);
 
   useEffect(() => {
     document.title = t("navigation.settings");
@@ -337,10 +338,12 @@ export default function SettingsPage() {
                     </div>
                     <div className="flex-1">
                       {isValidImageData(preview) ? (
-                        <img 
-                          src={preview} 
+                        <Image 
+                          src={preview || ''} 
                           alt={name} 
-                          className="w-16 h-12 rounded object-cover border border-gray-200 cursor-pointer transition-all duration-200" 
+                          width={64}
+                          height={48}
+                          className="rounded object-cover border border-gray-200 cursor-pointer transition-all duration-200" 
                           onClick={() => setPreviewImage(preview || null)}
                           onError={(e) => {
                             console.error("Chyba při načítání náhledu:", preview?.substring(0, 30) + "...");

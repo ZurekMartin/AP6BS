@@ -46,6 +46,8 @@ export default function PlannerPage() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [tooltipText, setTooltipText] = useState<string | null>(null);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
+  const [previewPosition, setPreviewPosition] = useState<Point | null>(null);
+  const [previewWall, setPreviewWall] = useState<GridObject | null>(null);
   
   useEffect(() => {
     fetchSavedPlans();
@@ -76,7 +78,7 @@ export default function PlannerPage() {
 
   useEffect(() => {
     drawAll();
-  }, [showGrid, currentPoint, fiberPaths, highlightedPathIndex]);
+  }, [showGrid, currentPoint, fiberPaths, highlightedPathIndex, previewPosition, selectedTool]);
 
   const fetchSavedPlans = async () => {
     try {
@@ -225,8 +227,20 @@ export default function PlannerPage() {
       rendererRef.current.drawGrid(CANVAS_WIDTH, CANVAS_HEIGHT);
     }
     
-    objects.forEach(obj => rendererRef.current?.drawObject(obj));
+    objects.forEach(obj => {
+      if (previewWall && obj.type === 'wall' && 
+          obj.x === previewWall.x && obj.y === previewWall.y && 
+          obj.x2 === previewWall.x2 && obj.y2 === previewWall.y2) {
+        return;
+      }
+      rendererRef.current?.drawObject(obj);
+    });
+    
     drawTemporaryWall(ctx);
+    
+    if (previewPosition && selectedTool && ['window', 'door', 'servicePoint', 'fiberStart', 'fiberEnd'].includes(selectedTool)) {
+      drawObjectPreview(ctx, selectedTool, previewPosition);
+    }
     
     fiberPaths.forEach((path, index) => {
       if (index === highlightedPathIndex) {
@@ -533,6 +547,14 @@ export default function PlannerPage() {
         setLastErasePoint(snapped);
       }
     }
+    
+    if (selectedTool && ['window', 'door', 'servicePoint', 'fiberStart', 'fiberEnd'].includes(selectedTool)) {
+      setPreviewPosition(snapped);
+      updatePreviewWall(snapped);
+    } else {
+      setPreviewPosition(null);
+      setPreviewWall(null);
+    }
   };
 
   const handleMouseUp = () => {
@@ -551,6 +573,11 @@ export default function PlannerPage() {
     setStartPoint(null);
     setCurrentPoint(null);
     setLastErasePoint(null);
+    
+    if (selectedTool && !['wall', 'erase'].includes(selectedTool)) {
+      setPreviewPosition(null);
+      setPreviewWall(null);
+    }
   };
 
   const deleteCurrentPlan = () => {
@@ -566,6 +593,141 @@ export default function PlannerPage() {
 
   const hideTooltip = () => {
     setTooltipText(null);
+  };
+
+  const updatePreviewWall = (position: Point) => {
+    if (!['window', 'door', 'servicePoint'].includes(selectedTool || '')) {
+      setPreviewWall(null);
+      return;
+    }
+    
+    const config = OBJECT_CONFIGS[selectedTool as 'window' | 'door' | 'servicePoint'];
+    if (config.wallThreshold === 0) {
+      setPreviewWall(null);
+      return;
+    }
+    
+    let closestWall: GridObject | null = null;
+    let closestDistance = config.wallThreshold;
+    
+    for (const obj of objects) {
+      if (obj.type === 'wall' && obj.x2 !== undefined && obj.y2 !== undefined) {
+        const dist = distanceToLine(position, { x: obj.x, y: obj.y }, { x: obj.x2, y: obj.y2 });
+        
+        if (dist < closestDistance) {
+          closestDistance = dist;
+          closestWall = obj;
+        }
+      }
+    }
+    
+    setPreviewWall(closestWall);
+  };
+
+  const getObjectPreview = (position: Point, type: 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd'): GridObject => {
+    const config = OBJECT_CONFIGS[type];
+    
+    if (config.wallThreshold === 0) {
+      return { type: type as ObjectType, x: position.x, y: position.y };
+    }
+    
+    if (previewWall && previewWall.x2 !== undefined && previewWall.y2 !== undefined) {
+      const A = { x: previewWall.x, y: previewWall.y };
+      const B = { x: previewWall.x2, y: previewWall.y2 };
+      const P = position;
+      
+      const ABx = B.x - A.x;
+      const ABy = B.y - A.y;
+      const ABLength = Math.sqrt(ABx * ABx + ABy * ABy);
+      
+      if (ABLength > 0) {
+        const ABUnit = { x: ABx / ABLength, y: ABy / ABLength };
+        
+        const APx = P.x - A.x;
+        const APy = P.y - A.y;
+        const projLength = APx * ABUnit.x + APy * ABUnit.y;
+        
+        const Q = { x: A.x + ABUnit.x * projLength, y: A.y + ABUnit.y * projLength };
+        
+        const perpUnit = { x: -ABUnit.y, y: ABUnit.x };
+        
+        const previewObject: GridObject = { 
+          type: type as ObjectType, 
+          x: Q.x, 
+          y: Q.y
+        };
+        
+        if (config.usePerpendicularDirection) {
+          previewObject.x2 = Q.x + perpUnit.x * config.height;
+          previewObject.y2 = Q.y + perpUnit.y * config.height;
+        }
+        
+        return previewObject;
+      }
+    }
+    
+    return { type: type as ObjectType, x: position.x, y: position.y };
+  };
+
+  const drawObjectPreview = (ctx: CanvasRenderingContext2D, toolType: string, position: Point) => {
+    if (!rendererRef.current) return;
+    
+    const originalGlobalAlpha = ctx.globalAlpha;
+    
+    if (previewWall && previewWall.x2 !== undefined && previewWall.y2 !== undefined) {
+      const config = OBJECT_CONFIGS[toolType as 'window' | 'door' | 'servicePoint'];
+      
+      if (['window', 'door', 'servicePoint'].includes(toolType)) {
+        const A = { x: previewWall.x, y: previewWall.y };
+        const B = { x: previewWall.x2, y: previewWall.y2 };
+        const P = position;
+        
+        const ABx = B.x - A.x;
+        const ABy = B.y - A.y;
+        const ABLength = Math.sqrt(ABx * ABx + ABy * ABy);
+        
+        if (ABLength > 0) {
+          const ABUnit = { x: ABx / ABLength, y: ABy / ABLength };
+          
+          const APx = P.x - A.x;
+          const APy = P.y - A.y;
+          const projLength = APx * ABUnit.x + APy * ABUnit.y;
+          
+          const Q = { x: A.x + ABUnit.x * projLength, y: A.y + ABUnit.y * projLength };
+          
+          const halfWidth = config.width / 2;
+          
+          const Q1 = { 
+            x: Q.x - ABUnit.x * halfWidth, 
+            y: Q.y - ABUnit.y * halfWidth 
+          };
+          const Q2 = { 
+            x: Q.x + ABUnit.x * halfWidth, 
+            y: Q.y + ABUnit.y * halfWidth 
+          };
+          
+          ctx.beginPath();
+          ctx.moveTo(A.x, A.y);
+          ctx.lineTo(Q1.x, Q1.y);
+          ctx.strokeStyle = '#000';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          
+          ctx.beginPath();
+          ctx.moveTo(Q2.x, Q2.y);
+          ctx.lineTo(B.x, B.y);
+          ctx.strokeStyle = '#000';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+        }
+      }
+    }
+    
+    ctx.globalAlpha = 0.5;
+    const previewObject = getObjectPreview(position, toolType as 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd');
+    rendererRef.current.drawObject(previewObject);
+    
+    ctx.globalAlpha = originalGlobalAlpha;
   };
 
   return (
