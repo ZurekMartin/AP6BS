@@ -4,6 +4,11 @@ export type NavigationItem = {
     current: boolean
 }
 
+export interface ImagePreviewProps {
+    src: string;
+    onClose: () => void;
+}
+
 export type ErrorNotificationProps = {
     message: string | null;
 }
