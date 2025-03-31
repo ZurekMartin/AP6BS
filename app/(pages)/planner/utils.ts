@@ -32,7 +32,7 @@ export const OBJECT_CONFIGS = {
     usePerpendicularDirection: true,
     removeExisting: false,
     eraseRadius: GRID_SIZE * 2,
-    color: '#00cc00',
+    color: '#d3d3d3',
     fillColor: 'transparent'
   },
   servicePoint: {
