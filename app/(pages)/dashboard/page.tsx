@@ -1,8 +1,8 @@
 'use client'
 
 import React, { useEffect, useState } from "react"
-import { dashboardFaq } from "../constants"
 import { useTranslation } from 'react-i18next'
+import { FaqItem } from "../types"
 
 export default function DashboardPage() {
   const { t } = useTranslation();
@@ -66,16 +66,16 @@ export default function DashboardPage() {
             <div id="faq" className="relative z-10">
               <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{t("dashboard.faq")}</h2>
               <dl className="px-4 mb-6 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
-                {dashboardFaq.map(({ question, answer }, index) => (
+                {(t("faq.dashboard", { returnObjects: true }) as FaqItem[]).map(({ question, answer }, index: number) => (
                   <div key={index} className="py-6">
                     <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>
-                      <span>{t(question)}</span>
+                      <span>{question}</span>
                       <span className="h-5 w-5">
                         {openIndex === index ? '−' : '+'}
                       </span>
                     </dt>  
                     <dd className={`mt-4 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto ${openIndex === index ? 'block' : 'hidden'}`}>
-                      {t(answer)}
+                      {answer}
                     </dd>
                   </div>
                 ))}

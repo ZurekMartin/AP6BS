@@ -13,7 +13,7 @@ import {
 import { getAuth } from 'firebase/auth';
 import { Combobox, ComboboxButton, ComboboxOption, ComboboxOptions } from '@headlessui/react';
 import { CheckIcon, ChevronUpDownIcon, TrashIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid';
-import { plannerFaq } from '../constants';
+import { FaqItem } from '../types';
 
 const GRID_SIZE = Number(process.env.NEXT_PUBLIC_GRID_SIZE) || 16;
 const CANVAS_WIDTH = Number(process.env.NEXT_PUBLIC_CANVAS_WIDTH) || 800;
@@ -513,21 +513,21 @@ export default function PlannerPage() {
     const snapped = snapToGridCenter(rawX, rawY, rect);
     
     if (selectedTool === 'wall') {
-      setIsDrawing(true);
-      setStartPoint(snapped);
-      setCurrentPoint(snapped);
+        setIsDrawing(true);
+        setStartPoint(snapped);
+        setCurrentPoint(snapped);
     } else if (selectedTool === 'erase') {
-      setIsErasing(true);
-      setLastErasePoint(snapped);
-      eraseObjects(snapped.x, snapped.y);
+        setIsErasing(true);
+        setLastErasePoint(snapped);
+        eraseObjects(snapped.x, snapped.y);
     } else if (['window', 'door', 'servicePoint', 'fiberStart', 'fiberEnd'].includes(selectedTool)) {
-      updateObjectOnWall(snapped.x, snapped.y, selectedTool as 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd');
+        updateObjectOnWall(snapped.x, snapped.y, selectedTool as 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd');
     } else {
-      setObjects(prev => [...prev, { type: selectedTool as ObjectType, x: snapped.x, y: snapped.y }]);
+        setObjects(prev => [...prev, { type: selectedTool as ObjectType, x: snapped.x, y: snapped.y }]);
     }
     
-    if (selectedTool !== 'wall' && selectedTool !== 'erase') {
-      setSelectedTool(null);
+    if (selectedTool !== 'window' && selectedTool !== 'door' && selectedTool !== 'servicePoint' && selectedTool !== 'fiberEnd' && selectedTool !== 'wall' && selectedTool !== 'erase') {
+        setSelectedTool(null);
     }
   };
 
@@ -559,14 +559,15 @@ export default function PlannerPage() {
 
   const handleMouseUp = () => {
     if (isDrawing && startPoint && currentPoint && selectedTool === 'wall') {
-      const newWall: GridObject = { 
-        type: 'wall' as ObjectType, 
-        x: startPoint.x, 
-        y: startPoint.y,
-        x2: currentPoint.x,
-        y2: currentPoint.y
-      };
-      setObjects(prev => [...prev, newWall]);
+        const newWall: GridObject = { 
+            type: 'wall' as ObjectType, 
+            x: startPoint.x, 
+            y: startPoint.y,
+            x2: currentPoint.x,
+            y2: currentPoint.y
+        };
+        setObjects(prev => [...prev, newWall]);
+    } else if (['window', 'door', 'servicePoint', 'fiberEnd'].includes(selectedTool || '')) {
     }
     setIsDrawing(false);
     setIsErasing(false);
@@ -575,8 +576,8 @@ export default function PlannerPage() {
     setLastErasePoint(null);
     
     if (selectedTool && !['wall', 'erase'].includes(selectedTool)) {
-      setPreviewPosition(null);
-      setPreviewWall(null);
+        setPreviewPosition(null);
+        setPreviewWall(null);
     }
   };
 
@@ -1007,6 +1008,14 @@ export default function PlannerPage() {
                                   </td>
                                 </tr>
                               ))}
+                              <tr className="font-bold">
+                                <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                                  {t('planner.totalLength')}
+                                </td>
+                                <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-gray-900">
+                                  {fiberPaths.reduce((total, path) => total + calculatePathDistance(path), 0).toFixed(1)} m
+                                </td>
+                              </tr>
                             </tbody>
                           </table>
                         </div>
@@ -1024,16 +1033,16 @@ export default function PlannerPage() {
             {t("planner.faq")}
           </h2>
           <dl className="mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
-            {plannerFaq.map(({ question, answer }, index) => (
+            {(t("faq.planner", { returnObjects: true }) as FaqItem[]).map(({ question, answer }, index: number) => (
               <div key={index} className="py-6">
                 <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>
-                  <span>{t(question)}</span>
+                  <span>{question}</span>
                   <span className="h-5 w-5">
                     {openIndex === index ? '−' : '+'}
                   </span>
                 </dt>  
                 <dd className={`mt-4 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto ${openIndex === index ? 'block' : 'hidden'}`}>
-                  {t(answer)}
+                  {answer}
                 </dd>
               </div>
             ))}

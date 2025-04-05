@@ -41,3 +41,8 @@ export interface ObjectConfig {
   color?: string;
   fillColor?: string;
 }
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
