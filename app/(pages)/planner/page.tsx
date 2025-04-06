@@ -742,7 +742,7 @@ export default function PlannerPage() {
             <div className="mx-auto max-w-2xl space-y-16 sm:space-y-20 lg:mx-0 lg:max-w-none">
               <div>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  {/* Levý sloupec */}
+                  {/* Left column */}
                   <div className="lg:col-span-2 flex flex-col gap-6">
                     <div className="bg-white rounded-lg shadow-md overflow-hidden relative">
                       <canvas
@@ -758,7 +758,7 @@ export default function PlannerPage() {
                         onMouseLeave={handleMouseUp}
                       />
                       
-                      {/* Plovoucí widget v pravém dolním rohu gridu */}
+                      {/* Floating widget in the right bottom corner of the grid */}
                       <div className="absolute bottom-4 right-4">
                         <div className="bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-md border border-gray-200 flex items-center">
                           <input 
@@ -778,7 +778,7 @@ export default function PlannerPage() {
                       </div>
                     </div>
 
-                    {/* Správa plánů */}
+                    {/* Plan management */}
                     <div className="bg-white rounded-lg shadow-md p-4">
                       <h2 className="font-bold text-lg mb-3 flex items-center">
                         {t('planner.planManagement')}
@@ -851,9 +851,9 @@ export default function PlannerPage() {
                     </div>
                   </div>
 
-                  {/* Pravý sloupec */}
+                  {/* Right column */}
                   <div className="lg:col-span-1 space-y-6">
-                    {/* Editační režim */}
+                    {/* Editing mode */}
                     <div className="bg-white rounded-lg shadow-md p-4">
                       <h2 className="font-bold text-lg mb-3">{t('planner.insertObjects')}</h2>
                       <div className="grid grid-cols-2 gap-2">
@@ -910,7 +910,7 @@ export default function PlannerPage() {
                       </div>
                     </div>
 
-                    {/* Omezení pro trasování vlákna */}
+                    {/* Fiber tracing restrictions */}
                     <div className="bg-white rounded-lg shadow-md p-4">
                       <h2 className="font-bold text-lg mb-3 flex items-center">
                         {t('planner.fiberRestriction')}
@@ -951,7 +951,7 @@ export default function PlannerPage() {
                       </div>
                     </div>
 
-                    {/* Plánování */}
+                    {/* Planning */}
                     <div className="bg-white rounded-lg shadow-md p-4">
                       <h2 className="font-bold text-lg mb-3">{t('planner.planning')}</h2>
                       <div className="grid grid-cols-2 gap-2">
@@ -970,7 +970,7 @@ export default function PlannerPage() {
                       </div>
                     </div>
 
-                    {/* Trasy vláken */}
+                    {/* Fiber paths */}
                     {fiberPaths.length > 0 && (
                       <div className="bg-white rounded-lg shadow-md p-4">
                         <h2 className="font-bold text-lg mb-3 flex items-center">
@@ -1027,27 +1027,32 @@ export default function PlannerPage() {
             </div>
           </div>
         </div>
-        {/* FAQ sekce */}
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-          <h2 className="text-base/7 font-semibold text-gray-900">
-            {t("planner.faq")}
-          </h2>
-          <dl className="mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
-            {(t("faq.planner", { returnObjects: true }) as FaqItem[]).map(({ question, answer }, index: number) => (
-              <div key={index} className="py-6">
-                <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>
-                  <span>{question}</span>
-                  <span className="h-5 w-5">
-                    {openIndex === index ? '−' : '+'}
-                  </span>
-                </dt>  
-                <dd className={`mt-4 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto ${openIndex === index ? 'block' : 'hidden'}`}>
-                  {answer}
-                </dd>
-              </div>
-            ))}
-          </dl>
+        
+        {/* FAQ */}
+        <div id="faq">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+            <h2 className="text-base/7 font-semibold text-gray-900">
+              {t("planner.faq")}
+            </h2>
+            <dl className="mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
+              {(t("faq.planner", { returnObjects: true }) as FaqItem[]).map(({ question, answer }, index: number) => (
+                <div key={index} className="py-6">
+                  <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>
+                    <span>{question}</span>
+                    <span className="h-5 w-5">
+                      {openIndex === index ? '−' : '+'}
+                    </span>
+                  </dt>  
+                  <dd className={`mt-4 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto ${openIndex === index ? 'block' : 'hidden'}`}>
+                    {answer}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
+
+        {/* Tooltip */}
         {tooltipText && (
           <div 
             className="fixed bg-black bg-opacity-80 text-white p-2 rounded text-sm z-50 max-w-xs"

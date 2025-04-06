@@ -13,77 +13,87 @@ export default function DashboardPage() {
   }, [t]);
 
   return (
-    <div className="mx-auto max-w-7xl pt-6 lg:flex lg:gap-x-16 lg:px-8">
-      <div className="sm:px-6 lg:flex-auto lg:px-0">
-        <div className="bg-white">
-          <div className="relative isolate px-6 pt-10 lg:px-8">
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80 pointer-events-none"
-            >
+    <>
+      {/* Container */}
+      <div className="mx-auto max-w-7xl pt-6 lg:flex lg:gap-x-16 lg:px-8">
+        <div className="sm:px-6 lg:flex-auto lg:px-0">
+          <div className="bg-white">
+
+            {/* Background */}
+            <div className="relative isolate px-6 pt-10 lg:px-8">
               <div
-                style={{
-                  clipPath:
-                    'polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)',
-                }}
-                className="relative left-[calc(50%-11rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%-30rem)] sm:w-[72.1875rem] pointer-events-none"
-              />
-            </div>
-            <div className="mx-auto max-w-2xl py-32 sm:py-48 lg:py-56">
-              <div className="text-center">
-                <h1 className="text-balance text-5xl font-semibold tracking-tight text-gray-900 sm:text-7xl">
-                  <span dangerouslySetInnerHTML={{ __html: t("dashboard.hero") }} />
-                </h1>
-                <p className="mt-8 text-pretty text-lg font-medium text-gray-500 sm:text-xl/8">
-                  {t("dashboard.description")}
-                </p>
-                <div className="mt-10 flex items-center justify-center gap-x-6">
-                  <a
-                    href="/planner"
-                    className="rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                  >
-                    {t("dashboard.plannerButton")}
-                  </a>
-                  <a href="/data" className="text-sm/6 font-semibold text-gray-900">
-                    {t("dashboard.dataButton")} <span aria-hidden="true">→</span>
-                  </a>
+                aria-hidden="true"
+                className="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80 pointer-events-none"
+              >
+                <div
+                  style={{
+                    clipPath:
+                      'polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)',
+                  }}
+                  className="relative left-[calc(50%-11rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%-30rem)] sm:w-[72.1875rem] pointer-events-none"
+                />
+              </div>
+
+              {/* Hero */}
+              <div id="hero" className="mx-auto max-w-2xl py-32 sm:py-48 lg:py-56">
+                <div className="text-center">
+                  <h1 className="text-balance text-5xl font-semibold tracking-tight text-gray-900 sm:text-7xl">
+                    <span dangerouslySetInnerHTML={{ __html: t("dashboard.hero") }} />
+                  </h1>
+                  <p className="mt-8 text-pretty text-lg font-medium text-gray-500 sm:text-xl/8">
+                    {t("dashboard.description")}
+                  </p>
+                  <div className="mt-10 flex items-center justify-center gap-x-6">
+                    <a
+                      href="/planner"
+                      className="rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                    >
+                      {t("dashboard.plannerButton")}
+                    </a>
+                    <a href="/data" className="text-sm/6 font-semibold text-gray-900">
+                      {t("dashboard.dataButton")} <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)] pointer-events-none"
-            >
+
+              {/* Background */}
               <div
-                style={{
-                  clipPath:
-                    'polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)',
-                }}
-                className="relative left-[calc(50%+3rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%+36rem)] sm:w-[72.1875rem] pointer-events-none"
-              />
-            </div>
-          
-            <div id="faq" className="relative z-10">
-              <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{t("dashboard.faq")}</h2>
-              <dl className="px-4 mb-6 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
-                {(t("faq.dashboard", { returnObjects: true }) as FaqItem[]).map(({ question, answer }, index: number) => (
-                  <div key={index} className="py-6">
-                    <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>
-                      <span>{question}</span>
-                      <span className="h-5 w-5">
-                        {openIndex === index ? '−' : '+'}
-                      </span>
-                    </dt>  
-                    <dd className={`mt-4 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto ${openIndex === index ? 'block' : 'hidden'}`}>
-                      {answer}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+                aria-hidden="true"
+                className="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)] pointer-events-none"
+              >
+                <div
+                  style={{
+                    clipPath:
+                      'polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)',
+                  }}
+                  className="relative left-[calc(50%+3rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%+36rem)] sm:w-[72.1875rem] pointer-events-none"
+                />
+              </div>
+
+              {/* FAQ */}
+              <div id="faq" className="relative z-10">
+                <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{t("dashboard.faq")}</h2>
+                <dl className="px-4 mb-6 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
+                  {(t("faq.dashboard", { returnObjects: true }) as FaqItem[]).map(({ question, answer }, index: number) => (
+                    <div key={index} className="py-6">
+                      <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>
+                        <span>{question}</span>
+                        <span className="h-5 w-5">
+                          {openIndex === index ? '−' : '+'}
+                        </span>
+                      </dt>  
+                      <dd className={`mt-4 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto ${openIndex === index ? 'block' : 'hidden'}`}>
+                        {answer}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }

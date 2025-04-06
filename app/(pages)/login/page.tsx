@@ -50,6 +50,7 @@ export default function LoginPage() {
 
   return (
     <>
+      {/* Background */}
       <div className="flex min-h-screen flex-1 items-center justify-center relative">
         <div
           aria-hidden="true"
@@ -75,6 +76,8 @@ export default function LoginPage() {
             className="relative left-[calc(50%+3rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%+36rem)] sm:w-[72.1875rem] pointer-events-none"
           />
         </div>
+
+        {/* Language */}
         <div className="absolute top-4 right-4">
           <a
             href="#"
@@ -92,13 +95,18 @@ export default function LoginPage() {
             EN
           </a>
         </div>
+
+        {/* Container */}
         <div className="flex flex-col items-center justify-center px-4 py-12 sm:px-6 lg:flex-none lg:px-20 xl:px-24 w-full h-full">
           <div className="w-full max-w-sm lg:w-96">
+
+            {/* Title */}
             <div>
               <h2 className="text-2xl/9 font-bold tracking-tight text-gray-900">{t("login.title")}</h2>
             </div>
 
-            <div className="mt-8">
+            {/* Form */}
+            <div id="form" className="mt-8">
               <div>
                 <form onSubmit={handleLogin} className="space-y-6">
                   <div>
@@ -158,6 +166,8 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
+
+      {/* Error notification */}
       <ErrorNotification message={error} />
     </>
   )

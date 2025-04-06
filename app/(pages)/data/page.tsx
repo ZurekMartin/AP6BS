@@ -57,7 +57,6 @@ export default function DataPage() {
     document.title = t("navigation.data");
   }, [t]);
 
-  // Pro experiment 1
   const voltageChartData = createChartData(
     experiment1Data.bendRadii.map(radius => radius === 'Bez ohybu' ? t("data.comparisonLabel") : `${radius}`),
     [
@@ -80,7 +79,6 @@ export default function DataPage() {
     t
   );
 
-  // Pro experiment 2
   const intensityChartData = createChartData(
     experiment2Data.angles.map(angle => `${angle}°`),
     [
@@ -90,7 +88,6 @@ export default function DataPage() {
     t
   );
 
-  // Základní nastavení grafů
   const chartOptions = createChartOptions(
     t("data.chartTitle"),
     t("data.radiusLabel") + " [mm]",
@@ -109,10 +106,8 @@ export default function DataPage() {
     t("data.intensityLabel") + " [V]"
   );
 
-  // Navigační struktura
   const navigationItems: NavigationSectionItem[] = getNavigationItems(t);
 
-  // Chart selector options
   const analogOptions: FilterOption[] = [
     { value: 'redAnalog', label: t("data.redAnalogLabel") },
     { value: 'greenAnalog', label: t("data.greenAnalogLabel") },
@@ -125,10 +120,8 @@ export default function DataPage() {
     { value: 'bothDigital', label: t("data.digitalGraphLabel") }
   ];
 
-  // Pomocná funkce pro renderování správného obsahu podle aktivní sekce
   const renderContent = () => {
     switch (activeSection) {
-      // Experiment 1 - Equipment
       case 'experiment1-equipment':
         return (
           <>
@@ -137,7 +130,6 @@ export default function DataPage() {
           </>
         );
         
-      // Experiment 2 - Equipment
       case 'experiment2-equipment':
         return (
           <>
@@ -146,7 +138,6 @@ export default function DataPage() {
           </>
         );
         
-      // Experiment 2 - Measurements
       case 'experiment2-measurements':
         return (
           <SectionContainer>
@@ -167,7 +158,6 @@ export default function DataPage() {
           </SectionContainer>
         );
         
-      // Experiment 2 - Intensity Charts
       case 'experiment2-intensityCharts':
         return (
           <div className="space-y-6">
@@ -190,7 +180,6 @@ export default function DataPage() {
           </div>
         );
         
-      // Experiment 2 - Results
       case 'experiment2-experimentResults':
         return (
           <div>
@@ -226,7 +215,6 @@ export default function DataPage() {
           </div>
         );
         
-      // Experiment 1 - Measurements
       case 'experiment1-measurements':
         return (
           <SectionContainer>
@@ -249,7 +237,6 @@ export default function DataPage() {
           </SectionContainer>
         );
         
-      // Experiment 1 - Voltage Charts
       case 'experiment1-voltageCharts':
         return (
           <div className="space-y-6">
@@ -272,7 +259,6 @@ export default function DataPage() {
           </div>
         );
         
-      // Experiment 1 - Attenuation Charts
       case 'experiment1-attenuationCharts':
         return (
           <div className="space-y-6">
@@ -295,7 +281,6 @@ export default function DataPage() {
           </div>
         );
         
-      // Experiment 1 - Results
       case 'experiment1-experimentResults':
         return (
           <div>
@@ -348,83 +333,88 @@ export default function DataPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl pt-6 lg:flex lg:gap-x-16 lg:px-8">
-      <div className="sm:px-6 lg:flex-auto lg:px-0">
-        <div className="mx-auto max-w-2xl space-y-16 sm:space-y-20 lg:mx-0 lg:max-w-none">
-          <div id="data">
-            <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{t("navigation.data")}</h2>
-            <div className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200">
-              <div className="py-6">
-                <div className="mx-auto max-w-7xl lg:flex lg:gap-x-8">
-                  {/* Levý sloupec - navigace */}
-                  <div className="lg:w-1/3 pb-6">
-                    <div className="sticky top-4">
-                      <nav className="space-y-1">
-                        {navigationItems.map((section) => (
-                          <div key={section.id} className="mb-4">
-                            <h3 className={`text-sm font-medium ${section.isMain ? 'text-gray-900 border-b border-gray-200 pb-2 mb-2' : 'text-gray-500'}`}>
-                              {section.title}
-                            </h3>
-                            
-                            {section.children && (
-                              <ul className="mt-1 space-y-1">
-                                {section.children.map((subsection) => (
-                                  <li key={subsection.id}>
-                                    <button
-                                      onClick={() => setActiveSection(subsection.id)}
-                                      className={`${
-                                        activeSection === subsection.id
-                                          ? 'bg-indigo-50 text-indigo-600'
-                                          : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'
-                                      } group w-full flex items-center pl-2 pr-1 py-2 text-left text-sm font-medium rounded-md focus:outline-none`}
-                                    >
-                                      {subsection.title}
-                                    </button>
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </div>
-                        ))}
-                      </nav>
+    <>
+      {/* Container */}
+      <div className="mx-auto max-w-7xl pt-6 lg:flex lg:gap-x-16 lg:px-8">
+        <div className="sm:px-6 lg:flex-auto lg:px-0">
+          <div className="mx-auto max-w-2xl space-y-16 sm:space-y-20 lg:mx-0 lg:max-w-none">
+
+            {/* Data */}
+            <div id="data">
+              <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{t("navigation.data")}</h2>
+              <div className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200">
+                <div className="py-6">
+                  <div className="mx-auto max-w-7xl lg:flex lg:gap-x-8">
+                    {/* Left column */}
+                    <div className="lg:w-1/3 pb-6">
+                      <div className="sticky top-4">
+                        <nav className="space-y-1">
+                          {navigationItems.map((section) => (
+                            <div key={section.id} className="mb-4">
+                              <h3 className={`text-sm font-medium ${section.isMain ? 'text-gray-900 border-b border-gray-200 pb-2 mb-2' : 'text-gray-500'}`}>
+                                {section.title}
+                              </h3>
+                              
+                              {section.children && (
+                                <ul className="mt-1 space-y-1">
+                                  {section.children.map((subsection) => (
+                                    <li key={subsection.id}>
+                                      <button
+                                        onClick={() => setActiveSection(subsection.id)}
+                                        className={`${
+                                          activeSection === subsection.id
+                                            ? 'bg-indigo-50 text-indigo-600'
+                                            : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'
+                                        } group w-full flex items-center pl-2 pr-1 py-2 text-left text-sm font-medium rounded-md focus:outline-none`}
+                                      >
+                                        {subsection.title}
+                                      </button>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          ))}
+                        </nav>
+                      </div>
                     </div>
-                  </div>
-                  
-                  {/* Pravý sloupec - obsah */}
-                  <div className="lg:flex-grow lg:w-2/3">
-                    <div className="mb-10">
-                      <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                        {activeSection.startsWith('experiment1-') ? t("data.task1Title") : t("data.task2Title")}
-                      </h2>
-                      {renderContent()}
+                    
+                    {/* Right column */}
+                    <div className="lg:flex-grow lg:w-2/3">
+                      <div className="mb-10">
+                        <h2 className="text-2xl font-bold text-gray-900 mb-4">
+                          {activeSection.startsWith('experiment1-') ? t("data.task1Title") : t("data.task2Title")}
+                        </h2>
+                        {renderContent()}
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-          
-          {/* FAQ sekce */}
-          <div>
-            <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{t("data.faq")}</h2>
-            <dl className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
-              {(t("faq.data", { returnObjects: true }) as FaqItem[]).map(({ question, answer }, index: number) => (
-                <div key={index} className="py-6">
-                  <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>
-                    <span>{question}</span>
-                    <span className="h-5 w-5">
-                      {openIndex === index ? '−' : '+'}
-                    </span>
-                  </dt>  
-                  <dd className={`mt-4 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto ${openIndex === index ? 'block' : 'hidden'}`}>
-                    {answer}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            
+            {/* FAQ */}
+            <div id="faq">
+              <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{t("data.faq")}</h2>
+              <dl className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
+                {(t("faq.data", { returnObjects: true }) as FaqItem[]).map(({ question, answer }, index: number) => (
+                  <div key={index} className="py-6">
+                    <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>
+                      <span>{question}</span>
+                      <span className="h-5 w-5">
+                        {openIndex === index ? '−' : '+'}
+                      </span>
+                    </dt>  
+                    <dd className={`mt-4 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto ${openIndex === index ? 'block' : 'hidden'}`}>
+                      {answer}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
