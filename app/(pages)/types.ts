@@ -46,3 +46,35 @@ export interface FaqItem {
   question: string;
   answer: string;
 }
+
+export interface NavigationSectionItem {
+  id: string;
+  title: string;
+  isMain?: boolean;
+  children?: { id: string; title: string }[];
+}
+
+export interface ChartDataset {
+  id: string;
+  data: string[];
+}
+
+export interface TranslationFunction {
+  (key: string, options?: Record<string, unknown>): string;
+}
+
+export interface ChartData {
+  labels: string[];
+  datasets: Array<{
+    label: string;
+    data: number[];
+    borderColor: string;
+    backgroundColor: string;
+    tension: number;
+  }>;
+}
+
+export interface FilterOption {
+  value: string;
+  label: string;
+}
