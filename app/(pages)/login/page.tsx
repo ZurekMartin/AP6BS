@@ -48,6 +48,24 @@ export default function LoginPage() {
     document.title = t("navigation.login");
   }, [t]);
 
+  useEffect(() => {
+    const handleLanguageChanged = (lng: string) => {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('selectedLang', lng);
+      }
+    };
+
+    i18next.on('languageChanged', handleLanguageChanged);
+    
+    return () => {
+      i18next.off('languageChanged', handleLanguageChanged);
+    };
+  }, [t]);
+
+  const changeLanguage = (lang: string) => {
+    i18next.changeLanguage(lang);
+  };
+
   return (
     <>
       {/* Background */}
@@ -81,7 +99,10 @@ export default function LoginPage() {
         <div className="absolute top-4 right-4">
           <a
             href="#"
-            onClick={(e) => { e.preventDefault(); i18next.changeLanguage('cs'); }}
+            onClick={(e) => { 
+              e.preventDefault(); 
+              changeLanguage('cs');
+            }}
             className={`${i18next.language === 'cs' ? 'font-bold' : ''}`}
           >
             CS
@@ -89,7 +110,10 @@ export default function LoginPage() {
           <span className="mx-2 text-gray-500">|</span>
           <a
             href="#"
-            onClick={(e) => { e.preventDefault(); i18next.changeLanguage('en'); }}
+            onClick={(e) => { 
+              e.preventDefault();
+              changeLanguage('en');
+            }}
             className={`${i18next.language === 'en' ? 'font-bold' : ''}`}
           >
             EN
