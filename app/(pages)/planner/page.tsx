@@ -1,15 +1,20 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { GridObject, ObjectType, Point, RoutingConfig, FaqItem, PlannerToolType, SavedPlan } from '../types';
 import { 
-  snapToGridCenter, distanceToLine, GridManager, 
-  PathFinder, GridRenderer, OBJECT_CONFIGS 
+  snapToGridCenter, GridManager, GridRenderer,
+  calculatePathDistance as calculatePath,
+  findAllFiberPaths as findPaths,
+  drawAll as renderAll,
+  updatePreviewWall as getPreviewWall,
+  updateObjectOnWall as placeObjectOnWall,
+  eraseObjects as removeObjects
 } from './utils';
-import { DEFAULT_ROUTING_CONFIG, GRID_SIZE, CANVAS_WIDTH, CANVAS_HEIGHT } from '../constants';
+import { DEFAULT_ROUTING_CONFIG, CANVAS_WIDTH, CANVAS_HEIGHT } from '../constants';
 import { getAuth } from 'firebase/auth';
 import { Combobox, ComboboxButton, ComboboxOption, ComboboxOptions } from '@headlessui/react';
 import { CheckIcon, ChevronUpDownIcon, TrashIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid';
@@ -42,38 +47,7 @@ export default function PlannerPage() {
   const [previewPosition, setPreviewPosition] = useState<Point | null>(null);
   const [previewWall, setPreviewWall] = useState<GridObject | null>(null);
   
-  useEffect(() => {
-    fetchSavedPlans();
-  }, []);
-
-  useEffect(() => {
-    document.title = t("navigation.planner");
-  }, [t]);
-
-  useEffect(() => {
-    if (canvasRef.current) {
-      const ctx = canvasRef.current.getContext('2d');
-      if (ctx) {
-        gridManagerRef.current = new GridManager(CANVAS_WIDTH, CANVAS_HEIGHT, routingConfig);
-        rendererRef.current = new GridRenderer(ctx);
-      }
-    }
-  }, [routingConfig]);
-
-  useEffect(() => {
-    if (gridManagerRef.current) {
-      gridManagerRef.current.setRoutingConfig(routingConfig);
-      gridManagerRef.current.updateGrid(objects);
-      drawAll();
-      findAllFiberPaths();
-    }
-  }, [routingConfig, objects]);
-
-  useEffect(() => {
-    drawAll();
-  }, [showGrid, currentPoint, fiberPaths, highlightedPathIndex, previewPosition, selectedTool]);
-
-  const fetchSavedPlans = async () => {
+  const fetchSavedPlans = useCallback(async () => {
     try {
       const userEmail = auth.currentUser?.email;
       if (!userEmail) {
@@ -90,7 +64,25 @@ export default function PlannerPage() {
     } catch {
       setError('Chyba při načítání plánů');
     }
-  };
+  }, [auth]);
+
+  useEffect(() => {
+    fetchSavedPlans();
+  }, [fetchSavedPlans]);
+
+  useEffect(() => {
+    document.title = t("navigation.planner");
+  }, [t]);
+
+  useEffect(() => {
+    if (canvasRef.current) {
+      const ctx = canvasRef.current.getContext('2d');
+      if (ctx) {
+        gridManagerRef.current = new GridManager(CANVAS_WIDTH, CANVAS_HEIGHT, routingConfig);
+        rendererRef.current = new GridRenderer(ctx);
+      }
+    }
+  }, [routingConfig]);
 
   const exportPlan = async () => {
     try {
@@ -210,120 +202,52 @@ export default function PlannerPage() {
     setFiberPaths([]);
   };
 
-  const drawAll = () => {
+  const drawAll = useCallback(() => {
     const ctx = canvasRef.current?.getContext('2d');
     if (!ctx || !rendererRef.current) return;
     
-    ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-    
-    if (showGrid) {
-      rendererRef.current.drawGrid(CANVAS_WIDTH, CANVAS_HEIGHT);
-    }
-    
-    objects.forEach(obj => {
-      if (previewWall && obj.type === 'wall' && 
-          obj.x === previewWall.x && obj.y === previewWall.y && 
-          obj.x2 === previewWall.x2 && obj.y2 === previewWall.y2) {
-        return;
-      }
-      rendererRef.current?.drawObject(obj);
-    });
-    
-    drawTemporaryWall(ctx);
-    
-    if (previewPosition && selectedTool && ['window', 'door', 'servicePoint', 'fiberStart', 'fiberEnd'].includes(selectedTool)) {
-      drawObjectPreview(ctx, selectedTool, previewPosition);
-    }
-    
-    fiberPaths.forEach((path, index) => {
-      if (index === highlightedPathIndex) {
-        return;
-      }
-      rendererRef.current?.drawFiberPath(path);
-    });
-    
-    if (highlightedPathIndex !== null && fiberPaths[highlightedPathIndex]) {
-      rendererRef.current?.drawFiberPath(fiberPaths[highlightedPathIndex], true);
-    }
-  };
+    renderAll(
+      ctx,
+      rendererRef.current,
+      objects,
+      showGrid,
+      CANVAS_WIDTH,
+      CANVAS_HEIGHT,
+      fiberPaths,
+      highlightedPathIndex,
+      startPoint,
+      currentPoint,
+      selectedTool,
+      previewPosition,
+      previewWall,
+      gridManagerRef.current
+    );
+  }, [objects, showGrid, currentPoint, fiberPaths, highlightedPathIndex, previewPosition, selectedTool, previewWall, startPoint]);
 
-  const drawTemporaryWall = (ctx: CanvasRenderingContext2D) => {
-    if (isDrawing && startPoint && currentPoint && selectedTool === 'wall') {
-      ctx.beginPath();
-      ctx.moveTo(startPoint.x, startPoint.y);
-      ctx.lineTo(currentPoint.x, currentPoint.y);
-      ctx.strokeStyle = '#000';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-      
-      const dx = currentPoint.x - startPoint.x;
-      const dy = currentPoint.y - startPoint.y;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      
-      const meters = (distance / GRID_SIZE) * 0.5;
-      const formattedDistance = meters.toFixed(1) + ' m';
-      
-      ctx.font = '12px Arial';
-      ctx.fillStyle = '#000';
-      
-      const textX = startPoint.x + dx / 2;
-      const textY = startPoint.y + dy / 2 - 8;
-      
-      const textWidth = ctx.measureText(formattedDistance).width;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-      ctx.fillRect(textX - textWidth / 2 - 2, textY - 12, textWidth + 4, 16);
-      
-      ctx.fillStyle = '#000';
-      ctx.textAlign = 'center';
-      ctx.fillText(formattedDistance, textX, textY);
-    }
-  };
+  useEffect(() => {
+    drawAll();
+  }, [showGrid, currentPoint, fiberPaths, highlightedPathIndex, previewPosition, selectedTool, drawAll]);
 
-  const findAllFiberPaths = () => {
+  const findAllFiberPaths = useCallback(() => {
     setFiberPaths([]);
     setHighlightedPathIndex(null);
     
-    const startObjects = objects.filter(obj => obj.type === 'fiberStart');
-    if (startObjects.length !== 1) {
-      return;
-    }
-    
-    const endObjects = objects.filter(obj => obj.type === 'fiberEnd');
-    if (endObjects.length === 0) {
-      return;
-    }
-    
     if (!gridManagerRef.current) return;
     
-    const grid = gridManagerRef.current.getGrid();
-    const pathFinder = new PathFinder(grid, routingConfig);
-    
-    const start: Point = { x: startObjects[0].x, y: startObjects[0].y };
-    const paths: Point[][] = [];
-    
-    for (const endObj of endObjects) {
-      const end: Point = { x: endObj.x, y: endObj.y };
-      const path = pathFinder.findPath(start, end);
-      
-      if (path && path.length > 0) {
-        paths.push(path);
-      }
-    }
-    
+    const paths = findPaths(objects, gridManagerRef.current, routingConfig);
     setFiberPaths(paths);
-  };
+  }, [objects, routingConfig]);
+
+  useEffect(() => {
+    if (gridManagerRef.current) {
+      gridManagerRef.current.setRoutingConfig(routingConfig);
+      gridManagerRef.current.updateGrid(objects);
+      findAllFiberPaths();
+    }
+  }, [routingConfig, objects, findAllFiberPaths]);
 
   const calculatePathDistance = (path: Point[]): number => {
-    if (path.length < 2) return 0;
-    
-    let totalDistance = 0;
-    for (let i = 1; i < path.length; i++) {
-      const dx = path[i].x - path[i-1].x;
-      const dy = path[i].y - path[i-1].y;
-      totalDistance += Math.sqrt(dx * dx + dy * dy);
-    }
-    
-    return (totalDistance / GRID_SIZE) * 0.5;
+    return calculatePath(path);
   };
 
   const highlightPath = (index: number) => {
@@ -331,237 +255,13 @@ export default function PlannerPage() {
   };
 
   const updateObjectOnWall = (x: number, y: number, type: 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd') => {
-    const config = OBJECT_CONFIGS[type];
-    
-    if (type === 'fiberStart' || type === 'fiberEnd') {
-      if (!gridManagerRef.current?.canPlaceFiber(x, y)) {
-        return;
-      }
-    }
-    
-    if (config.removeExisting) {
-      const newObjects = objects.filter(obj => obj.type !== type);
-      newObjects.push({ type: type as ObjectType, x, y });
-      setObjects(newObjects);
-      return;
-    }
-    
-    if (config.wallThreshold === 0) {
-      setObjects(prev => [...prev, { type: type as ObjectType, x, y }]);
-      return;
-    }
-    
-    let modified = false;
-    const newObjects: GridObject[] = [];
-    
-    for (const obj of objects) {
-      if (obj.type === 'wall' && obj.x2 !== undefined && obj.y2 !== undefined) {
-        const P = { x, y };
-        const A = { x: obj.x, y: obj.y };
-        const B = { x: obj.x2, y: obj.y2 };
-        const dist = distanceToLine(P, A, B);
-        
-        if (dist < config.wallThreshold) {
-          const ABx = B.x - A.x;
-          const ABy = B.y - A.y;
-          const ABLength = Math.sqrt(ABx * ABx + ABy * ABy);
-          if (ABLength === 0) continue;
-          
-          const ABUnit = { x: ABx / ABLength, y: ABy / ABLength };
-          
-          const APx = P.x - A.x;
-          const APy = P.y - A.y;
-          const projLength = APx * ABUnit.x + APy * ABUnit.y;
-          
-          const Q = { x: A.x + ABUnit.x * projLength, y: A.y + ABUnit.y * projLength };
-          
-          const perpUnit = { x: -ABUnit.y, y: ABUnit.x };
-          
-          const halfWidth = config.width / 2;
-          const Q1 = { 
-            x: Q.x - ABUnit.x * halfWidth, 
-            y: Q.y - ABUnit.y * halfWidth 
-          };
-          const Q2 = { 
-            x: Q.x + ABUnit.x * halfWidth, 
-            y: Q.y + ABUnit.y * halfWidth 
-          };
-          
-          const seg1Length = Math.hypot(Q1.x - A.x, Q1.y - A.y);
-          const seg2Length = Math.hypot(B.x - Q2.x, B.y - Q2.y);
-          
-          if (seg1Length > 4) {
-            newObjects.push({ type: 'wall' as ObjectType, x: A.x, y: A.y, x2: Q1.x, y2: Q1.y });
-          }
-          if (seg2Length > 4) {
-            newObjects.push({ type: 'wall' as ObjectType, x: Q2.x, y: Q2.y, x2: B.x, y2: B.y });
-          }
-          
-          const newObj: GridObject = { 
-            type: type as ObjectType, 
-            x: Q.x, 
-            y: Q.y
-          };
-          
-          if (config.usePerpendicularDirection) {
-            newObj.x2 = Q.x + perpUnit.x * config.height;
-            newObj.y2 = Q.y + perpUnit.y * config.height;
-          }
-          
-          newObjects.push(newObj);
-          modified = true;
-        } else {
-          newObjects.push(obj);
-        }
-      } else {
-        newObjects.push(obj);
-      }
-    }
-    
-    if (modified) {
-      setObjects(newObjects);
-    } else {
-      setObjects(prev => [...prev, { type: type as ObjectType, x, y }]);
-    }
+    const newObjects = placeObjectOnWall(x, y, type, objects, gridManagerRef.current);
+    setObjects(newObjects);
   };
 
   const eraseObjects = (x: number, y: number) => {
-    let newObjects: GridObject[] = [...objects];
-    let modified = false;
-    
-    const wallToErase = newObjects.find(obj => 
-      obj.type === 'wall' && 
-      obj.x2 !== undefined && 
-      obj.y2 !== undefined && 
-      distanceToLine({ x, y }, { x: obj.x, y: obj.y }, { x: obj.x2, y: obj.y2 }) <= OBJECT_CONFIGS.wall.eraseRadius
-    );
-    
-    if (wallToErase && wallToErase.x2 !== undefined && wallToErase.y2 !== undefined) {
-      modified = true;
-      
-      const wallX2 = wallToErase.x2;
-      const wallY2 = wallToErase.y2;
-      
-      const startConnections: Point[] = [];
-      const endConnections: Point[] = [];
-      
-      for (const obj of newObjects) {
-        if (obj !== wallToErase && obj.type === 'wall' && obj.x2 !== undefined && obj.y2 !== undefined) {
-          if (Math.abs(obj.x - wallToErase.x) < GRID_SIZE / 2 && Math.abs(obj.y - wallToErase.y) < GRID_SIZE / 2) {
-            startConnections.push({ x: obj.x, y: obj.y });
-          }
-          if (Math.abs(obj.x2 - wallToErase.x) < GRID_SIZE / 2 && Math.abs(obj.y2 - wallToErase.y) < GRID_SIZE / 2) {
-            startConnections.push({ x: obj.x2, y: obj.y2 });
-          }
-          
-          if (Math.abs(obj.x - wallX2) < GRID_SIZE / 2 && Math.abs(obj.y - wallY2) < GRID_SIZE / 2) {
-            endConnections.push({ x: obj.x, y: obj.y });
-          }
-          if (Math.abs(obj.x2 - wallX2) < GRID_SIZE / 2 && Math.abs(obj.y2 - wallY2) < GRID_SIZE / 2) {
-            endConnections.push({ x: obj.x2, y: obj.y2 });
-          }
-          
-          const d1 = distanceToLine({ x: obj.x, y: obj.y }, { x: wallToErase.x, y: wallToErase.y }, { x: wallX2, y: wallY2 });
-          const d2 = distanceToLine({ x: obj.x2, y: obj.y2 }, { x: wallToErase.x, y: wallToErase.y }, { x: wallX2, y: wallY2 });
-          
-          if (d1 < GRID_SIZE / 2) {
-            const wallVector = { x: wallX2 - wallToErase.x, y: wallY2 - wallToErase.y };
-            const wallLength = Math.sqrt(wallVector.x * wallVector.x + wallVector.y * wallVector.y);
-            const t = ((obj.x - wallToErase.x) * wallVector.x + (obj.y - wallToErase.y) * wallVector.y) / (wallLength * wallLength);
-            
-            if (t > 0 && t < 1) {  
-              const intersectionPoint = {
-                x: wallToErase.x + t * wallVector.x,
-                y: wallToErase.y + t * wallVector.y
-              };
-              startConnections.push(intersectionPoint);
-            }
-          }
-          
-          if (d2 < GRID_SIZE / 2) {
-            const wallVector = { x: wallX2 - wallToErase.x, y: wallY2 - wallToErase.y };
-            const wallLength = Math.sqrt(wallVector.x * wallVector.x + wallVector.y * wallVector.y);
-            const t = ((obj.x2 - wallToErase.x) * wallVector.x + (obj.y2 - wallToErase.y) * wallVector.y) / (wallLength * wallLength);
-            
-            if (t > 0 && t < 1) {  
-              const intersectionPoint = {
-                x: wallToErase.x + t * wallVector.x,
-                y: wallToErase.y + t * wallVector.y
-              };
-              endConnections.push(intersectionPoint);
-            }
-          }
-        }
-      }
-      
-      newObjects = newObjects.filter(obj => obj !== wallToErase);
-      
-      const allConnectionPoints = [...startConnections, ...endConnections];
-      if (allConnectionPoints.length > 0) {
-        const wallVector = { x: wallX2 - wallToErase.x, y: wallY2 - wallToErase.y };
-        const wallLength = Math.sqrt(wallVector.x * wallVector.x + wallVector.y * wallVector.y);
-        
-        allConnectionPoints.sort((a, b) => {
-          const tA = ((a.x - wallToErase.x) * wallVector.x + (a.y - wallToErase.y) * wallVector.y) / (wallLength * wallLength);
-          const tB = ((b.x - wallToErase.x) * wallVector.x + (b.y - wallToErase.y) * wallVector.y) / (wallLength * wallLength);
-          return tA - tB;
-        });
-        
-        allConnectionPoints.unshift({ x: wallToErase.x, y: wallToErase.y });
-        allConnectionPoints.push({ x: wallX2, y: wallY2 });
-        
-        const uniquePoints: Point[] = [];
-        for (let i = 0; i < allConnectionPoints.length; i++) {
-          const point = allConnectionPoints[i];
-          if (i === 0 || 
-              Math.abs(point.x - uniquePoints[uniquePoints.length - 1].x) > GRID_SIZE / 4 || 
-              Math.abs(point.y - uniquePoints[uniquePoints.length - 1].y) > GRID_SIZE / 4) {
-            uniquePoints.push(point);
-          }
-        }
-        
-        for (let i = 0; i < uniquePoints.length - 1; i++) {
-          const p1 = uniquePoints[i];
-          const p2 = uniquePoints[i + 1];
-          
-          const segmentVector = { x: p2.x - p1.x, y: p2.y - p1.y };
-          const segmentLength = Math.sqrt(segmentVector.x * segmentVector.x + segmentVector.y * segmentVector.y);
-          
-          if (segmentLength < GRID_SIZE / 2) {
-            continue;  
-          }
-          
-          const clickDistance = distanceToLine({ x, y }, p1, p2);
-          const t = ((x - p1.x) * segmentVector.x + (y - p1.y) * segmentVector.y) / (segmentLength * segmentLength);
-          
-          if (clickDistance <= OBJECT_CONFIGS.wall.eraseRadius && t >= 0 && t <= 1) {
-            continue;
-          }
-          
-          newObjects.push({
-            type: 'wall',
-            x: p1.x,
-            y: p1.y,
-            x2: p2.x,
-            y2: p2.y
-          });
-        }
-      }
-    } else {
-      for (let i = 0; i < newObjects.length; i++) {
-        const obj = newObjects[i];
-        const distance = Math.sqrt((obj.x - x) * (obj.x - x) + (obj.y - y) * (obj.y - y));
-        const config = OBJECT_CONFIGS[obj.type];
-        
-        if (distance <= config.eraseRadius) {
-          newObjects.splice(i, 1);
-          i--;
-          modified = true;
-        }
-      }
-    }
-    
-    if (modified) {
+    const newObjects = removeObjects(x, y, objects);
+    if (newObjects !== objects) {
       setObjects(newObjects);
     }
   };
@@ -584,11 +284,9 @@ export default function PlannerPage() {
         eraseObjects(snapped.x, snapped.y);
     } else if (['window', 'door', 'servicePoint', 'fiberStart', 'fiberEnd'].includes(selectedTool)) {
         updateObjectOnWall(snapped.x, snapped.y, selectedTool as 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd');
-    } else {
-        setObjects(prev => [...prev, { type: selectedTool as ObjectType, x: snapped.x, y: snapped.y }]);
     }
     
-    if (selectedTool !== 'window' && selectedTool !== 'door' && selectedTool !== 'servicePoint' && selectedTool !== 'fiberEnd' && selectedTool !== 'wall' && selectedTool !== 'erase') {
+    if (!['wall', 'erase', 'window', 'door', 'servicePoint', 'fiberEnd'].includes(selectedTool)) {
         setSelectedTool(null);
     }
   };
@@ -612,7 +310,8 @@ export default function PlannerPage() {
     
     if (selectedTool && ['window', 'door', 'servicePoint', 'fiberStart', 'fiberEnd'].includes(selectedTool)) {
       setPreviewPosition(snapped);
-      updatePreviewWall(snapped);
+      const wall = getPreviewWall(snapped, selectedTool, objects);
+      setPreviewWall(wall);
     } else {
       setPreviewPosition(null);
       setPreviewWall(null);
@@ -656,148 +355,6 @@ export default function PlannerPage() {
 
   const hideTooltip = () => {
     setTooltipText(null);
-  };
-
-  const updatePreviewWall = (position: Point) => {
-    if (!['window', 'door', 'servicePoint'].includes(selectedTool || '')) {
-      setPreviewWall(null);
-      return;
-    }
-    
-    const config = OBJECT_CONFIGS[selectedTool as 'window' | 'door' | 'servicePoint'];
-    if (config.wallThreshold === 0) {
-      setPreviewWall(null);
-      return;
-    }
-    
-    let closestWall: GridObject | null = null;
-    let closestDistance = config.wallThreshold;
-    
-    for (const obj of objects) {
-      if (obj.type === 'wall' && obj.x2 !== undefined && obj.y2 !== undefined) {
-        const dist = distanceToLine(position, { x: obj.x, y: obj.y }, { x: obj.x2, y: obj.y2 });
-        
-        if (dist < closestDistance) {
-          closestDistance = dist;
-          closestWall = obj;
-        }
-      }
-    }
-    
-    setPreviewWall(closestWall);
-  };
-
-  const getObjectPreview = (position: Point, type: 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd'): GridObject | null => {
-    if ((type === 'fiberStart' || type === 'fiberEnd') && 
-        !gridManagerRef.current?.canPlaceFiber(position.x, position.y)) {
-      return null;
-    }
-    
-    const config = OBJECT_CONFIGS[type];
-    
-    if (config.wallThreshold === 0) {
-      return { type: type as ObjectType, x: position.x, y: position.y };
-    }
-    
-    if (previewWall && previewWall.x2 !== undefined && previewWall.y2 !== undefined) {
-      const A = { x: previewWall.x, y: previewWall.y };
-      const B = { x: previewWall.x2, y: previewWall.y2 };
-      const P = position;
-      
-      const ABx = B.x - A.x;
-      const ABy = B.y - A.y;
-      const ABLength = Math.sqrt(ABx * ABx + ABy * ABy);
-      
-      if (ABLength > 0) {
-        const ABUnit = { x: ABx / ABLength, y: ABy / ABLength };
-        
-        const APx = P.x - A.x;
-        const APy = P.y - A.y;
-        const projLength = APx * ABUnit.x + APy * ABUnit.y;
-        
-        const Q = { x: A.x + ABUnit.x * projLength, y: A.y + ABUnit.y * projLength };
-        
-        const perpUnit = { x: -ABUnit.y, y: ABUnit.x };
-        
-        const previewObject: GridObject = { 
-          type: type as ObjectType, 
-          x: Q.x, 
-          y: Q.y
-        };
-        
-        if (config.usePerpendicularDirection) {
-          previewObject.x2 = Q.x + perpUnit.x * config.height;
-          previewObject.y2 = Q.y + perpUnit.y * config.height;
-        }
-        
-        return previewObject;
-      }
-    }
-    
-    return { type: type as ObjectType, x: position.x, y: position.y };
-  };
-
-  const drawObjectPreview = (ctx: CanvasRenderingContext2D, toolType: string, position: Point) => {
-    if (!rendererRef.current) return;
-    
-    const preview = getObjectPreview(position, toolType as 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd');
-    if (!preview) return;
-    
-    const originalGlobalAlpha = ctx.globalAlpha;
-    
-    if (previewWall && previewWall.x2 !== undefined && previewWall.y2 !== undefined) {
-      const config = OBJECT_CONFIGS[toolType as 'window' | 'door' | 'servicePoint'];
-      
-      if (['window', 'door', 'servicePoint'].includes(toolType)) {
-        const A = { x: previewWall.x, y: previewWall.y };
-        const B = { x: previewWall.x2, y: previewWall.y2 };
-        const P = position;
-        
-        const ABx = B.x - A.x;
-        const ABy = B.y - A.y;
-        const ABLength = Math.sqrt(ABx * ABx + ABy * ABy);
-        
-        if (ABLength > 0) {
-          const ABUnit = { x: ABx / ABLength, y: ABy / ABLength };
-          
-          const APx = P.x - A.x;
-          const APy = P.y - A.y;
-          const projLength = APx * ABUnit.x + APy * ABUnit.y;
-          
-          const Q = { x: A.x + ABUnit.x * projLength, y: A.y + ABUnit.y * projLength };
-          
-          const halfWidth = config.width / 2;
-          
-          const Q1 = { 
-            x: Q.x - ABUnit.x * halfWidth, 
-            y: Q.y - ABUnit.y * halfWidth 
-          };
-          const Q2 = { 
-            x: Q.x + ABUnit.x * halfWidth, 
-            y: Q.y + ABUnit.y * halfWidth 
-          };
-          
-          ctx.beginPath();
-          ctx.moveTo(A.x, A.y);
-          ctx.lineTo(Q1.x, Q1.y);
-          ctx.strokeStyle = '#000';
-          ctx.lineWidth = 4;
-          ctx.stroke();
-          
-          ctx.beginPath();
-          ctx.moveTo(Q2.x, Q2.y);
-          ctx.lineTo(B.x, B.y);
-          ctx.strokeStyle = '#000';
-          ctx.lineWidth = 4;
-          ctx.stroke();
-        }
-      }
-    }
-    
-    ctx.globalAlpha = 0.5;
-    rendererRef.current.drawObject(preview);
-    
-    ctx.globalAlpha = originalGlobalAlpha;
   };
 
   return (
@@ -1025,7 +582,7 @@ export default function PlannerPage() {
                       <h2 className="font-bold text-lg mb-3">{t('planner.planning')}</h2>
                       <div className="grid grid-cols-2 gap-2">
                         <button
-                          onClick={findAllFiberPaths}
+                          onClick={() => findAllFiberPaths()}
                           className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md transition-colors duration-200"
                         >
                           {t('planner.planFiber')}
