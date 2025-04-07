@@ -1,81 +1,8 @@
-import { GridObject, Point } from '../types';
+import { GridObject, Point, RoutingConfig, PathNode } from '../types';
+import { GRID_SIZE, DEFAULT_ROUTING_CONFIG, OBJECT_CONFIGS } from '../constants';
 
-const GRID_SIZE = Number(process.env.NEXT_PUBLIC_GRID_SIZE) || 16;
-
-export interface RoutingConfig {
-  allowThroughDoors: boolean;
-  allowThroughWindows: boolean;
-  allowThroughServicePoints: boolean;
-}
-
-export const DEFAULT_ROUTING_CONFIG: RoutingConfig = {
-  allowThroughDoors: true,
-  allowThroughWindows: true,
-  allowThroughServicePoints: true,
-};
-
-export const OBJECT_CONFIGS = {
-  window: {
-    width: GRID_SIZE * 2,
-    height: GRID_SIZE,
-    wallThreshold: GRID_SIZE / 2,
-    usePerpendicularDirection: true,
-    removeExisting: false,
-    eraseRadius: GRID_SIZE * 2.5,
-    color: '#000',
-    fillColor: 'transparent'
-  },
-  door: {
-    width: GRID_SIZE * 2,
-    height: GRID_SIZE,
-    wallThreshold: GRID_SIZE / 2,
-    usePerpendicularDirection: true,
-    removeExisting: false,
-    eraseRadius: GRID_SIZE * 2,
-    color: '#d3d3d3',
-    fillColor: 'transparent'
-  },
-  servicePoint: {
-    width: GRID_SIZE / 2,
-    height: GRID_SIZE / 2,
-    wallThreshold: GRID_SIZE / 2,
-    usePerpendicularDirection: true,
-    removeExisting: false,
-    eraseRadius: GRID_SIZE,
-    color: '#ff0000',
-    fillColor: 'transparent'
-  },
-  fiberStart: {
-    width: GRID_SIZE,
-    height: GRID_SIZE / 2,
-    wallThreshold: 0,
-    usePerpendicularDirection: false,
-    removeExisting: true,
-    eraseRadius: GRID_SIZE,
-    color: '#000',
-    fillColor: '#000'
-  },
-  fiberEnd: {
-    width: GRID_SIZE / 2,
-    height: GRID_SIZE / 2,
-    wallThreshold: 0,
-    usePerpendicularDirection: false,
-    removeExisting: false,
-    eraseRadius: GRID_SIZE,
-    color: '#000',
-    fillColor: '#000'
-  },
-  wall: {
-    width: GRID_SIZE / 2,
-    height: GRID_SIZE / 2,
-    wallThreshold: GRID_SIZE / 2,
-    usePerpendicularDirection: false,
-    removeExisting: false,
-    eraseRadius: GRID_SIZE / 2,
-    color: '#000',
-    fillColor: 'transparent'
-  }
-};
+export { DEFAULT_ROUTING_CONFIG, OBJECT_CONFIGS };
+export type { RoutingConfig };
 
 export const snapToGridCenter = (x: number, y: number, canvasRect?: DOMRect): Point => {
   if (canvasRect) {
@@ -349,16 +276,6 @@ export class GridManager {
     const gridY = Math.floor(y / GRID_SIZE);
     return this.isWalkable(gridX, gridY);
   }
-}
-
-interface PathNode {
-  x: number;
-  y: number;
-  g: number;
-  h: number;
-  f: number;
-  parent: PathNode | null;
-  direction?: { x: number; y: number };
 }
 
 export class PathFinder {

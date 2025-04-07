@@ -4,28 +4,21 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { GridObject, ObjectType, Point } from '../types';
+import { GridObject, ObjectType, Point, RoutingConfig, FaqItem, PlannerToolType, SavedPlan } from '../types';
 import { 
-  DEFAULT_ROUTING_CONFIG, RoutingConfig, GridManager, 
-  PathFinder, GridRenderer, snapToGridCenter, distanceToLine, 
-  OBJECT_CONFIGS
+  snapToGridCenter, distanceToLine, GridManager, 
+  PathFinder, GridRenderer, OBJECT_CONFIGS 
 } from './utils';
+import { DEFAULT_ROUTING_CONFIG, GRID_SIZE, CANVAS_WIDTH, CANVAS_HEIGHT } from '../constants';
 import { getAuth } from 'firebase/auth';
 import { Combobox, ComboboxButton, ComboboxOption, ComboboxOptions } from '@headlessui/react';
 import { CheckIcon, ChevronUpDownIcon, TrashIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid';
-import { FaqItem } from '../types';
-
-const GRID_SIZE = Number(process.env.NEXT_PUBLIC_GRID_SIZE) || 16;
-const CANVAS_WIDTH = Number(process.env.NEXT_PUBLIC_CANVAS_WIDTH) || 800;
-const CANVAS_HEIGHT = Number(process.env.NEXT_PUBLIC_CANVAS_HEIGHT) || 600;
 
 export default function PlannerPage() {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [objects, setObjects] = useState<GridObject[]>([]);
-  const [selectedTool, setSelectedTool] = useState<
-    'window' | 'door' | 'fiberStart' | 'fiberEnd' | 'wall' | 'servicePoint' | 'erase' | null
-  >(null);
+  const [selectedTool, setSelectedTool] = useState<PlannerToolType>(null);
   const [showGrid, setShowGrid] = useState(true);
   const [isDrawing, setIsDrawing] = useState(false);
   const [startPoint, setStartPoint] = useState<Point | null>(null);
@@ -38,7 +31,7 @@ export default function PlannerPage() {
   const [isErasing, setIsErasing] = useState(false);
   const [lastErasePoint, setLastErasePoint] = useState<Point | null>(null);
   const [planName, setPlanName] = useState('');
-  const [savedPlans, setSavedPlans] = useState<Array<{id: string, name: string, date: string, image: string, settings?: string}>>([]);
+  const [savedPlans, setSavedPlans] = useState<SavedPlan[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<string>('');
   const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -501,21 +494,7 @@ export default function PlannerPage() {
         }
       }
       
-      newObjects = newObjects.filter(obj => {
-        if (obj === wallToErase) {
-          return false;  
-        }
-        
-        if (['window', 'door', 'servicePoint'].includes(obj.type)) {
-          const dist = distanceToLine({ x: obj.x, y: obj.y }, { x: wallToErase.x, y: wallToErase.y }, { x: wallX2, y: wallY2 });
-          
-          if (dist < OBJECT_CONFIGS[obj.type].wallThreshold) {
-            return false;
-          }
-        }
-        
-        return true;
-      });
+      newObjects = newObjects.filter(obj => obj !== wallToErase);
       
       const allConnectionPoints = [...startConnections, ...endConnections];
       if (allConnectionPoints.length > 0) {
