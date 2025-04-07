@@ -56,15 +56,70 @@
     "path": "Trasa",
     "distance": "Délka",
     "pathNumber": "Trasa vlákna č.",
+    "totalLength": "Celková délka",
     "faq": "Časté otázky"
   },
   "data": {
-    "task1Title": "Náhodná data pro ilustraci",
+    "experiment1": "Experiment č. 1 - Poloměr ohybu optického vlákna",
+    "experiment2": "Experiment č. 2 - Akceptační úhel optického vlákna",
+    "task1Title": "Závislost napětí na poloměru ohybu optického vlákna",
+    "task2Title": "Akceptační úhel optického vlákna",
+    "table1Label": "Tabulka č. 1",
+    "table2Label": "Tabulka č. 2",
+    "table3Label": "Tabulka č. 3",
+    "comparisonLabel": "Bez ohybu",
+    "redAnalogLabel": "Červená vlnová délka - analog",
+    "greenAnalogLabel": "Zelená vlnová délka - analog",
+    "redDigitalLabel": "Červená vlnová délka - digital",
+    "greenDigitalLabel": "Zelená vlnová délka - digital",
+    "measurementSettings": "Nastavení přístroje a jeho modulů",
+    "chartTitle": "Graf závislosti napětí na poloměru ohybu",
+    "angleChartTitle": "Graf závislosti intenzity paprsku na úhlu dopadu",
     "radiusLabel": "Poloměr ohybu",
+    "angleLabel": "Úhel dopadu",
     "voltageLabel": "Napětí",
+    "intensityLabel": "Intenzita paprsku",
     "lossLabel": "Útlum",
-    "chartTitle": "Graf závislosti ilustrativních dat",
-    "faq": "Časté otázky"
+    "equipment": "Použité vybavení",
+    "measurements": "Naměřená data",
+    "voltageTableTitle": "Naměřené hodnoty napětí na přijímači",
+    "intensityTableTitle": "Naměřené hodnoty intenzity paprsku",
+    "voltageCharts": "Grafy napětí",
+    "intensityCharts": "Grafy intenzity paprsku",
+    "attenuationCharts": "Grafy útlumu",
+    "frequencySetting": "Frekvence audio oscilátoru: {{frequency}} Hz",
+    "inputVoltageSetting": "Vstupní napětí: {{voltages}} V",
+    "gainSetting": "Zesílení: {{gains}}",
+    "analogGraphLabel": "Analogové signály",
+    "digitalGraphLabel": "Digitální signály",
+    "allGraphsLabel": "Všechny signály",
+    "measurementDevice": "Použitý přístroj",
+    "modules": "Použité moduly",
+    "cables": "Použité kabely",
+    "additionalEquipment": "Další vybavení",
+    "moduleSettings": "Nastavení modulů",
+    "attenuationFormula": "Vzorec pro výpočet útlumu",
+    "attenuationFormulaLegend": "kde V1 je referenční napětí a V2 je napětí, které s ním porovnáváme. Rovnice výše jsou uvedeny se záporným znaménkem, aby došlo k zobrazení útlumu v pozitivních hodnotách, v souladu s praxí průmyslu optických vláken.",
+    "naFormula": "Vzorec pro výpočet numerické apertury",
+    "naFormulaLegend": "kde θa je úhel přijetí optického vlákna, který byl experimentálně změřen.",
+    "attenuationValues": "Vypočítané hodnoty útlumu",
+    "acceptanceAngle": "Úhel přijetí",
+    "numericalAperture": "Numerická apertura",
+    "experimentResults": "Výsledky experimentu",
+    "measuredAcceptanceAngle": "Naměřený úhel přijetí",
+    "calculatedNA": "Vypočtená numerická apertura",
+    "manufacturerNA": "Numerická apertura udávaná výrobcem",
+    "faq": "Časté otázky",
+    "chartSelection": "Výběr grafu",
+    "analogSignalAttenuation": "Útlum analogového signálu",
+    "digitalSignalAttenuation": "Útlum digitálního signálu",
+    "criticalBendRadius": "Kritický poloměr ohybu",
+    "experiment1AnalogResults": "U analogových signálů bylo zjištěno, že s klesajícím poloměrem ohybu optického vlákna se výrazně zvyšuje útlum signálu. Červená vlnová délka vykazuje větší citlivost na ohyb než zelená.",
+    "experiment1DigitalResults": "Digitální signály byly vůči ohybům vlákna prakticky imunní. Ani při nejmenším testovaném poloměru ohybu nedošlo k měřitelnému útlumu.",
+    "criticalRadiusResults": "Kritický poloměr ohybu, při kterém začíná docházet k významnému útlumu (cca 3 dB), byl zjištěn u poloměru ohybu 12,5 mm pro červenou a 7,5 mm pro zelenou vlnovou délku v analogovém režimu.",
+    "graphTitle": "Graf č.",
+    "experimentSummary": "Shrnutí experimentu",
+    "experiment2Results": "Měření akceptačního úhlu optického vlákna prokázalo, že experimentálně zjištěná numerická apertura (NA) se velmi blíží hodnotě udávané výrobcem. Toto potvrzuje správnost měřicí metody a ukazuje, že vlastnosti testovaného vlákna odpovídají specifikaci. Červená vlnová délka vykazovala o něco širší akceptační úhel než zelená vlnová délka."
   },
   "settings": {
     "profile": "Profil",
@@ -100,5 +155,123 @@
     "wrongPassword": "Neplatné heslo",
     "wrongEmail": "Neplatný email",
     "emailInUse": "Email je již použit"
+  },
+  "faq": {
+    "dashboard": [
+      {
+        "question": "Jaké jsou základní funkce webové aplikace?",
+        "answer": "Aplikace umožňuje plánování tras optických vláken, zobrazení dat naměřených v rámci experimentů a správu uživatelského profilu."
+      },
+      {
+        "question": "Co obsahuje stránka Plánovač?",
+        "answer": "Stránka Plánovač obsahuje nástroje pro plánování tras optických vláken a vizualizaci různých možností instalace."
+      },
+      {
+        "question": "Co obsahuje stránka Data?",
+        "answer": "Stránka Data zobrazuje naměřená data z experimentů s optickými vlákny a umožňuje jejich analýzu pomocí grafů."
+      },
+      {
+        "question": "Kde mohu změnit nastavení svého profilu?",
+        "answer": "Nastavení profilu můžete změnit na stránce Nastavení, kde můžete spravovat své osobní údaje a položky v historii exportovaných plánů."
+      }
+    ],
+    "planner": [
+      {
+        "question": "Jak mohu začít plánovat?",
+        "answer": "Pro začátek plánování vyberte nástroj, který chcete použít. Můžete přidávat objekty jako jsou okna, dveře, servisní průchody a další objekty na plochu. Nebo si můžete vybrat mód pro kreslení stěny nebo její mazání."
+      },
+      {
+        "question": "Jak mohu vymazat objekty?",
+        "answer": "Vyberte nástroj 'Smazat' a klikněte na objekty, které chcete odstranit."
+      },
+      {
+        "question": "Jak mohu uložit svůj plán?",
+        "answer": "Název plánu zadejte do příslušného pole a klikněte na tlačítko 'Exportovat plán'. Váš plán bude uložen a můžete ho později načíst."
+      },
+      {
+        "question": "Jak mohu načíst uložený plán?",
+        "answer": "Vyberte plán ze seznamu uložených plánů a klikněte na něj. Plán se automaticky načte a zobrazí."
+      },
+      {
+        "question": "Kde mohu spravovat všechny uložené plány?",
+        "answer": "Všechny uložené plány můžete spravovat na stránce Nastavení v sekci 'Historie', kde jsou uvedeny všechny plány, které jste uložili."
+      },
+      {
+        "question": "Jak mohu smazat aktuální plán?",
+        "answer": "Pro smazání aktuálního plánu klikněte na ikonu koše vedle názvu plánu. Tím se resetuje grid a nakreslený plán se smaže."
+      },
+      {
+        "question": "Jak mohu nastavit omezení pro trasování vlákna?",
+        "answer": "Omezení pro trasování vlákna můžete nastavit v sekci 'Omezení pro trasování vlákna', kde můžete povolit nebo zakázat průchod objekty jako jsou dveře, okna a servisní průchody."
+      },
+      {
+        "question": "Jak mohu smazat zobrazené trasy?",
+        "answer": "Zobrazené trasy můžete smazat kliknutím na tlačítko 'Smazat trasy'. Tím se trasy odstraní z půdorysu."
+      },
+      {
+        "question": "Kde najdu seznam všech naplánovaných tras s jejich délkami?",
+        "answer": "Seznam všech naplánovaných tras s jejich délkami najdete v sekci 'Trasy vláken', kde jsou uvedeny všechny trasy, které jste plánovali."
+      },
+      {
+        "question": "Jak mohu zvýraznit trasu vlákna?",
+        "answer": "Trasu vlákna můžete zvýraznit kliknutím na položku v sekci 'Trasy vláken'. Tím se zvýrazní trasa, kterou jste plánovali."
+      },
+      {
+        "question": "Jaké je měřítko plánovací plochy?",
+        "answer": "Měřítko plánovací plochy je 0,5m/buňka."
+      },
+      {
+        "question": "Jak mohu zobrazit nebo skrýt mřížku v plánovači?",
+        "answer": "Mřížku můžete zobrazit nebo skrýt zaškrtnutím políčka 'Mřížka' v pravém dolním rohu plánovací plochy."
+      }
+    ],
+    "data": [
+      {
+        "question": "Jaké experimenty jsou dostupné v sekci Data?",
+        "answer": "V sekci Data jsou dostupné dva experimenty: Experiment č. 1 zkoumá závislost napětí na poloměru ohybu optického vlákna a Experiment č. 2 se zabývá akceptačním úhlem optického vlákna."
+      },
+      {
+        "question": "Jak mohu procházet mezi různými částmi experimentů?",
+        "answer": "Pro procházení mezi různými částmi experimentů můžete použít navigační menu v levé části stránky, kde jsou experimenty rozděleny do jednotlivých sekcí."
+      },
+      {
+        "question": "Jak mohu filtrovat zobrazené grafy?",
+        "answer": "Grafy můžete filtrovat pomocí tlačítek v sekci 'Výběr grafu', kde můžete vybrat, které signály chcete zobrazit (červená/zelená vlnová délka, analogové/digitální signály)."
+      }
+    ],
+    "settings": [
+      {
+        "question": "Jak mohu změnit své uživatelské jméno?",
+        "answer": "Uživatelské jméno můžete změnit kliknutím na ikonu editovat vedle svého jména."
+      },
+      {
+        "question": "Jak mohu změnit své jméno?",
+        "answer": "Jméno můžete změnit kliknutím na ikonu editovat vedle svého jména."
+      },
+      {
+        "question": "Jak mohu změnit své příjmení?",
+        "answer": "Příjmení můžete změnit kliknutím na ikonu editovat vedle svého příjmení."
+      },
+      {
+        "question": "Jak mohu změnit jazyk aplikace?",
+        "answer": "Jazyk aplikace můžete změnit kliknutím na ikonu editovat vedle lokalizace a výběrem požadovaného jazyka."
+      },
+      {
+        "question": "Jak mohu smazat všechny záznamy v historii?",
+        "answer": "Všechny záznamy v historii můžete smazat kliknutím na tlačítko 'Smazat vše' v sekci historie."
+      },
+      {
+        "question": "Jak mohu zobrazit velký náhled půdorysu v položce historie?",
+        "answer": "Velký náhled půdorysu můžete zobrazit kliknutím na obrázek náhledu v položce historie."
+      },
+      {
+        "question": "Jak mohu upravit záznam v historii?",
+        "answer": "Záznam v historii můžete upravit kliknutím na ikonu editovat vedle příslušného záznamu."
+      },
+      {
+        "question": "Jak mohu smazat položku v historii?",
+        "answer": "Položku v historii můžete smazat kliknutím na tlačítko 'Smazat' vedle příslušné položky."
+      }
+    ]
   }
 }

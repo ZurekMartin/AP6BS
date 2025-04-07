@@ -64,8 +64,27 @@ export default function RegisterPage() {
     document.title = t("navigation.register");
   }, [t]);
 
+  useEffect(() => {
+    const handleLanguageChanged = (lng: string) => {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('selectedLang', lng);
+      }
+    };
+
+    i18next.on('languageChanged', handleLanguageChanged);
+    
+    return () => {
+      i18next.off('languageChanged', handleLanguageChanged);
+    };
+  }, [t]);
+
+  const changeLanguage = (lang: string) => {
+    i18next.changeLanguage(lang);
+  };
+
   return (
     <>
+      {/* Background */}
       <div className="flex min-h-screen flex-1 items-center justify-center relative">
         <div
           aria-hidden="true"
@@ -91,10 +110,15 @@ export default function RegisterPage() {
             className="relative left-[calc(50%+3rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%+36rem)] sm:w-[72.1875rem] pointer-events-none"
           />
         </div>
+
+        {/* Language */}
         <div className="absolute top-4 right-4">
           <a
             href="#"
-            onClick={(e) => { e.preventDefault(); i18next.changeLanguage('cs'); }}
+            onClick={(e) => { 
+              e.preventDefault(); 
+              changeLanguage('cs');
+            }}
             className={`${i18next.language === 'cs' ? 'font-bold' : ''}`}
           >
             CS
@@ -102,19 +126,27 @@ export default function RegisterPage() {
           <span className="mx-2 text-gray-500">|</span>
           <a
             href="#"
-            onClick={(e) => { e.preventDefault(); i18next.changeLanguage('en'); }}
+            onClick={(e) => { 
+              e.preventDefault();
+              changeLanguage('en');
+            }}
             className={`${i18next.language === 'en' ? 'font-bold' : ''}`}
           >
             EN
           </a>
         </div>
+
+        {/* Container */}
         <div className="flex flex-col items-center justify-center px-4 py-12 sm:px-6 lg:flex-none lg:px-20 xl:px-24 w-full h-full">
           <div className="w-full max-w-sm lg:w-96">
+
+            {/* Title */}
             <div>
               <h2 className="text-2xl/9 font-bold tracking-tight text-gray-900">{t("register.title")}</h2>
             </div>
 
-            <div className="mt-8">
+            {/* Form */}
+            <div id="form" className="mt-8">
               <div>
                 <form onSubmit={handleRegister} className="space-y-6">
                   <div>
@@ -174,6 +206,8 @@ export default function RegisterPage() {
           </div>
         </div>
       </div>
+
+      {/* Error notification */}
       <ErrorNotification message={error} />
     </>
   )

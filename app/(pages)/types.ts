@@ -41,3 +41,66 @@ export interface ObjectConfig {
   color?: string;
   fillColor?: string;
 }
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface NavigationSectionItem {
+  id: string;
+  title: string;
+  isMain?: boolean;
+  children?: { id: string; title: string }[];
+}
+
+export interface ChartDataset {
+  id: string;
+  data: string[];
+}
+
+export interface TranslationFunction {
+  (key: string, options?: Record<string, unknown>): string;
+}
+
+export interface ChartData {
+  labels: string[];
+  datasets: Array<{
+    label: string;
+    data: number[];
+    borderColor: string;
+    backgroundColor: string;
+    tension: number;
+  }>;
+}
+
+export interface FilterOption {
+  value: string;
+  label: string;
+}
+
+export interface RoutingConfig {
+  allowThroughDoors: boolean;
+  allowThroughWindows: boolean;
+  allowThroughServicePoints: boolean;
+}
+
+export interface PathNode {
+  x: number;
+  y: number;
+  g: number;
+  h: number;
+  f: number;
+  parent: PathNode | null;
+  direction?: { x: number; y: number };
+}
+
+export interface SavedPlan {
+  id: string;
+  name: string;
+  date: string;
+  image: string;
+  settings?: string;
+}
+
+export type PlannerToolType = 'window' | 'door' | 'fiberStart' | 'fiberEnd' | 'wall' | 'servicePoint' | 'erase' | null;

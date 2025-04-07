@@ -1,31 +1,29 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { GridObject, ObjectType, Point } from '../types';
+import { GridObject, ObjectType, Point, RoutingConfig, FaqItem, PlannerToolType, SavedPlan } from '../types';
 import { 
-  DEFAULT_ROUTING_CONFIG, RoutingConfig, GridManager, 
-  PathFinder, GridRenderer, snapToGridCenter, distanceToLine, 
-  OBJECT_CONFIGS
+  snapToGridCenter, GridManager, GridRenderer,
+  calculatePathDistance as calculatePath,
+  findAllFiberPaths as findPaths,
+  drawAll as renderAll,
+  updatePreviewWall as getPreviewWall,
+  updateObjectOnWall as placeObjectOnWall,
+  eraseObjects as removeObjects
 } from './utils';
+import { DEFAULT_ROUTING_CONFIG, CANVAS_WIDTH, CANVAS_HEIGHT } from '../constants';
 import { getAuth } from 'firebase/auth';
 import { Combobox, ComboboxButton, ComboboxOption, ComboboxOptions } from '@headlessui/react';
 import { CheckIcon, ChevronUpDownIcon, TrashIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid';
-import { plannerFaq } from '../constants';
-
-const GRID_SIZE = Number(process.env.NEXT_PUBLIC_GRID_SIZE) || 16;
-const CANVAS_WIDTH = Number(process.env.NEXT_PUBLIC_CANVAS_WIDTH) || 800;
-const CANVAS_HEIGHT = Number(process.env.NEXT_PUBLIC_CANVAS_HEIGHT) || 600;
 
 export default function PlannerPage() {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [objects, setObjects] = useState<GridObject[]>([]);
-  const [selectedTool, setSelectedTool] = useState<
-    'window' | 'door' | 'fiberStart' | 'fiberEnd' | 'wall' | 'servicePoint' | 'erase' | null
-  >(null);
+  const [selectedTool, setSelectedTool] = useState<PlannerToolType>(null);
   const [showGrid, setShowGrid] = useState(true);
   const [isDrawing, setIsDrawing] = useState(false);
   const [startPoint, setStartPoint] = useState<Point | null>(null);
@@ -38,7 +36,7 @@ export default function PlannerPage() {
   const [isErasing, setIsErasing] = useState(false);
   const [lastErasePoint, setLastErasePoint] = useState<Point | null>(null);
   const [planName, setPlanName] = useState('');
-  const [savedPlans, setSavedPlans] = useState<Array<{id: string, name: string, date: string, image: string, settings?: string}>>([]);
+  const [savedPlans, setSavedPlans] = useState<SavedPlan[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<string>('');
   const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,38 +47,7 @@ export default function PlannerPage() {
   const [previewPosition, setPreviewPosition] = useState<Point | null>(null);
   const [previewWall, setPreviewWall] = useState<GridObject | null>(null);
   
-  useEffect(() => {
-    fetchSavedPlans();
-  }, []);
-
-  useEffect(() => {
-    document.title = t("navigation.planner");
-  }, [t]);
-
-  useEffect(() => {
-    if (canvasRef.current) {
-      const ctx = canvasRef.current.getContext('2d');
-      if (ctx) {
-        gridManagerRef.current = new GridManager(CANVAS_WIDTH, CANVAS_HEIGHT, routingConfig);
-        rendererRef.current = new GridRenderer(ctx);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    if (gridManagerRef.current) {
-      gridManagerRef.current.setRoutingConfig(routingConfig);
-      gridManagerRef.current.updateGrid(objects);
-      drawAll();
-      findAllFiberPaths();
-    }
-  }, [routingConfig, objects]);
-
-  useEffect(() => {
-    drawAll();
-  }, [showGrid, currentPoint, fiberPaths, highlightedPathIndex, previewPosition, selectedTool]);
-
-  const fetchSavedPlans = async () => {
+  const fetchSavedPlans = useCallback(async () => {
     try {
       const userEmail = auth.currentUser?.email;
       if (!userEmail) {
@@ -97,7 +64,25 @@ export default function PlannerPage() {
     } catch {
       setError('Chyba při načítání plánů');
     }
-  };
+  }, [auth]);
+
+  useEffect(() => {
+    fetchSavedPlans();
+  }, [fetchSavedPlans]);
+
+  useEffect(() => {
+    document.title = t("navigation.planner");
+  }, [t]);
+
+  useEffect(() => {
+    if (canvasRef.current) {
+      const ctx = canvasRef.current.getContext('2d');
+      if (ctx) {
+        gridManagerRef.current = new GridManager(CANVAS_WIDTH, CANVAS_HEIGHT, routingConfig);
+        rendererRef.current = new GridRenderer(ctx);
+      }
+    }
+  }, [routingConfig]);
 
   const exportPlan = async () => {
     try {
@@ -217,120 +202,52 @@ export default function PlannerPage() {
     setFiberPaths([]);
   };
 
-  const drawAll = () => {
+  const drawAll = useCallback(() => {
     const ctx = canvasRef.current?.getContext('2d');
     if (!ctx || !rendererRef.current) return;
     
-    ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-    
-    if (showGrid) {
-      rendererRef.current.drawGrid(CANVAS_WIDTH, CANVAS_HEIGHT);
-    }
-    
-    objects.forEach(obj => {
-      if (previewWall && obj.type === 'wall' && 
-          obj.x === previewWall.x && obj.y === previewWall.y && 
-          obj.x2 === previewWall.x2 && obj.y2 === previewWall.y2) {
-        return;
-      }
-      rendererRef.current?.drawObject(obj);
-    });
-    
-    drawTemporaryWall(ctx);
-    
-    if (previewPosition && selectedTool && ['window', 'door', 'servicePoint', 'fiberStart', 'fiberEnd'].includes(selectedTool)) {
-      drawObjectPreview(ctx, selectedTool, previewPosition);
-    }
-    
-    fiberPaths.forEach((path, index) => {
-      if (index === highlightedPathIndex) {
-        return;
-      }
-      rendererRef.current?.drawFiberPath(path);
-    });
-    
-    if (highlightedPathIndex !== null && fiberPaths[highlightedPathIndex]) {
-      rendererRef.current?.drawFiberPath(fiberPaths[highlightedPathIndex], true);
-    }
-  };
+    renderAll(
+      ctx,
+      rendererRef.current,
+      objects,
+      showGrid,
+      CANVAS_WIDTH,
+      CANVAS_HEIGHT,
+      fiberPaths,
+      highlightedPathIndex,
+      startPoint,
+      currentPoint,
+      selectedTool,
+      previewPosition,
+      previewWall,
+      gridManagerRef.current
+    );
+  }, [objects, showGrid, currentPoint, fiberPaths, highlightedPathIndex, previewPosition, selectedTool, previewWall, startPoint]);
 
-  const drawTemporaryWall = (ctx: CanvasRenderingContext2D) => {
-    if (isDrawing && startPoint && currentPoint && selectedTool === 'wall') {
-      ctx.beginPath();
-      ctx.moveTo(startPoint.x, startPoint.y);
-      ctx.lineTo(currentPoint.x, currentPoint.y);
-      ctx.strokeStyle = '#000';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-      
-      const dx = currentPoint.x - startPoint.x;
-      const dy = currentPoint.y - startPoint.y;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      
-      const meters = (distance / GRID_SIZE) * 0.5;
-      const formattedDistance = meters.toFixed(1) + ' m';
-      
-      ctx.font = '12px Arial';
-      ctx.fillStyle = '#000';
-      
-      const textX = startPoint.x + dx / 2;
-      const textY = startPoint.y + dy / 2 - 8;
-      
-      const textWidth = ctx.measureText(formattedDistance).width;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-      ctx.fillRect(textX - textWidth / 2 - 2, textY - 12, textWidth + 4, 16);
-      
-      ctx.fillStyle = '#000';
-      ctx.textAlign = 'center';
-      ctx.fillText(formattedDistance, textX, textY);
-    }
-  };
+  useEffect(() => {
+    drawAll();
+  }, [showGrid, currentPoint, fiberPaths, highlightedPathIndex, previewPosition, selectedTool, drawAll]);
 
-  const findAllFiberPaths = () => {
+  const findAllFiberPaths = useCallback(() => {
     setFiberPaths([]);
     setHighlightedPathIndex(null);
     
-    const startObjects = objects.filter(obj => obj.type === 'fiberStart');
-    if (startObjects.length !== 1) {
-      return;
-    }
-    
-    const endObjects = objects.filter(obj => obj.type === 'fiberEnd');
-    if (endObjects.length === 0) {
-      return;
-    }
-    
     if (!gridManagerRef.current) return;
     
-    const grid = gridManagerRef.current.getGrid();
-    const pathFinder = new PathFinder(grid, routingConfig);
-    
-    const start: Point = { x: startObjects[0].x, y: startObjects[0].y };
-    const paths: Point[][] = [];
-    
-    for (const endObj of endObjects) {
-      const end: Point = { x: endObj.x, y: endObj.y };
-      const path = pathFinder.findPath(start, end);
-      
-      if (path && path.length > 0) {
-        paths.push(path);
-      }
-    }
-    
+    const paths = findPaths(objects, gridManagerRef.current, routingConfig);
     setFiberPaths(paths);
-  };
+  }, [objects, routingConfig]);
+
+  useEffect(() => {
+    if (gridManagerRef.current) {
+      gridManagerRef.current.setRoutingConfig(routingConfig);
+      gridManagerRef.current.updateGrid(objects);
+      findAllFiberPaths();
+    }
+  }, [routingConfig, objects, findAllFiberPaths]);
 
   const calculatePathDistance = (path: Point[]): number => {
-    if (path.length < 2) return 0;
-    
-    let totalDistance = 0;
-    for (let i = 1; i < path.length; i++) {
-      const dx = path[i].x - path[i-1].x;
-      const dy = path[i].y - path[i-1].y;
-      totalDistance += Math.sqrt(dx * dx + dy * dy);
-    }
-    
-    return (totalDistance / GRID_SIZE) * 0.5;
+    return calculatePath(path);
   };
 
   const highlightPath = (index: number) => {
@@ -338,168 +255,13 @@ export default function PlannerPage() {
   };
 
   const updateObjectOnWall = (x: number, y: number, type: 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd') => {
-    const config = OBJECT_CONFIGS[type];
-    
-    if (config.removeExisting) {
-      const newObjects = objects.filter(obj => obj.type !== type);
-      newObjects.push({ type: type as ObjectType, x, y });
-      setObjects(newObjects);
-      return;
-    }
-    
-    if (config.wallThreshold === 0) {
-      setObjects(prev => [...prev, { type: type as ObjectType, x, y }]);
-      return;
-    }
-    
-    let modified = false;
-    const newObjects: GridObject[] = [];
-    
-    for (const obj of objects) {
-      if (obj.type === 'wall' && obj.x2 !== undefined && obj.y2 !== undefined) {
-        const P = { x, y };
-        const A = { x: obj.x, y: obj.y };
-        const B = { x: obj.x2, y: obj.y2 };
-        const dist = distanceToLine(P, A, B);
-        
-        if (dist < config.wallThreshold) {
-          const ABx = B.x - A.x;
-          const ABy = B.y - A.y;
-          const ABLength = Math.sqrt(ABx * ABx + ABy * ABy);
-          if (ABLength === 0) continue;
-          
-          const ABUnit = { x: ABx / ABLength, y: ABy / ABLength };
-          
-          const APx = P.x - A.x;
-          const APy = P.y - A.y;
-          const projLength = APx * ABUnit.x + APy * ABUnit.y;
-          
-          const Q = { x: A.x + ABUnit.x * projLength, y: A.y + ABUnit.y * projLength };
-          
-          const perpUnit = { x: -ABUnit.y, y: ABUnit.x };
-          
-          const halfWidth = config.width / 2;
-          const Q1 = { 
-            x: Q.x - ABUnit.x * halfWidth, 
-            y: Q.y - ABUnit.y * halfWidth 
-          };
-          const Q2 = { 
-            x: Q.x + ABUnit.x * halfWidth, 
-            y: Q.y + ABUnit.y * halfWidth 
-          };
-          
-          const seg1Length = Math.hypot(Q1.x - A.x, Q1.y - A.y);
-          const seg2Length = Math.hypot(B.x - Q2.x, B.y - Q2.y);
-          
-          if (seg1Length > 4) {
-            newObjects.push({ type: 'wall' as ObjectType, x: A.x, y: A.y, x2: Q1.x, y2: Q1.y });
-          }
-          if (seg2Length > 4) {
-            newObjects.push({ type: 'wall' as ObjectType, x: Q2.x, y: Q2.y, x2: B.x, y2: B.y });
-          }
-          
-          const newObj: GridObject = { 
-            type: type as ObjectType, 
-            x: Q.x, 
-            y: Q.y
-          };
-          
-          if (config.usePerpendicularDirection) {
-            newObj.x2 = Q.x + perpUnit.x * config.height;
-            newObj.y2 = Q.y + perpUnit.y * config.height;
-          }
-          
-          newObjects.push(newObj);
-          modified = true;
-        } else {
-          newObjects.push(obj);
-        }
-      } else {
-        newObjects.push(obj);
-      }
-    }
-    
-    if (modified) {
-      setObjects(newObjects);
-    } else {
-      setObjects(prev => [...prev, { type: type as ObjectType, x, y }]);
-    }
+    const newObjects = placeObjectOnWall(x, y, type, objects, gridManagerRef.current);
+    setObjects(newObjects);
   };
 
   const eraseObjects = (x: number, y: number) => {
-    const newObjects: GridObject[] = [...objects];
-    let modified = false;
-    
-    for (let i = 0; i < newObjects.length; i++) {
-      const obj = newObjects[i];
-      
-      if (obj.type === 'wall' && obj.x2 !== undefined && obj.y2 !== undefined) {
-        const distance = distanceToLine({ x, y }, { x: obj.x, y: obj.y }, { x: obj.x2, y: obj.y2 });
-        
-        if (distance <= OBJECT_CONFIGS.wall.eraseRadius) {
-          modified = true;
-          
-          const wallVector = { x: obj.x2 - obj.x, y: obj.y2 - obj.y };
-          const wallLength = Math.sqrt(wallVector.x * wallVector.x + wallVector.y * wallVector.y);
-          
-          if (wallLength <= GRID_SIZE) {
-            newObjects.splice(i, 1);
-            i--;
-          } else {
-            const t = ((x - obj.x) * wallVector.x + (y - obj.y) * wallVector.y) / (wallLength * wallLength);
-            const clampedT = Math.max(0, Math.min(1, t));
-            
-            const nearestPointOnWall = {
-              x: obj.x + clampedT * wallVector.x,
-              y: obj.y + clampedT * wallVector.y
-            };
-            
-            const segment1Length = Math.sqrt(
-              (nearestPointOnWall.x - obj.x) * (nearestPointOnWall.x - obj.x) + 
-              (nearestPointOnWall.y - obj.y) * (nearestPointOnWall.y - obj.y)
-            );
-            
-            const segment2Length = Math.sqrt(
-              (obj.x2 - nearestPointOnWall.x) * (obj.x2 - nearestPointOnWall.x) + 
-              (obj.y2 - nearestPointOnWall.y) * (obj.y2 - nearestPointOnWall.y)
-            );
-            
-            newObjects.splice(i, 1);
-            i--;
-            
-            if (segment1Length > GRID_SIZE) {
-              newObjects.push({
-                type: 'wall',
-                x: obj.x,
-                y: obj.y,
-                x2: nearestPointOnWall.x - (wallVector.x / wallLength) * (GRID_SIZE / 2),
-                y2: nearestPointOnWall.y - (wallVector.y / wallLength) * (GRID_SIZE / 2)
-              });
-            }
-            
-            if (segment2Length > GRID_SIZE) {
-              newObjects.push({
-                type: 'wall',
-                x: nearestPointOnWall.x + (wallVector.x / wallLength) * (GRID_SIZE / 2),
-                y: nearestPointOnWall.y + (wallVector.y / wallLength) * (GRID_SIZE / 2),
-                x2: obj.x2,
-                y2: obj.y2
-              });
-            }
-          }
-        }
-      } else {
-        const distance = Math.sqrt((obj.x - x) * (obj.x - x) + (obj.y - y) * (obj.y - y));
-        const config = OBJECT_CONFIGS[obj.type];
-        if (distance <= config.eraseRadius) {
-          newObjects.splice(i, 1);
-          i--;
-          modified = true;
-        }
-      }
-    }
-    
-    if (modified) {
+    const newObjects = removeObjects(x, y, objects);
+    if (newObjects !== objects) {
       setObjects(newObjects);
     }
   };
@@ -513,21 +275,19 @@ export default function PlannerPage() {
     const snapped = snapToGridCenter(rawX, rawY, rect);
     
     if (selectedTool === 'wall') {
-      setIsDrawing(true);
-      setStartPoint(snapped);
-      setCurrentPoint(snapped);
+        setIsDrawing(true);
+        setStartPoint(snapped);
+        setCurrentPoint(snapped);
     } else if (selectedTool === 'erase') {
-      setIsErasing(true);
-      setLastErasePoint(snapped);
-      eraseObjects(snapped.x, snapped.y);
+        setIsErasing(true);
+        setLastErasePoint(snapped);
+        eraseObjects(snapped.x, snapped.y);
     } else if (['window', 'door', 'servicePoint', 'fiberStart', 'fiberEnd'].includes(selectedTool)) {
-      updateObjectOnWall(snapped.x, snapped.y, selectedTool as 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd');
-    } else {
-      setObjects(prev => [...prev, { type: selectedTool as ObjectType, x: snapped.x, y: snapped.y }]);
+        updateObjectOnWall(snapped.x, snapped.y, selectedTool as 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd');
     }
     
-    if (selectedTool !== 'wall' && selectedTool !== 'erase') {
-      setSelectedTool(null);
+    if (!['wall', 'erase', 'window', 'door', 'servicePoint', 'fiberEnd'].includes(selectedTool)) {
+        setSelectedTool(null);
     }
   };
 
@@ -550,7 +310,8 @@ export default function PlannerPage() {
     
     if (selectedTool && ['window', 'door', 'servicePoint', 'fiberStart', 'fiberEnd'].includes(selectedTool)) {
       setPreviewPosition(snapped);
-      updatePreviewWall(snapped);
+      const wall = getPreviewWall(snapped, selectedTool, objects);
+      setPreviewWall(wall);
     } else {
       setPreviewPosition(null);
       setPreviewWall(null);
@@ -559,14 +320,15 @@ export default function PlannerPage() {
 
   const handleMouseUp = () => {
     if (isDrawing && startPoint && currentPoint && selectedTool === 'wall') {
-      const newWall: GridObject = { 
-        type: 'wall' as ObjectType, 
-        x: startPoint.x, 
-        y: startPoint.y,
-        x2: currentPoint.x,
-        y2: currentPoint.y
-      };
-      setObjects(prev => [...prev, newWall]);
+        const newWall: GridObject = { 
+            type: 'wall' as ObjectType, 
+            x: startPoint.x, 
+            y: startPoint.y,
+            x2: currentPoint.x,
+            y2: currentPoint.y
+        };
+        setObjects(prev => [...prev, newWall]);
+    } else if (['window', 'door', 'servicePoint', 'fiberEnd'].includes(selectedTool || '')) {
     }
     setIsDrawing(false);
     setIsErasing(false);
@@ -575,8 +337,8 @@ export default function PlannerPage() {
     setLastErasePoint(null);
     
     if (selectedTool && !['wall', 'erase'].includes(selectedTool)) {
-      setPreviewPosition(null);
-      setPreviewWall(null);
+        setPreviewPosition(null);
+        setPreviewWall(null);
     }
   };
 
@@ -595,141 +357,6 @@ export default function PlannerPage() {
     setTooltipText(null);
   };
 
-  const updatePreviewWall = (position: Point) => {
-    if (!['window', 'door', 'servicePoint'].includes(selectedTool || '')) {
-      setPreviewWall(null);
-      return;
-    }
-    
-    const config = OBJECT_CONFIGS[selectedTool as 'window' | 'door' | 'servicePoint'];
-    if (config.wallThreshold === 0) {
-      setPreviewWall(null);
-      return;
-    }
-    
-    let closestWall: GridObject | null = null;
-    let closestDistance = config.wallThreshold;
-    
-    for (const obj of objects) {
-      if (obj.type === 'wall' && obj.x2 !== undefined && obj.y2 !== undefined) {
-        const dist = distanceToLine(position, { x: obj.x, y: obj.y }, { x: obj.x2, y: obj.y2 });
-        
-        if (dist < closestDistance) {
-          closestDistance = dist;
-          closestWall = obj;
-        }
-      }
-    }
-    
-    setPreviewWall(closestWall);
-  };
-
-  const getObjectPreview = (position: Point, type: 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd'): GridObject => {
-    const config = OBJECT_CONFIGS[type];
-    
-    if (config.wallThreshold === 0) {
-      return { type: type as ObjectType, x: position.x, y: position.y };
-    }
-    
-    if (previewWall && previewWall.x2 !== undefined && previewWall.y2 !== undefined) {
-      const A = { x: previewWall.x, y: previewWall.y };
-      const B = { x: previewWall.x2, y: previewWall.y2 };
-      const P = position;
-      
-      const ABx = B.x - A.x;
-      const ABy = B.y - A.y;
-      const ABLength = Math.sqrt(ABx * ABx + ABy * ABy);
-      
-      if (ABLength > 0) {
-        const ABUnit = { x: ABx / ABLength, y: ABy / ABLength };
-        
-        const APx = P.x - A.x;
-        const APy = P.y - A.y;
-        const projLength = APx * ABUnit.x + APy * ABUnit.y;
-        
-        const Q = { x: A.x + ABUnit.x * projLength, y: A.y + ABUnit.y * projLength };
-        
-        const perpUnit = { x: -ABUnit.y, y: ABUnit.x };
-        
-        const previewObject: GridObject = { 
-          type: type as ObjectType, 
-          x: Q.x, 
-          y: Q.y
-        };
-        
-        if (config.usePerpendicularDirection) {
-          previewObject.x2 = Q.x + perpUnit.x * config.height;
-          previewObject.y2 = Q.y + perpUnit.y * config.height;
-        }
-        
-        return previewObject;
-      }
-    }
-    
-    return { type: type as ObjectType, x: position.x, y: position.y };
-  };
-
-  const drawObjectPreview = (ctx: CanvasRenderingContext2D, toolType: string, position: Point) => {
-    if (!rendererRef.current) return;
-    
-    const originalGlobalAlpha = ctx.globalAlpha;
-    
-    if (previewWall && previewWall.x2 !== undefined && previewWall.y2 !== undefined) {
-      const config = OBJECT_CONFIGS[toolType as 'window' | 'door' | 'servicePoint'];
-      
-      if (['window', 'door', 'servicePoint'].includes(toolType)) {
-        const A = { x: previewWall.x, y: previewWall.y };
-        const B = { x: previewWall.x2, y: previewWall.y2 };
-        const P = position;
-        
-        const ABx = B.x - A.x;
-        const ABy = B.y - A.y;
-        const ABLength = Math.sqrt(ABx * ABx + ABy * ABy);
-        
-        if (ABLength > 0) {
-          const ABUnit = { x: ABx / ABLength, y: ABy / ABLength };
-          
-          const APx = P.x - A.x;
-          const APy = P.y - A.y;
-          const projLength = APx * ABUnit.x + APy * ABUnit.y;
-          
-          const Q = { x: A.x + ABUnit.x * projLength, y: A.y + ABUnit.y * projLength };
-          
-          const halfWidth = config.width / 2;
-          
-          const Q1 = { 
-            x: Q.x - ABUnit.x * halfWidth, 
-            y: Q.y - ABUnit.y * halfWidth 
-          };
-          const Q2 = { 
-            x: Q.x + ABUnit.x * halfWidth, 
-            y: Q.y + ABUnit.y * halfWidth 
-          };
-          
-          ctx.beginPath();
-          ctx.moveTo(A.x, A.y);
-          ctx.lineTo(Q1.x, Q1.y);
-          ctx.strokeStyle = '#000';
-          ctx.lineWidth = 4;
-          ctx.stroke();
-          
-          ctx.beginPath();
-          ctx.moveTo(Q2.x, Q2.y);
-          ctx.lineTo(B.x, B.y);
-          ctx.strokeStyle = '#000';
-          ctx.lineWidth = 4;
-          ctx.stroke();
-        }
-      }
-    }
-    
-    ctx.globalAlpha = 0.5;
-    const previewObject = getObjectPreview(position, toolType as 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd');
-    rendererRef.current.drawObject(previewObject);
-    
-    ctx.globalAlpha = originalGlobalAlpha;
-  };
-
   return (
     <DndProvider backend={HTML5Backend}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
@@ -741,7 +368,7 @@ export default function PlannerPage() {
             <div className="mx-auto max-w-2xl space-y-16 sm:space-y-20 lg:mx-0 lg:max-w-none">
               <div>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  {/* Levý sloupec */}
+                  {/* Left column */}
                   <div className="lg:col-span-2 flex flex-col gap-6">
                     <div className="bg-white rounded-lg shadow-md overflow-hidden relative">
                       <canvas
@@ -757,7 +384,7 @@ export default function PlannerPage() {
                         onMouseLeave={handleMouseUp}
                       />
                       
-                      {/* Plovoucí widget v pravém dolním rohu gridu */}
+                      {/* Floating widget in the right bottom corner of the grid */}
                       <div className="absolute bottom-4 right-4">
                         <div className="bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-md border border-gray-200 flex items-center">
                           <input 
@@ -777,7 +404,7 @@ export default function PlannerPage() {
                       </div>
                     </div>
 
-                    {/* Správa plánů */}
+                    {/* Plan management */}
                     <div className="bg-white rounded-lg shadow-md p-4">
                       <h2 className="font-bold text-lg mb-3 flex items-center">
                         {t('planner.planManagement')}
@@ -850,9 +477,9 @@ export default function PlannerPage() {
                     </div>
                   </div>
 
-                  {/* Pravý sloupec */}
+                  {/* Right column */}
                   <div className="lg:col-span-1 space-y-6">
-                    {/* Editační režim */}
+                    {/* Editing mode */}
                     <div className="bg-white rounded-lg shadow-md p-4">
                       <h2 className="font-bold text-lg mb-3">{t('planner.insertObjects')}</h2>
                       <div className="grid grid-cols-2 gap-2">
@@ -909,7 +536,7 @@ export default function PlannerPage() {
                       </div>
                     </div>
 
-                    {/* Omezení pro trasování vlákna */}
+                    {/* Fiber tracing restrictions */}
                     <div className="bg-white rounded-lg shadow-md p-4">
                       <h2 className="font-bold text-lg mb-3 flex items-center">
                         {t('planner.fiberRestriction')}
@@ -950,12 +577,12 @@ export default function PlannerPage() {
                       </div>
                     </div>
 
-                    {/* Plánování */}
+                    {/* Planning */}
                     <div className="bg-white rounded-lg shadow-md p-4">
                       <h2 className="font-bold text-lg mb-3">{t('planner.planning')}</h2>
                       <div className="grid grid-cols-2 gap-2">
                         <button
-                          onClick={findAllFiberPaths}
+                          onClick={() => findAllFiberPaths()}
                           className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md transition-colors duration-200"
                         >
                           {t('planner.planFiber')}
@@ -969,7 +596,7 @@ export default function PlannerPage() {
                       </div>
                     </div>
 
-                    {/* Trasy vláken */}
+                    {/* Fiber paths */}
                     {fiberPaths.length > 0 && (
                       <div className="bg-white rounded-lg shadow-md p-4">
                         <h2 className="font-bold text-lg mb-3 flex items-center">
@@ -1007,6 +634,14 @@ export default function PlannerPage() {
                                   </td>
                                 </tr>
                               ))}
+                              <tr className="font-bold">
+                                <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                                  {t('planner.totalLength')}
+                                </td>
+                                <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-gray-900">
+                                  {fiberPaths.reduce((total, path) => total + calculatePathDistance(path), 0).toFixed(1)} m
+                                </td>
+                              </tr>
                             </tbody>
                           </table>
                         </div>
@@ -1018,27 +653,32 @@ export default function PlannerPage() {
             </div>
           </div>
         </div>
-        {/* FAQ sekce */}
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-          <h2 className="text-base/7 font-semibold text-gray-900">
-            {t("planner.faq")}
-          </h2>
-          <dl className="mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
-            {plannerFaq.map(({ question, answer }, index) => (
-              <div key={index} className="py-6">
-                <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>
-                  <span>{t(question)}</span>
-                  <span className="h-5 w-5">
-                    {openIndex === index ? '−' : '+'}
-                  </span>
-                </dt>  
-                <dd className={`mt-4 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto ${openIndex === index ? 'block' : 'hidden'}`}>
-                  {t(answer)}
-                </dd>
-              </div>
-            ))}
-          </dl>
+        
+        {/* FAQ */}
+        <div id="faq">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+            <h2 className="text-base/7 font-semibold text-gray-900">
+              {t("planner.faq")}
+            </h2>
+            <dl className="mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
+              {(t("faq.planner", { returnObjects: true }) as FaqItem[]).map(({ question, answer }, index: number) => (
+                <div key={index} className="py-6">
+                  <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>
+                    <span>{question}</span>
+                    <span className="h-5 w-5">
+                      {openIndex === index ? '−' : '+'}
+                    </span>
+                  </dt>  
+                  <dd className={`mt-4 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto ${openIndex === index ? 'block' : 'hidden'}`}>
+                    {answer}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
+
+        {/* Tooltip */}
         {tooltipText && (
           <div 
             className="fixed bg-black bg-opacity-80 text-white p-2 rounded text-sm z-50 max-w-xs"
