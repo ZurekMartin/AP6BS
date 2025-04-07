@@ -16,7 +16,7 @@ export const DEFAULT_ROUTING_CONFIG: RoutingConfig = {
 
 export const OBJECT_CONFIGS = {
   window: {
-    width: GRID_SIZE * 3,
+    width: GRID_SIZE * 2,
     height: GRID_SIZE,
     wallThreshold: GRID_SIZE / 2,
     usePerpendicularDirection: true,
@@ -36,8 +36,8 @@ export const OBJECT_CONFIGS = {
     fillColor: 'transparent'
   },
   servicePoint: {
-    width: GRID_SIZE,
-    height: GRID_SIZE,
+    width: GRID_SIZE / 2,
+    height: GRID_SIZE / 2,
     wallThreshold: GRID_SIZE / 2,
     usePerpendicularDirection: true,
     removeExisting: false,
@@ -56,7 +56,7 @@ export const OBJECT_CONFIGS = {
     fillColor: '#000'
   },
   fiberEnd: {
-    width: GRID_SIZE,
+    width: GRID_SIZE / 2,
     height: GRID_SIZE / 2,
     wallThreshold: 0,
     usePerpendicularDirection: false,
@@ -761,11 +761,11 @@ export class GridRenderer {
     if (highlight) {
       this.ctx.fillStyle = '#ff0000';
       this.ctx.beginPath();
-      this.ctx.arc(path[0].x, path[0].y, GRID_SIZE / 3, 0, Math.PI * 2);
+      this.ctx.arc(path[0].x, path[0].y, GRID_SIZE / 4, 0, Math.PI * 2);
       this.ctx.fill();
       
       const endPoint = path[path.length - 1];
-      const size = GRID_SIZE / 3;
+      const size = GRID_SIZE / 4;
       this.ctx.fillRect(
         endPoint.x - size,
         endPoint.y - size,

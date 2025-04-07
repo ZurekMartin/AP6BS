@@ -433,70 +433,147 @@ export default function PlannerPage() {
   };
 
   const eraseObjects = (x: number, y: number) => {
-    const newObjects: GridObject[] = [...objects];
+    let newObjects: GridObject[] = [...objects];
     let modified = false;
     
-    for (let i = 0; i < newObjects.length; i++) {
-      const obj = newObjects[i];
+    const wallToErase = newObjects.find(obj => 
+      obj.type === 'wall' && 
+      obj.x2 !== undefined && 
+      obj.y2 !== undefined && 
+      distanceToLine({ x, y }, { x: obj.x, y: obj.y }, { x: obj.x2, y: obj.y2 }) <= OBJECT_CONFIGS.wall.eraseRadius
+    );
+    
+    if (wallToErase && wallToErase.x2 !== undefined && wallToErase.y2 !== undefined) {
+      modified = true;
       
-      if (obj.type === 'wall' && obj.x2 !== undefined && obj.y2 !== undefined) {
-        const distance = distanceToLine({ x, y }, { x: obj.x, y: obj.y }, { x: obj.x2, y: obj.y2 });
-        
-        if (distance <= OBJECT_CONFIGS.wall.eraseRadius) {
-          modified = true;
+      const wallX2 = wallToErase.x2;
+      const wallY2 = wallToErase.y2;
+      
+      const startConnections: Point[] = [];
+      const endConnections: Point[] = [];
+      
+      for (const obj of newObjects) {
+        if (obj !== wallToErase && obj.type === 'wall' && obj.x2 !== undefined && obj.y2 !== undefined) {
+          if (Math.abs(obj.x - wallToErase.x) < GRID_SIZE / 2 && Math.abs(obj.y - wallToErase.y) < GRID_SIZE / 2) {
+            startConnections.push({ x: obj.x, y: obj.y });
+          }
+          if (Math.abs(obj.x2 - wallToErase.x) < GRID_SIZE / 2 && Math.abs(obj.y2 - wallToErase.y) < GRID_SIZE / 2) {
+            startConnections.push({ x: obj.x2, y: obj.y2 });
+          }
           
-          const wallVector = { x: obj.x2 - obj.x, y: obj.y2 - obj.y };
-          const wallLength = Math.sqrt(wallVector.x * wallVector.x + wallVector.y * wallVector.y);
+          if (Math.abs(obj.x - wallX2) < GRID_SIZE / 2 && Math.abs(obj.y - wallY2) < GRID_SIZE / 2) {
+            endConnections.push({ x: obj.x, y: obj.y });
+          }
+          if (Math.abs(obj.x2 - wallX2) < GRID_SIZE / 2 && Math.abs(obj.y2 - wallY2) < GRID_SIZE / 2) {
+            endConnections.push({ x: obj.x2, y: obj.y2 });
+          }
           
-          if (wallLength <= GRID_SIZE) {
-            newObjects.splice(i, 1);
-            i--;
-          } else {
-            const t = ((x - obj.x) * wallVector.x + (y - obj.y) * wallVector.y) / (wallLength * wallLength);
-            const clampedT = Math.max(0, Math.min(1, t));
+          const d1 = distanceToLine({ x: obj.x, y: obj.y }, { x: wallToErase.x, y: wallToErase.y }, { x: wallX2, y: wallY2 });
+          const d2 = distanceToLine({ x: obj.x2, y: obj.y2 }, { x: wallToErase.x, y: wallToErase.y }, { x: wallX2, y: wallY2 });
+          
+          if (d1 < GRID_SIZE / 2) {
+            const wallVector = { x: wallX2 - wallToErase.x, y: wallY2 - wallToErase.y };
+            const wallLength = Math.sqrt(wallVector.x * wallVector.x + wallVector.y * wallVector.y);
+            const t = ((obj.x - wallToErase.x) * wallVector.x + (obj.y - wallToErase.y) * wallVector.y) / (wallLength * wallLength);
             
-            const nearestPointOnWall = {
-              x: obj.x + clampedT * wallVector.x,
-              y: obj.y + clampedT * wallVector.y
-            };
-            
-            const segment1Length = Math.sqrt(
-              (nearestPointOnWall.x - obj.x) * (nearestPointOnWall.x - obj.x) + 
-              (nearestPointOnWall.y - obj.y) * (nearestPointOnWall.y - obj.y)
-            );
-            
-            const segment2Length = Math.sqrt(
-              (obj.x2 - nearestPointOnWall.x) * (obj.x2 - nearestPointOnWall.x) + 
-              (obj.y2 - nearestPointOnWall.y) * (obj.y2 - nearestPointOnWall.y)
-            );
-            
-            newObjects.splice(i, 1);
-            i--;
-            
-            if (segment1Length > GRID_SIZE) {
-              newObjects.push({
-                type: 'wall',
-                x: obj.x,
-                y: obj.y,
-                x2: nearestPointOnWall.x - (wallVector.x / wallLength) * (GRID_SIZE / 2),
-                y2: nearestPointOnWall.y - (wallVector.y / wallLength) * (GRID_SIZE / 2)
-              });
+            if (t > 0 && t < 1) {  
+              const intersectionPoint = {
+                x: wallToErase.x + t * wallVector.x,
+                y: wallToErase.y + t * wallVector.y
+              };
+              startConnections.push(intersectionPoint);
             }
+          }
+          
+          if (d2 < GRID_SIZE / 2) {
+            const wallVector = { x: wallX2 - wallToErase.x, y: wallY2 - wallToErase.y };
+            const wallLength = Math.sqrt(wallVector.x * wallVector.x + wallVector.y * wallVector.y);
+            const t = ((obj.x2 - wallToErase.x) * wallVector.x + (obj.y2 - wallToErase.y) * wallVector.y) / (wallLength * wallLength);
             
-            if (segment2Length > GRID_SIZE) {
-              newObjects.push({
-                type: 'wall',
-                x: nearestPointOnWall.x + (wallVector.x / wallLength) * (GRID_SIZE / 2),
-                y: nearestPointOnWall.y + (wallVector.y / wallLength) * (GRID_SIZE / 2),
-                x2: obj.x2,
-                y2: obj.y2
-              });
+            if (t > 0 && t < 1) {  
+              const intersectionPoint = {
+                x: wallToErase.x + t * wallVector.x,
+                y: wallToErase.y + t * wallVector.y
+              };
+              endConnections.push(intersectionPoint);
             }
           }
         }
-      } else {
+      }
+      
+      newObjects = newObjects.filter(obj => {
+        if (obj === wallToErase) {
+          return false;  
+        }
+        
+        if (['window', 'door', 'servicePoint'].includes(obj.type)) {
+          const dist = distanceToLine({ x: obj.x, y: obj.y }, { x: wallToErase.x, y: wallToErase.y }, { x: wallX2, y: wallY2 });
+          
+          if (dist < OBJECT_CONFIGS[obj.type].wallThreshold) {
+            return false;
+          }
+        }
+        
+        return true;
+      });
+      
+      const allConnectionPoints = [...startConnections, ...endConnections];
+      if (allConnectionPoints.length > 0) {
+        const wallVector = { x: wallX2 - wallToErase.x, y: wallY2 - wallToErase.y };
+        const wallLength = Math.sqrt(wallVector.x * wallVector.x + wallVector.y * wallVector.y);
+        
+        allConnectionPoints.sort((a, b) => {
+          const tA = ((a.x - wallToErase.x) * wallVector.x + (a.y - wallToErase.y) * wallVector.y) / (wallLength * wallLength);
+          const tB = ((b.x - wallToErase.x) * wallVector.x + (b.y - wallToErase.y) * wallVector.y) / (wallLength * wallLength);
+          return tA - tB;
+        });
+        
+        allConnectionPoints.unshift({ x: wallToErase.x, y: wallToErase.y });
+        allConnectionPoints.push({ x: wallX2, y: wallY2 });
+        
+        const uniquePoints: Point[] = [];
+        for (let i = 0; i < allConnectionPoints.length; i++) {
+          const point = allConnectionPoints[i];
+          if (i === 0 || 
+              Math.abs(point.x - uniquePoints[uniquePoints.length - 1].x) > GRID_SIZE / 4 || 
+              Math.abs(point.y - uniquePoints[uniquePoints.length - 1].y) > GRID_SIZE / 4) {
+            uniquePoints.push(point);
+          }
+        }
+        
+        for (let i = 0; i < uniquePoints.length - 1; i++) {
+          const p1 = uniquePoints[i];
+          const p2 = uniquePoints[i + 1];
+          
+          const segmentVector = { x: p2.x - p1.x, y: p2.y - p1.y };
+          const segmentLength = Math.sqrt(segmentVector.x * segmentVector.x + segmentVector.y * segmentVector.y);
+          
+          if (segmentLength < GRID_SIZE / 2) {
+            continue;  
+          }
+          
+          const clickDistance = distanceToLine({ x, y }, p1, p2);
+          const t = ((x - p1.x) * segmentVector.x + (y - p1.y) * segmentVector.y) / (segmentLength * segmentLength);
+          
+          if (clickDistance <= OBJECT_CONFIGS.wall.eraseRadius && t >= 0 && t <= 1) {
+            continue;
+          }
+          
+          newObjects.push({
+            type: 'wall',
+            x: p1.x,
+            y: p1.y,
+            x2: p2.x,
+            y2: p2.y
+          });
+        }
+      }
+    } else {
+      for (let i = 0; i < newObjects.length; i++) {
+        const obj = newObjects[i];
         const distance = Math.sqrt((obj.x - x) * (obj.x - x) + (obj.y - y) * (obj.y - y));
         const config = OBJECT_CONFIGS[obj.type];
+        
         if (distance <= config.eraseRadius) {
           newObjects.splice(i, 1);
           i--;
