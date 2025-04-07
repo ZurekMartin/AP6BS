@@ -16,7 +16,7 @@ export const DEFAULT_ROUTING_CONFIG: RoutingConfig = {
 
 export const OBJECT_CONFIGS = {
   window: {
-    width: GRID_SIZE * 5,
+    width: GRID_SIZE * 3,
     height: GRID_SIZE,
     wallThreshold: GRID_SIZE / 2,
     usePerpendicularDirection: true,
@@ -162,6 +162,35 @@ export const getObjectBounds = (obj: GridObject): { minX: number; minY: number; 
   };
 };
 
+export const bresenham = (x0: number, y0: number, x1: number, y1: number): Point[] => {
+  const points: Point[] = [];
+  const dx = Math.abs(x1 - x0);
+  const dy = Math.abs(y1 - y0);
+  const sx = x0 < x1 ? 1 : -1;
+  const sy = y0 < y1 ? 1 : -1;
+  let err = dx - dy;
+
+  while (true) {
+    points.push({ x: x0, y: y0 });
+
+    if (x0 === x1 && y0 === y1) break;
+    
+    const e2 = 2 * err;
+    if (e2 > -dy) {
+      if (x0 === x1) break;
+      err -= dy;
+      x0 += sx;
+    }
+    if (e2 < dx) {
+      if (y0 === y1) break;
+      err += dx;
+      y0 += sy;
+    }
+  }
+
+  return points;
+};
+
 export class GridManager {
   private grid: boolean[][];
   private cols: number;
@@ -207,17 +236,75 @@ export class GridManager {
 
   private updateWall(obj: GridObject) {
     if (obj.x2 === undefined || obj.y2 === undefined) return;
-    this.updateLinearObject(obj, true);
+    
+    const x0 = Math.floor(obj.x / GRID_SIZE);
+    const y0 = Math.floor(obj.y / GRID_SIZE);
+    const x1 = Math.floor(obj.x2 / GRID_SIZE);
+    const y1 = Math.floor(obj.y2 / GRID_SIZE);
+    
+    const cells = bresenham(x0, y0, x1, y1);
+    
+    for (const cell of cells) {
+      if (this.isValidPosition(cell.x, cell.y)) {
+        this.grid[cell.y][cell.x] = false;
+      }
+    }
   }
 
   private updateWindow(obj: GridObject) {
     if (obj.x2 === undefined || obj.y2 === undefined) return;
-    this.updateLinearObject(obj, !this.routingConfig.allowThroughWindows);
+    
+    if (!this.routingConfig.allowThroughWindows) {
+      const cellX = Math.floor(obj.x / GRID_SIZE);
+      const cellY = Math.floor(obj.y / GRID_SIZE);
+      
+      const dirX = obj.x2 - obj.x;
+      const dirY = obj.y2 - obj.y;
+      const dirLength = Math.sqrt(dirX * dirX + dirY * dirY);
+      
+      if (dirLength > 0) {
+        const wallDirX = dirX / dirLength;
+        const wallDirY = dirY / dirLength;
+        
+        const perpX = -wallDirY;
+        const perpY = wallDirX;
+        
+        if (this.isValidPosition(cellX, cellY)) {
+          this.grid[cellY][cellX] = false;
+        }
+        
+        for (let i = -2; i <= 2; i++) {
+          if (i === 0) continue;
+          
+          const blockX = Math.floor((obj.x + perpX * GRID_SIZE * i) / GRID_SIZE);
+          const blockY = Math.floor((obj.y + perpY * GRID_SIZE * i) / GRID_SIZE);
+          
+          if (this.isValidPosition(blockX, blockY)) {
+            this.grid[blockY][blockX] = false;
+          }
+        }
+        
+        for (let i = 1; i <= 2; i++) {
+          const blockX = Math.floor((obj.x - perpX * GRID_SIZE * i) / GRID_SIZE);
+          const blockY = Math.floor((obj.y - perpY * GRID_SIZE * i) / GRID_SIZE);
+          
+          if (this.isValidPosition(blockX, blockY)) {
+            this.grid[blockY][blockX] = false;
+          }
+        }
+      }
+    }
   }
 
   private updateDoor(obj: GridObject) {
     if (obj.x2 === undefined || obj.y2 === undefined) return;
-    this.updateLinearObject(obj, !this.routingConfig.allowThroughDoors);
+    
+    const cellX = Math.floor(obj.x / GRID_SIZE);
+    const cellY = Math.floor(obj.y / GRID_SIZE);
+    
+    if (this.isValidPosition(cellX, cellY) && !this.routingConfig.allowThroughDoors) {
+      this.grid[cellY][cellX] = false;
+    }
   }
 
   private updateServicePoint(obj: GridObject) {
@@ -255,6 +342,12 @@ export class GridManager {
     const result = this.isValidPosition(x, y) && this.grid[y][x];
     this.gridCache.set(key, result);
     return result;
+  }
+  
+  canPlaceFiber(x: number, y: number): boolean {
+    const gridX = Math.floor(x / GRID_SIZE);
+    const gridY = Math.floor(y / GRID_SIZE);
+    return this.isWalkable(gridX, gridY);
   }
 }
 

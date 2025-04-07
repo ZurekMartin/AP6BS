@@ -340,6 +340,12 @@ export default function PlannerPage() {
   const updateObjectOnWall = (x: number, y: number, type: 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd') => {
     const config = OBJECT_CONFIGS[type];
     
+    if (type === 'fiberStart' || type === 'fiberEnd') {
+      if (!gridManagerRef.current?.canPlaceFiber(x, y)) {
+        return;
+      }
+    }
+    
     if (config.removeExisting) {
       const newObjects = objects.filter(obj => obj.type !== type);
       newObjects.push({ type: type as ObjectType, x, y });
@@ -625,7 +631,12 @@ export default function PlannerPage() {
     setPreviewWall(closestWall);
   };
 
-  const getObjectPreview = (position: Point, type: 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd'): GridObject => {
+  const getObjectPreview = (position: Point, type: 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd'): GridObject | null => {
+    if ((type === 'fiberStart' || type === 'fiberEnd') && 
+        !gridManagerRef.current?.canPlaceFiber(position.x, position.y)) {
+      return null;
+    }
+    
     const config = OBJECT_CONFIGS[type];
     
     if (config.wallThreshold === 0) {
@@ -672,6 +683,9 @@ export default function PlannerPage() {
 
   const drawObjectPreview = (ctx: CanvasRenderingContext2D, toolType: string, position: Point) => {
     if (!rendererRef.current) return;
+    
+    const preview = getObjectPreview(position, toolType as 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd');
+    if (!preview) return;
     
     const originalGlobalAlpha = ctx.globalAlpha;
     
@@ -725,8 +739,7 @@ export default function PlannerPage() {
     }
     
     ctx.globalAlpha = 0.5;
-    const previewObject = getObjectPreview(position, toolType as 'window' | 'door' | 'servicePoint' | 'fiberStart' | 'fiberEnd');
-    rendererRef.current.drawObject(previewObject);
+    rendererRef.current.drawObject(preview);
     
     ctx.globalAlpha = originalGlobalAlpha;
   };
