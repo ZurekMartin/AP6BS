@@ -193,16 +193,16 @@
         "answer": "Vyberte plán ze seznamu uložených plánů a klikněte na něj. Plán se automaticky načte a zobrazí."
       },
       {
+        "question": "Kde mohu spravovat všechny uložené plány?",
+        "answer": "Všechny uložené plány můžete spravovat na stránce Nastavení v sekci 'Historie', kde jsou uvedeny všechny plány, které jste uložili."
+      },
+      {
         "question": "Jak mohu smazat aktuální plán?",
         "answer": "Pro smazání aktuálního plánu klikněte na ikonu koše vedle názvu plánu. Tím se resetuje grid a nakreslený plán se smaže."
       },
       {
         "question": "Jak mohu nastavit omezení pro trasování vlákna?",
         "answer": "Omezení pro trasování vlákna můžete nastavit v sekci 'Omezení pro trasování vlákna', kde můžete povolit nebo zakázat průchod objekty jako jsou dveře, okna a servisní průchody."
-      },
-      {
-        "question": "Jak mohu naplánovat trasy vláken?",
-        "answer": "Trasy vláken můžete naplánovat kliknutím na tlačítko 'Naplánovat trasy'. Aplikace automaticky vypočítá a zobrazí možné trasy v půdorysu."
       },
       {
         "question": "Jak mohu smazat zobrazené trasy?",
@@ -217,16 +217,8 @@
         "answer": "Trasu vlákna můžete zvýraznit kliknutím na položku v sekci 'Trasy vláken'. Tím se zvýrazní trasa, kterou jste plánovali."
       },
       {
-        "question": "Kde mohu spravovat všechny uložené plány?",
-        "answer": "Všechny uložené plány můžete spravovat na stránce Nastavení v sekci 'Historie', kde jsou uvedeny všechny plány, které jste uložili."
-      },
-      {
         "question": "Jaké je měřítko plánovací plochy?",
         "answer": "Měřítko plánovací plochy je 0,5m/buňka."
-      },
-      {
-        "question": "Jak se zobrazuje délka zdi při kreslení?",
-        "answer": "Při kreslení zdi se automaticky zobrazuje aktuální délka v metrech přímo nad čarou zdi, což usnadňuje přesné plánování."
       },
       {
         "question": "Jak mohu zobrazit nebo skrýt mřížku v plánovači?",

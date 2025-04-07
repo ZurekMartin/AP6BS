@@ -482,8 +482,8 @@ export class GridRenderer {
 
     switch (obj.type) {
       case 'window': this.drawWindow(obj, config); break;
-      case 'door': this.drawDoor(obj, config); break;
-      case 'servicePoint': this.drawServicePoint(obj, config); break;
+      case 'door': this.drawDoorAndServicePoint(obj, config); break;
+      case 'servicePoint': this.drawDoorAndServicePoint(obj, config); break;
       case 'fiberStart': this.drawFiberStart(obj, config); break;
       case 'fiberEnd': this.drawFiberEnd(obj, config); break;
       case 'wall': this.drawWall(obj); break;
@@ -539,34 +539,7 @@ export class GridRenderer {
     }
   }
 
-  private drawDoor(obj: GridObject, config: { width: number; height: number }) {
-    if (obj.x2 !== undefined && obj.y2 !== undefined) {
-      const dirX = obj.x2 - obj.x;
-      const dirY = obj.y2 - obj.y;
-      const dirLength = Math.sqrt(dirX * dirX + dirY * dirY);
-      
-      if (dirLength > 0) {
-        const dirUnitX = dirX / dirLength;
-        const dirUnitY = dirY / dirLength;
-        const wallDirX = -dirUnitY;
-        const wallDirY = dirUnitX;
-        
-        const halfWidth = config.width / 2;
-        
-        this.ctx.beginPath();
-        this.ctx.moveTo(obj.x - wallDirX * halfWidth, obj.y - wallDirY * halfWidth);
-        this.ctx.lineTo(obj.x + wallDirX * halfWidth, obj.y + wallDirY * halfWidth);
-        this.ctx.stroke();
-      }
-    } else {
-      this.ctx.beginPath();
-      this.ctx.moveTo(obj.x - config.width / 2, obj.y);
-      this.ctx.lineTo(obj.x + config.width / 2, obj.y);
-      this.ctx.stroke();
-    }
-  }
-
-  private drawServicePoint(obj: GridObject, config: { width: number; height: number }) {
+  private drawDoorAndServicePoint(obj: GridObject, config: { width: number; height: number }) {
     if (obj.x2 !== undefined && obj.y2 !== undefined) {
       const dirX = obj.x2 - obj.x;
       const dirY = obj.y2 - obj.y;

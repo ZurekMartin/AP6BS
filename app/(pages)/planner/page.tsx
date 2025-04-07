@@ -58,7 +58,7 @@ export default function PlannerPage() {
         rendererRef.current = new GridRenderer(ctx);
       }
     }
-  }, []);
+  }, [routingConfig]);
 
   useEffect(() => {
     if (gridManagerRef.current) {
