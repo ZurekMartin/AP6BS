@@ -54,7 +54,7 @@ export const EquipmentSection: React.FC<EquipmentSectionProps> = ({ data, t }) =
           <SubsectionTitle>{t(section.titleKey)}</SubsectionTitle>
           <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
             {data.equipment[section.key].map((item: string, index: number) => (
-              <li key={index}>{item}</li>
+              <li key={index}>{t(`data.${item}`)}</li>
             ))}
           </ul>
         </div>
@@ -140,33 +140,43 @@ export const DataTable: React.FC<DataTableProps> = ({ headers, rows, title, tabl
   </div>
 );
 
-export const renderModuleSettings = (data: ExperimentData, moduleKey: string, t: (key: string, options?: Record<string, string>) => string) => (
-  <SectionContainer className="mt-6">
-    <SectionTitle>{t("data.moduleSettings")}</SectionTitle>
-    <div className="mt-4 space-y-6">
-      <div>
-        <SubsectionTitle>AUDIO OSCILLATOR</SubsectionTitle>
-        <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
-          <li>{t("data.frequencySetting", { frequency: String((data[moduleKey] as ModuleSettings).audioOscillator.frequency) })}</li>
-        </ul>
+export const renderModuleSettings = (data: ExperimentData, moduleKey: string, t: (key: string, options?: Record<string, string>) => string) => {
+  const formatGainKey = (key: string) => {
+    if (key === 'redAnalog') return t("data.redWavelength") + " - " + t("data.analog");
+    if (key === 'greenAnalog') return t("data.greenWavelength") + " - " + t("data.analog");
+    if (key === 'redDigital') return t("data.redWavelength") + " - " + t("data.digital");
+    if (key === 'greenDigital') return t("data.greenWavelength") + " - " + t("data.digital");
+    return key;
+  };
+
+  return (
+    <SectionContainer className="mt-6">
+      <SectionTitle>{t("data.moduleSettings")}</SectionTitle>
+      <div className="mt-4 space-y-6">
+        <div>
+          <SubsectionTitle>{t("data.audioOscillator")}</SubsectionTitle>
+          <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
+            <li>{t("data.frequencySetting", { frequency: String((data[moduleKey] as ModuleSettings).audioOscillator.frequency) })}</li>
+          </ul>
+        </div>
+        <div>
+          <SubsectionTitle>{t("data.fiberOpticTx")}</SubsectionTitle>
+          <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
+            <li>{t("data.txGain")}: {(data[moduleKey] as ModuleSettings).fiberOpticTx.txGain}</li>
+            <li>{t("data.inputSignalLevel")}: {(data[moduleKey] as ModuleSettings).fiberOpticTx.inputSignalLevel}</li>
+          </ul>
+        </div>
+        <div>
+          <SubsectionTitle>{t("data.fiberOpticRx")}</SubsectionTitle>
+          <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
+            <li>{t("data.sensitivityRange")}: {(data[moduleKey] as ModuleSettings).fiberOpticRx.sensitivityRange}</li>
+            {Object.entries((data[moduleKey] as ModuleSettings).fiberOpticRx.gainSettings).map(([key, value]) => (
+              <li key={key}>{t("data.photoDetectorGain")} ({formatGainKey(key)}): {value as string}</li>
+            ))}
+            <li>{t("data.outputSignalLevel")}: {(data[moduleKey] as ModuleSettings).fiberOpticRx.outputSignalLevel}</li>
+          </ul>
+        </div>
       </div>
-      <div>
-        <SubsectionTitle>FIBER OPTIC TX</SubsectionTitle>
-        <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
-          <li>TX Gain (PCB jumper): {(data[moduleKey] as ModuleSettings).fiberOpticTx.txGain}</li>
-          <li>Input Signal Level Select: {(data[moduleKey] as ModuleSettings).fiberOpticTx.inputSignalLevel}</li>
-        </ul>
-      </div>
-      <div>
-        <SubsectionTitle>FIBER OPTIC RX</SubsectionTitle>
-        <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
-          <li>Sensitivity Range (PCB jumper): {(data[moduleKey] as ModuleSettings).fiberOpticRx.sensitivityRange}</li>
-          {Object.entries((data[moduleKey] as ModuleSettings).fiberOpticRx.gainSettings).map(([key, value]) => (
-            <li key={key}>Photo Detector Gain ({key.toUpperCase()}): {value as string}</li>
-          ))}
-          <li>Output Signal Level Select: {(data[moduleKey] as ModuleSettings).fiberOpticRx.outputSignalLevel}</li>
-        </ul>
-      </div>
-    </div>
-  </SectionContainer>
-); 
+    </SectionContainer>
+  );
+}; 

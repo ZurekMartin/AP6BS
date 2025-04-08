@@ -1,9 +1,9 @@
 export const experiment1Data = {    
     equipment: {
-        devices: ['EMONA TIMS 301C - PC enabled', 'Notebook s USB portem'],
-        modules: ['AUDIO OSCILLATOR', 'FIBER OPTIC TX (RED)', 'FIBER OPTIC TX (GREEN)', 'FIBER OPTIC RX'],
-        cables: ['4x - 4 mm banánkový propojovací kabel', 'Optický patch kabel 1m'],
-        others: ['PicoScope 7 software', 'Papír s předkreslenými poloměry ohybu vlákna']
+        devices: ['EMONA_TIMS', 'NOTEBOOK'],
+        modules: ['AUDIO_OSCILLATOR', 'FIBER_OPTIC_TX_RED', 'FIBER_OPTIC_TX_GREEN', 'FIBER_OPTIC_RX'],
+        cables: ['BANANA_CABLES', 'OPTICAL_PATCH_CABLE'],
+        others: ['PICOSCOPE', 'RADIUS_PAPER']
     },
     
     equipmentSettings: {
@@ -33,7 +33,7 @@ export const experiment1Data = {
         greenDigital: '2,262'
     },
 
-    bendRadii: ['7,5', '12,5', '19', '25', '38', '50', 'Bez ohybu'],
+    bendRadii: ['7,5', '12,5', '19', '25', '38', '50', 'NO_BEND'],
     redAnalog: ['1,667', '2,619', '2,976', '3,214', '3,413', '3,492', '3,650'],
     greenAnalog: ['1,825', '2,778', '3,175', '3,373', '3,492', '3,571', '3,611'],
     redDigital: ['3,333', '3,333', '3,333', '3,333', '3,333', '3,333', '3,333'],
@@ -47,12 +47,14 @@ export const experiment1Data = {
     }
 };
 
+export const NO_BEND = 'NO_BEND';
+
 export const experiment2Data = {
     equipment: {
-        devices: ['EMONA TIMS 301C - PC enabled', 'Notebook s USB portem'],
-        modules: ['AUDIO OSCILLATOR', 'FIBER OPTIC TX (RED)', 'FIBER OPTIC TX (GREEN)', 'FIBER OPTIC RX'],
-        cables: ['4x - 4 mm banánkový propojovací kabel', 'Optický patch kabel 1m', '2x - držák vlákna'],
-        others: ['PicoScope 7 software', 'Papír s předkreslenými úhly']
+        devices: ['EMONA_TIMS', 'NOTEBOOK'],
+        modules: ['AUDIO_OSCILLATOR', 'FIBER_OPTIC_TX_RED', 'FIBER_OPTIC_TX_GREEN', 'FIBER_OPTIC_RX'],
+        cables: ['BANANA_CABLES', 'OPTICAL_PATCH_CABLE', 'FIBER_HOLDERS'],
+        others: ['PICOSCOPE', 'ANGLE_PAPER']
     },
     
     moduleSettings: {

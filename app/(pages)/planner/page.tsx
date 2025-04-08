@@ -550,20 +550,20 @@ export default function PlannerPage() {
                         <label className="flex items-center space-x-2">
                           <input 
                             type="checkbox" 
-                            checked={routingConfig.allowThroughDoors}
-                            onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughDoors: e.target.checked }))}
-                            className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                          /> 
-                          <span>{t('planner.door')}</span>
-                        </label>
-                        <label className="flex items-center space-x-2">
-                          <input 
-                            type="checkbox" 
                             checked={routingConfig.allowThroughWindows}
                             onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughWindows: e.target.checked }))}
                             className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
                           /> 
                           <span>{t('planner.window')}</span>
+                        </label>
+                        <label className="flex items-center space-x-2">
+                          <input 
+                            type="checkbox" 
+                            checked={routingConfig.allowThroughDoors}
+                            onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughDoors: e.target.checked }))}
+                            className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                          /> 
+                          <span>{t('planner.door')}</span>
                         </label>
                         <label className="flex items-center space-x-2">
                           <input 
