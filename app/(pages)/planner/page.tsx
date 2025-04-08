@@ -696,7 +696,7 @@ export default function PlannerPage() {
                                     className={`cursor-pointer hover:bg-gray-50 ${highlightedPathIndex === fiberPaths.indexOf(path) ? 'bg-blue-50' : ''}`}
                                   >
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                                      {t('planner.pathNumber')} {fiberPaths.indexOf(path) + 1}
+                                      {t('planner.pathNumber')} {index + 1}
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-gray-900">
                                       {calculatePathDistance(path).toFixed(1)} m
@@ -734,10 +734,18 @@ export default function PlannerPage() {
                                       {req.length === -1 ? t('planner.customLength') : `${req.length} m`}
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-gray-900">
-                                      {req.count}
+                                      {req.count} {t('planner.totalCableCountUnit')}
                                     </td>
                                   </tr>
                                 ))}
+                                <tr className="font-bold">
+                                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                                    {t('planner.totalCableCount')}
+                                  </td>
+                                  <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-gray-900">
+                                    {getCableRequirements(fiberPaths).reduce((total, req) => total + req.count, 0)} {t('planner.totalCableCountUnit')}
+                                  </td>
+                                </tr>
                               </tbody>
                             </table>
                           </div>

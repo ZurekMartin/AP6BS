@@ -64,6 +64,8 @@
     "cableLength": "Délka kabelu",
     "cableCount": "Počet kusů",
     "customLength": "Vlastní délka z cívky",
+    "totalCableCount": "Celkem kabelů",
+    "totalCableCountUnit": "ks",
     "faq": "Časté otázky"
   },
   "data": {

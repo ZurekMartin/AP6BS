@@ -64,6 +64,8 @@
     "cableLength": "Cable length",
     "cableCount": "Quantity",
     "customLength": "Custom length from reel",
+    "totalCableCount": "Total cables",
+    "totalCableCountUnit": "pcs",
     "faq": "Frequently asked questions"
   },
   "data": {
