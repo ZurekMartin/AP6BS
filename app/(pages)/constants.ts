@@ -32,11 +32,19 @@ export const GRID_SIZE = Number(process.env.NEXT_PUBLIC_GRID_SIZE) || 16;
 export const CANVAS_WIDTH = Number(process.env.NEXT_PUBLIC_CANVAS_WIDTH) || 800;
 export const CANVAS_HEIGHT = Number(process.env.NEXT_PUBLIC_CANVAS_HEIGHT) || 600;
 
+export const routingAlgorithms = [
+  { value: 'besideWallRoute', label: 'planner.besideWallRoute' },
+  { value: 'dropceilingRoute', label: 'planner.dropceilingRoute' }
+];
+
 export const DEFAULT_ROUTING_CONFIG = {
   allowThroughDoors: true,
   allowThroughWindows: true,
   allowThroughServicePoints: true,
+  algorithm: 'besideWallRoute' as 'besideWallRoute' | 'besideWallRoute'
 };
+
+export const CABLE_LENGTHS = [0.5, 1, 2, 3, 5, 10, 15, 20, 30, 50, -1];
 
 export const OBJECT_CONFIGS = {
   window: {

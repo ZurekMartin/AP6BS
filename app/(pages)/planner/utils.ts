@@ -1,5 +1,5 @@
-import { GridObject, Point, RoutingConfig, PathNode, ObjectType } from '../types';
-import { GRID_SIZE, DEFAULT_ROUTING_CONFIG, OBJECT_CONFIGS } from '../constants';
+import { GridObject, Point, RoutingConfig, PathNode, ObjectType, RoutingAlgorithm } from '../types';
+import { GRID_SIZE, DEFAULT_ROUTING_CONFIG, OBJECT_CONFIGS, CABLE_LENGTHS } from '../constants';
 
 export { DEFAULT_ROUTING_CONFIG, OBJECT_CONFIGS };
 export type { RoutingConfig };
@@ -125,11 +125,13 @@ export class GridManager {
   private objects: GridObject[];
   private gridCache: Map<string, boolean>;
   private routingConfig: RoutingConfig;
+  private wallsGrid: boolean[][];
 
   constructor(width: number, height: number, routingConfig: RoutingConfig) {
     this.cols = Math.ceil(width / GRID_SIZE);
     this.rows = Math.ceil(height / GRID_SIZE);
     this.grid = Array(this.rows).fill(null).map(() => Array(this.cols).fill(true));
+    this.wallsGrid = Array(this.rows).fill(null).map(() => Array(this.cols).fill(false));
     this.objects = [];
     this.gridCache = new Map();
     this.routingConfig = routingConfig;
@@ -147,6 +149,7 @@ export class GridManager {
     for (let y = 0; y < this.rows; y++) {
       for (let x = 0; x < this.cols; x++) {
         this.grid[y][x] = true;
+        this.wallsGrid[y][x] = false;
       }
     }
 
@@ -174,6 +177,7 @@ export class GridManager {
     for (const cell of cells) {
       if (this.isValidPosition(cell.x, cell.y)) {
         this.grid[cell.y][cell.x] = false;
+        this.wallsGrid[cell.y][cell.x] = true;
       }
     }
   }
@@ -263,12 +267,55 @@ export class GridManager {
     return this.grid;
   }
 
+  getWallsGrid(): boolean[][] {
+    return this.wallsGrid;
+  }
+
   isWalkable(x: number, y: number): boolean {
     const key = `${x},${y}`;
     if (this.gridCache.has(key)) return this.gridCache.get(key)!;
     const result = this.isValidPosition(x, y) && this.grid[y][x];
     this.gridCache.set(key, result);
     return result;
+  }
+
+  isWall(x: number, y: number): boolean {
+    return this.isValidPosition(x, y) && this.wallsGrid[y][x];
+  }
+  
+  hasAdjacentWall(x: number, y: number): boolean {
+    const directions = [
+      [-1, 0], [1, 0], [0, -1], [0, 1],
+      [-1, -1], [1, -1], [-1, 1], [1, 1]
+    ];
+    
+    for (const [dx, dy] of directions) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (this.isValidPosition(nx, ny) && this.wallsGrid[ny][nx]) {
+        return true;
+      }
+    }
+    
+    return false;
+  }
+  
+  getWallProximity(x: number, y: number): number {
+    if (this.isWall(x, y)) return 0;
+    
+    let minDistance = Number.MAX_SAFE_INTEGER;
+    const searchRadius = 5;
+    
+    for (let ny = Math.max(0, y - searchRadius); ny <= Math.min(this.rows - 1, y + searchRadius); ny++) {
+      for (let nx = Math.max(0, x - searchRadius); nx <= Math.min(this.cols - 1, x + searchRadius); nx++) {
+        if (this.wallsGrid[ny][nx]) {
+          const distance = Math.sqrt(Math.pow(nx - x, 2) + Math.pow(ny - y, 2));
+          minDistance = Math.min(minDistance, distance);
+        }
+      }
+    }
+    
+    return minDistance === Number.MAX_SAFE_INTEGER ? 10 : minDistance;
   }
   
   canPlaceFiber(x: number, y: number): boolean {
@@ -280,21 +327,25 @@ export class GridManager {
 
 export class PathFinder {
   private grid: boolean[][];
+  private wallsGrid: boolean[][];
   private cols: number;
   private rows: number;
   private openSet: PathNode[];
   private closedSet: Set<string>;
   private nodeCache: Map<string, PathNode>;
   private routingConfig: RoutingConfig;
+  private algorithm: RoutingAlgorithm;
 
-  constructor(grid: boolean[][], routingConfig: RoutingConfig) {
+  constructor(grid: boolean[][], wallsGrid: boolean[][], routingConfig: RoutingConfig) {
     this.grid = grid;
+    this.wallsGrid = wallsGrid;
     this.cols = grid[0].length;
     this.rows = grid.length;
     this.openSet = [];
     this.closedSet = new Set();
     this.nodeCache = new Map();
     this.routingConfig = routingConfig;
+    this.algorithm = routingConfig.algorithm;
   }
 
   findPath(start: Point, end: Point): Point[] | null {
@@ -306,14 +357,24 @@ export class PathFinder {
     if (!this.isValidPosition(startX, startY) || !this.isValidPosition(endX, endY)) return null;
     if (!this.grid[startY][startX] || !this.grid[endY][endX]) return null;
 
+    this.openSet = [];
+    this.closedSet.clear();
+    this.nodeCache.clear();
+
+    if (this.algorithm === 'besideWallRoute') {
+      return this.findBesideWallPath(startX, startY, endX, endY);
+    } else {
+      return this.findDropCeilingPath(startX, startY, endX, endY);
+    }
+  }
+
+  private findDropCeilingPath(startX: number, startY: number, endX: number, endY: number): Point[] | null {
     const startNode = this.createNode(startX, startY);
     startNode.g = 0;
     startNode.h = this.heuristic(startX, startY, endX, endY);
     startNode.f = startNode.h;
 
     this.openSet = [startNode];
-    this.closedSet.clear();
-    this.nodeCache.clear();
     this.nodeCache.set(this.getNodeKey(startX, startY), startNode);
 
     while (this.openSet.length > 0) {
@@ -336,10 +397,12 @@ export class PathFinder {
           if (tentativeG >= existingNeighbor.g) continue;
           existingNeighbor.g = tentativeG;
           existingNeighbor.f = existingNeighbor.g + existingNeighbor.h;
+          existingNeighbor.parent = current;
         } else {
           neighbor.g = tentativeG;
           neighbor.h = this.heuristic(neighbor.x, neighbor.y, endX, endY);
           neighbor.f = neighbor.g + neighbor.h;
+          neighbor.parent = current;
           this.openSet.push(neighbor);
           this.nodeCache.set(this.getNodeKey(neighbor.x, neighbor.y), neighbor);
         }
@@ -347,6 +410,93 @@ export class PathFinder {
     }
 
     return null;
+  }
+
+  private findBesideWallPath(startX: number, startY: number, endX: number, endY: number): Point[] | null {
+    const startNode = this.createNode(startX, startY);
+    startNode.g = 0;
+    startNode.h = this.heuristic(startX, startY, endX, endY);
+    startNode.f = startNode.h;
+    
+    startNode.wallProximity = this.calculateWallProximity(startX, startY);
+
+    this.openSet = [startNode];
+    this.nodeCache.set(this.getNodeKey(startX, startY), startNode);
+
+    while (this.openSet.length > 0) {
+      const current = this.getLowestFNode();
+      
+      if (current.x === endX && current.y === endY) {
+        return this.reconstructPath(current);
+      }
+
+      this.openSet = this.openSet.filter(node => node !== current);
+      this.closedSet.add(this.getNodeKey(current.x, current.y));
+
+      for (const neighbor of this.getNeighbors(current)) {
+        if (this.closedSet.has(this.getNodeKey(neighbor.x, neighbor.y))) continue;
+
+        neighbor.wallProximity = this.calculateWallProximity(neighbor.x, neighbor.y);
+        
+        let moveCost = this.getDistance(current, neighbor);
+        
+        if (neighbor.wallProximity > 1.5) {
+          moveCost += 3 * neighbor.wallProximity;
+        } else if (neighbor.wallProximity <= 1) {
+          moveCost *= 0.5;
+        }
+        
+        const tentativeG = current.g + moveCost;
+
+        const existingNeighbor = this.nodeCache.get(this.getNodeKey(neighbor.x, neighbor.y));
+        if (existingNeighbor) {
+          if (tentativeG >= existingNeighbor.g) continue;
+          existingNeighbor.g = tentativeG;
+          existingNeighbor.f = existingNeighbor.g + existingNeighbor.h;
+          existingNeighbor.parent = current;
+        } else {
+          neighbor.g = tentativeG;
+          neighbor.h = this.heuristic(neighbor.x, neighbor.y, endX, endY);
+          neighbor.f = neighbor.g + neighbor.h;
+          neighbor.parent = current;
+          this.openSet.push(neighbor);
+          this.nodeCache.set(this.getNodeKey(neighbor.x, neighbor.y), neighbor);
+        }
+      }
+    }
+
+    return null;
+  }
+
+  private calculateWallProximity(x: number, y: number): number {
+    const directions = [
+      [-1, 0], [1, 0], [0, -1], [0, 1],
+      [-1, -1], [1, -1], [-1, 1], [1, 1]
+    ];
+    
+    for (const [dx, dy] of directions) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (this.isValidPosition(nx, ny) && this.wallsGrid[ny][nx]) {
+        return 0.5;
+      }
+    }
+    
+    const searchRadius = 3;
+    let minDistance = Number.MAX_SAFE_INTEGER;
+    
+    for (let dy = -searchRadius; dy <= searchRadius; dy++) {
+      for (let dx = -searchRadius; dx <= searchRadius; dx++) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (this.isValidPosition(nx, ny) && this.wallsGrid[ny][nx]) {
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          minDistance = Math.min(minDistance, distance);
+        }
+      }
+    }
+    
+    return minDistance === Number.MAX_SAFE_INTEGER ? 10 : minDistance;
   }
 
   private isValidPosition(x: number, y: number): boolean {
@@ -387,15 +537,9 @@ export class PathFinder {
         if (!canMoveDiagonally) continue;
       }
 
-      const existingNode = this.nodeCache.get(this.getNodeKey(newX, newY));
-      if (existingNode) {
-        neighbors.push(existingNode);
-      } else {
-        const newNode = this.createNode(newX, newY);
-        newNode.direction = { x: dx, y: dy };
-        newNode.parent = node;
-        neighbors.push(newNode);
-      }
+      const newNode = this.createNode(newX, newY);
+      newNode.direction = { x: dx, y: dy };
+      neighbors.push(newNode);
     }
 
     return neighbors;
@@ -428,6 +572,27 @@ export class PathFinder {
     return path;
   }
 }
+
+export const highlightFiberPathAtEndPoint = (
+  fiberPaths: Point[][],
+  endPointX: number,
+  endPointY: number,
+  setHighlightedPathIndex: (index: number | null) => void
+) => {
+  if (!fiberPaths.length) return;
+
+  for (let i = 0; i < fiberPaths.length; i++) {
+    const path = fiberPaths[i];
+    if (path.length > 0) {
+      const endPoint = path[path.length - 1];
+
+      if (Math.abs(endPoint.x - endPointX) <= GRID_SIZE / 2 && Math.abs(endPoint.y - endPointY) <= GRID_SIZE / 2) {
+        setHighlightedPathIndex(i);
+        return;
+      }
+    }
+  }
+};
 
 export class GridRenderer {
   private ctx: CanvasRenderingContext2D;
@@ -679,6 +844,48 @@ export const calculatePathDistance = (path: Point[]): number => {
   return (totalDistance / GRID_SIZE) * 0.5;
 };
 
+export const getCableRequirements = (paths: Point[][]): { length: number, count: number }[] => {
+  if (!paths.length) return [];
+  
+  const pathLengths = paths.map(path => calculatePathDistance(path));
+  const result: { length: number, count: number }[] = [];
+  const sortedCableLengths = [...CABLE_LENGTHS]
+    .filter(l => l !== -1)
+    .sort((a, b) => a - b);
+  
+  for (const pathLength of pathLengths) {
+    let cableFound = false;
+    
+    for (const cableLength of sortedCableLengths) {
+      if (pathLength <= cableLength) {
+        const existingCable = result.find(r => r.length === cableLength);
+        if (existingCable) {
+          existingCable.count++;
+        } else {
+          result.push({ length: cableLength, count: 1 });
+        }
+        cableFound = true;
+        break;
+      }
+    }
+    
+    if (!cableFound) {
+      const customCable = result.find(r => r.length === -1);
+      if (customCable) {
+        customCable.count++;
+      } else {
+        result.push({ length: -1, count: 1 });
+      }
+    }
+  }
+  
+  return result.sort((a, b) => {
+    if (a.length === -1) return 1;
+    if (b.length === -1) return -1;
+    return a.length - b.length;
+  });
+};
+
 export const findAllFiberPaths = (
   objects: GridObject[], 
   gridManager: GridManager, 
@@ -695,7 +902,8 @@ export const findAllFiberPaths = (
   }
   
   const grid = gridManager.getGrid();
-  const pathFinder = new PathFinder(grid, routingConfig);
+  const wallsGrid = gridManager.getWallsGrid();
+  const pathFinder = new PathFinder(grid, wallsGrid, routingConfig);
   
   const start: Point = { x: startObjects[0].x, y: startObjects[0].y };
   const paths: Point[][] = [];
@@ -1203,4 +1411,4 @@ export const eraseObjects = (x: number, y: number, objects: GridObject[]): GridO
   }
   
   return objects;
-}; 
+};

@@ -43,6 +43,9 @@
     "fiberRestriction": "Omezení pro trasování vlákna",
     "fiberRestrictionTooltip": "Zaškrtnutím povolíte průchod vlákna skrz daný objekt.",
     "planning": "Plánování",
+    "routingAlgorithm": "Algoritmus trasování",
+    "besideWallRoute": "Trasování podél stěny",
+    "dropceilingRoute": "Trasování stropním podhledem",
     "planFiber": "Naplánovat trasy",
     "clearFiberPaths": "Smazat trasy",
     "planManagement": "Správa plánů",
@@ -57,6 +60,10 @@
     "distance": "Délka",
     "pathNumber": "Trasa vlákna č.",
     "totalLength": "Celková délka",
+    "cableRequirements": "Požadavky na kabely",
+    "cableLength": "Délka kabelu",
+    "cableCount": "Počet kusů",
+    "customLength": "Vlastní délka z cívky",
     "faq": "Časté otázky"
   },
   "data": {

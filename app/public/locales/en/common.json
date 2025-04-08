@@ -43,6 +43,9 @@
     "fiberRestriction": "Fiber restriction",
     "fiberRestrictionTooltip": "By checking this option, you allow the fiber to pass through the given object.",
     "planning": "Planning",
+    "routingAlgorithm": "Routing algorithm",
+    "besideWallRoute": "Beside wall routing",
+    "dropceilingRoute": "Drop ceiling routing",
     "planFiber": "Plan fiber",
     "clearFiberPaths": "Clear fiber paths",
     "planManagement": "Plan management",
@@ -57,6 +60,10 @@
     "distance": "Distance",
     "pathNumber": "Fiber path no.",
     "totalLength": "Total length",
+    "cableRequirements": "Cable requirements",
+    "cableLength": "Cable length",
+    "cableCount": "Quantity",
+    "customLength": "Custom length from reel",
     "faq": "Frequently asked questions"
   },
   "data": {
