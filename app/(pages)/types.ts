@@ -79,10 +79,13 @@ export interface FilterOption {
   label: string;
 }
 
+export type RoutingAlgorithm = 'besideWallRoute' | 'dropceilingRoute';
+
 export interface RoutingConfig {
   allowThroughDoors: boolean;
   allowThroughWindows: boolean;
   allowThroughServicePoints: boolean;
+  algorithm: RoutingAlgorithm;
 }
 
 export interface PathNode {
@@ -93,6 +96,7 @@ export interface PathNode {
   f: number;
   parent: PathNode | null;
   direction?: { x: number; y: number };
+  wallProximity?: number;
 }
 
 export interface SavedPlan {

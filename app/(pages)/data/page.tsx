@@ -14,7 +14,7 @@ import {
   Tooltip,
   Legend
 } from 'chart.js';
-import { experiment1Data, experiment2Data } from './data';
+import { experiment1Data, experiment2Data, NO_BEND } from './data';
 import { NavigationSectionItem, FilterOption, FaqItem } from '../types';
 import {
   createChartData,
@@ -58,7 +58,7 @@ export default function DataPage() {
   }, [t]);
 
   const voltageChartData = createChartData(
-    experiment1Data.bendRadii.map(radius => radius === 'Bez ohybu' ? t("data.comparisonLabel") : `${radius}`),
+    experiment1Data.bendRadii.map(radius => radius === NO_BEND ? t("data.comparisonLabel") : `${radius}`),
     [
       { id: 'redAnalog', data: experiment1Data.redAnalog },
       { id: 'greenAnalog', data: experiment1Data.greenAnalog },
@@ -174,7 +174,7 @@ export default function DataPage() {
                 data={filterDatasets(intensityChartData, activeIntensityDataset, t)} 
               />
               <p className="text-center italic mt-4">
-                {t("data.graphTitle")} {getChartNumber(15, activeIntensityDataset)}
+                {t("data.graphTitle", { number: getChartNumber(15, activeIntensityDataset) })}
               </p>
             </div>
           </div>
@@ -223,7 +223,7 @@ export default function DataPage() {
               headers={[
                 "",
                 ...experiment1Data.bendRadii.map(radius => 
-                  (radius === 'Bez ohybu' ? t("data.comparisonLabel") : `${radius} mm`) + " [V]"
+                  (radius === NO_BEND ? t("data.comparisonLabel") : `${radius} mm`) + " [V]"
                 )
               ]}
               rows={[
@@ -253,7 +253,7 @@ export default function DataPage() {
                 data={filterDatasets(voltageChartData, activeVoltageDataset, t)} 
               />
               <p className="text-center italic mt-4">
-                {t("data.graphTitle")} {getChartNumber(1, activeVoltageDataset)}
+                {t("data.graphTitle", { number: getChartNumber(1, activeVoltageDataset) })}
               </p>
             </div>
           </div>
@@ -275,7 +275,7 @@ export default function DataPage() {
                 data={filterDatasets(attenuationChartData, activeAttenuationDataset, t)} 
               />
               <p className="text-center italic mt-4">
-                {t("data.graphTitle")} {getChartNumber(8, activeAttenuationDataset)}
+                {t("data.graphTitle", { number: getChartNumber(8, activeAttenuationDataset) })}
               </p>
             </div>
           </div>
@@ -328,7 +328,7 @@ export default function DataPage() {
         );
         
       default:
-        return <div>Vyberte sekci z navigace vlevo</div>;
+        return <div>{t("data.selectSection")}</div>;
     }
   };
 

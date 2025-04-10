@@ -12,12 +12,14 @@ import {
   drawAll as renderAll,
   updatePreviewWall as getPreviewWall,
   updateObjectOnWall as placeObjectOnWall,
-  eraseObjects as removeObjects
+  eraseObjects as removeObjects,
+  getCableRequirements,
+  highlightFiberPathAtEndPoint
 } from './utils';
-import { DEFAULT_ROUTING_CONFIG, CANVAS_WIDTH, CANVAS_HEIGHT } from '../constants';
+import { DEFAULT_ROUTING_CONFIG, CANVAS_WIDTH, CANVAS_HEIGHT, routingAlgorithms, GRID_SIZE } from '../constants';
 import { getAuth } from 'firebase/auth';
 import { Combobox, ComboboxButton, ComboboxOption, ComboboxOptions } from '@headlessui/react';
-import { CheckIcon, ChevronUpDownIcon, TrashIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid';
+import { CheckIcon, ChevronUpDownIcon, TrashIcon, QuestionMarkCircleIcon, ChevronDownIcon } from '@heroicons/react/20/solid';
 
 export default function PlannerPage() {
   const { t } = useTranslation();
@@ -46,6 +48,7 @@ export default function PlannerPage() {
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
   const [previewPosition, setPreviewPosition] = useState<Point | null>(null);
   const [previewWall, setPreviewWall] = useState<GridObject | null>(null);
+  const [showCableRequirements, setShowCableRequirements] = useState(false);
   
   const fetchSavedPlans = useCallback(async () => {
     try {
@@ -268,11 +271,26 @@ export default function PlannerPage() {
 
   const handleMouseDown = (e: React.MouseEvent) => {
     const rect = canvasRef.current?.getBoundingClientRect();
-    if (!rect || !selectedTool) return;
+    if (!rect) return;
     
     const rawX = e.clientX - rect.left;
     const rawY = e.clientY - rect.top;
     const snapped = snapToGridCenter(rawX, rawY, rect);
+    
+    if (!selectedTool) {
+      const clickedOnFiberEnd = objects.find(obj => 
+        obj.type === 'fiberEnd' && 
+        Math.abs(obj.x - snapped.x) <= GRID_SIZE / 2 && 
+        Math.abs(obj.y - snapped.y) <= GRID_SIZE / 2
+      );
+      
+      if (clickedOnFiberEnd) {
+        highlightFiberPathAtEndPoint(fiberPaths, clickedOnFiberEnd.x, clickedOnFiberEnd.y, setHighlightedPathIndex);
+        return;
+      }
+    }
+    
+    if (!selectedTool) return;
     
     if (selectedTool === 'wall') {
         setIsDrawing(true);
@@ -355,6 +373,10 @@ export default function PlannerPage() {
 
   const hideTooltip = () => {
     setTooltipText(null);
+  };
+
+  const sortPathsByLength = (paths: Point[][]): Point[][] => {
+    return [...paths].sort((a, b) => calculatePathDistance(a) - calculatePathDistance(b));
   };
 
   return (
@@ -550,20 +572,20 @@ export default function PlannerPage() {
                         <label className="flex items-center space-x-2">
                           <input 
                             type="checkbox" 
-                            checked={routingConfig.allowThroughDoors}
-                            onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughDoors: e.target.checked }))}
-                            className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                          /> 
-                          <span>{t('planner.door')}</span>
-                        </label>
-                        <label className="flex items-center space-x-2">
-                          <input 
-                            type="checkbox" 
                             checked={routingConfig.allowThroughWindows}
                             onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughWindows: e.target.checked }))}
                             className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
                           /> 
                           <span>{t('planner.window')}</span>
+                        </label>
+                        <label className="flex items-center space-x-2">
+                          <input 
+                            type="checkbox" 
+                            checked={routingConfig.allowThroughDoors}
+                            onChange={(e) => setRoutingConfig(prev => ({ ...prev, allowThroughDoors: e.target.checked }))}
+                            className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                          /> 
+                          <span>{t('planner.door')}</span>
                         </label>
                         <label className="flex items-center space-x-2">
                           <input 
@@ -580,6 +602,43 @@ export default function PlannerPage() {
                     {/* Planning */}
                     <div className="bg-white rounded-lg shadow-md p-4">
                       <h2 className="font-bold text-lg mb-3">{t('planner.planning')}</h2>
+                      <div className="mb-3">
+                        <Combobox value={routingConfig.algorithm || 'besideWallRoute'} onChange={(value) => {
+                          if (value) {
+                            setRoutingConfig(prev => ({ 
+                              ...prev, 
+                              algorithm: value as 'besideWallRoute' | 'dropceilingRoute' 
+                            }));
+                          }
+                        }}>
+                          <div className="relative w-full">
+                            <ComboboxButton className="relative w-full rounded-md bg-white py-1.5 pl-3 pr-10 text-left text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6">
+                              <span className="block truncate">
+                                {routingConfig.algorithm ? t(`planner.${routingConfig.algorithm}`) : t('planner.routingAlgorithm')}
+                              </span>
+                              <span className="absolute inset-y-0 right-0 flex items-center pr-2">
+                                <ChevronUpDownIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
+                              </span>
+                            </ComboboxButton>
+                            <ComboboxOptions className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black/5 focus:outline-none sm:text-sm">
+                              {routingAlgorithms.map((algorithm) => (
+                                <ComboboxOption 
+                                  key={algorithm.value} 
+                                  value={algorithm.value} 
+                                  className="group relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 data-[focus]:bg-indigo-600 data-[focus]:text-white data-[focus]:outline-none"
+                                >
+                                  <span className="block truncate group-data-[selected]:font-semibold">
+                                    {t(algorithm.label)}
+                                  </span>
+                                  <span className="absolute inset-y-0 right-0 hidden items-center pr-4 text-indigo-600 group-data-[selected]:flex group-data-[focus]:text-white">
+                                    <CheckIcon className="h-5 w-5" aria-hidden="true" />
+                                  </span>
+                                </ComboboxOption>
+                              ))}
+                            </ComboboxOptions>
+                          </div>
+                        </Combobox>
+                      </div>
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           onClick={() => findAllFiberPaths()}
@@ -599,52 +658,98 @@ export default function PlannerPage() {
                     {/* Fiber paths */}
                     {fiberPaths.length > 0 && (
                       <div className="bg-white rounded-lg shadow-md p-4">
-                        <h2 className="font-bold text-lg mb-3 flex items-center">
-                          {t('planner.fiberPaths')}
-                          <QuestionMarkCircleIcon 
-                            className="h-5 w-5 ml-2 text-gray-400 cursor-help"
-                            onMouseEnter={(e) => showTooltip(t('planner.fiberPathsTooltip'), e)}
-                            onMouseLeave={hideTooltip}
-                          />
+                        <h2 className="font-bold text-lg mb-3 flex items-center justify-between">
+                          <span className="flex items-center">
+                            {t('planner.fiberPaths')}
+                            <QuestionMarkCircleIcon 
+                              className="h-5 w-5 ml-2 text-gray-400 cursor-help"
+                              onMouseEnter={(e) => showTooltip(t('planner.fiberPathsTooltip'), e)}
+                              onMouseLeave={hideTooltip}
+                            />
+                          </span>
+                          <button
+                            onClick={() => setShowCableRequirements(!showCableRequirements)}
+                            className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                          >
+                            <ChevronDownIcon className={`h-5 w-5 transition-transform ${showCableRequirements ? 'rotate-180' : ''}`} />
+                          </button>
                         </h2>
-                        <div className="overflow-hidden rounded-md border border-gray-200">
-                          <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-gray-50">
-                              <tr>
-                                <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                  {t('planner.path')}
-                                </th>
-                                <th scope="col" className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                  {t('planner.distance')}
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
-                              {fiberPaths.map((path, index) => (
-                                <tr 
-                                  key={index}
-                                  onClick={() => highlightPath(index)}
-                                  className={`cursor-pointer hover:bg-gray-50 ${highlightedPathIndex === index ? 'bg-blue-50' : ''}`}
-                                >
+                        
+                        {!showCableRequirements ? (
+                          <div className="overflow-hidden rounded-md border border-gray-200">
+                            <table className="min-w-full divide-y divide-gray-200">
+                              <thead className="bg-gray-50">
+                                <tr>
+                                  <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    {t('planner.path')}
+                                  </th>
+                                  <th scope="col" className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    {t('planner.distance')}
+                                  </th>
+                                </tr>
+                              </thead>
+                              <tbody className="bg-white divide-y divide-gray-200">
+                                {sortPathsByLength(fiberPaths).map((path, index) => (
+                                  <tr 
+                                    key={index}
+                                    onClick={() => highlightPath(fiberPaths.indexOf(path))}
+                                    className={`cursor-pointer hover:bg-gray-50 ${highlightedPathIndex === fiberPaths.indexOf(path) ? 'bg-blue-50' : ''}`}
+                                  >
+                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                                      {t('planner.pathNumber')} {index + 1}
+                                    </td>
+                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-gray-900">
+                                      {calculatePathDistance(path).toFixed(1)} m
+                                    </td>
+                                  </tr>
+                                ))}
+                                <tr className="font-bold">
                                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                                    {t('planner.pathNumber')} {index + 1}
+                                    {t('planner.totalLength')}
                                   </td>
                                   <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-gray-900">
-                                    {calculatePathDistance(path).toFixed(1)} m
+                                    {fiberPaths.reduce((total, path) => total + calculatePathDistance(path), 0).toFixed(1)} m
                                   </td>
                                 </tr>
-                              ))}
-                              <tr className="font-bold">
-                                <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                                  {t('planner.totalLength')}
-                                </td>
-                                <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-gray-900">
-                                  {fiberPaths.reduce((total, path) => total + calculatePathDistance(path), 0).toFixed(1)} m
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </div>
+                              </tbody>
+                            </table>
+                          </div>
+                        ) : (
+                          <div className="overflow-hidden rounded-md border border-gray-200">
+                            <table className="min-w-full divide-y divide-gray-200">
+                              <thead className="bg-gray-50">
+                                <tr>
+                                  <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    {t('planner.cableLength')}
+                                  </th>
+                                  <th scope="col" className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    {t('planner.cableCount')}
+                                  </th>
+                                </tr>
+                              </thead>
+                              <tbody className="bg-white divide-y divide-gray-200">
+                                {getCableRequirements(fiberPaths).map((req, index) => (
+                                  <tr key={index} className="hover:bg-gray-50">
+                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                                      {req.length === -1 ? t('planner.customLength') : `${req.length} m`}
+                                    </td>
+                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-gray-900">
+                                      {req.count} {t('planner.totalCableCountUnit')}
+                                    </td>
+                                  </tr>
+                                ))}
+                                <tr className="font-bold">
+                                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                                    {t('planner.totalCableCount')}
+                                  </td>
+                                  <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-gray-900">
+                                    {getCableRequirements(fiberPaths).reduce((total, req) => total + req.count, 0)} {t('planner.totalCableCountUnit')}
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
