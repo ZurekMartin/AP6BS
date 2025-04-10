@@ -114,12 +114,12 @@ export const ChartSelector: React.FC<ChartSelectorProps> = ({ options, activeOpt
 export const DataTable: React.FC<DataTableProps> = ({ headers, rows, title, tableLabel, className = "" }) => (
   <div className={className}>
     {title && <SubsectionTitle className="mb-6">{title}</SubsectionTitle>}
-    <div className="rounded-lg border border-gray-200 mb-4">
-      <table className="min-w-full divide-y divide-gray-200">
+    <div className="rounded-lg border border-gray-200 mb-4 overflow-x-auto">
+      <table className="min-w-full divide-y divide-gray-200 table-auto">
         <thead>
           <tr>
             {headers.map((header: string, idx: number) => (
-              <th key={idx} className="bg-gray-50 px-6 py-3 text-left text-sm font-semibold text-gray-900">
+              <th key={idx} className="bg-gray-50 px-4 py-3 text-left text-sm font-semibold text-gray-900 break-words max-w-[200px]">
                 {header}
               </th>
             ))}
@@ -129,7 +129,7 @@ export const DataTable: React.FC<DataTableProps> = ({ headers, rows, title, tabl
           {rows.map((row: (string | number)[], rowIdx: number) => (
             <tr key={rowIdx} className={rowIdx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
               {row.map((cell: string | number, cellIdx: number) => (
-                <td key={cellIdx} className="px-6 py-4 text-sm text-gray-900">{cell}</td>
+                <td key={cellIdx} className="px-4 py-3 text-sm text-gray-900 break-words max-w-[200px]">{cell}</td>
               ))}
             </tr>
           ))}
