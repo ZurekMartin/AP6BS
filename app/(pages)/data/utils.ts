@@ -66,8 +66,20 @@ export const getNavigationItems = (t: TranslationFunction): NavigationSectionIte
     children: [
       { id: 'experiment2-equipment', title: t("data.equipment") },
       { id: 'experiment2-measurements', title: t("data.measurements") },
-      { id: 'experiment2-intensityCharts', title: t("data.intensityCharts") },
+      { id: 'experiment2-voltageCharts', title: t("data.voltageCharts") },
+      { id: 'experiment2-attenuationCharts', title: t("data.attenuationCharts") },
       { id: 'experiment2-experimentResults', title: t("data.experimentResults") }
+    ]
+  },
+  {
+    id: 'experiment3',
+    title: t("data.experiment3"),
+    isMain: true,
+    children: [
+      { id: 'experiment3-equipment', title: t("data.equipment") },
+      { id: 'experiment3-measurements', title: t("data.measurements") },
+      { id: 'experiment3-voltageCharts', title: t("data.voltageCharts") },
+      { id: 'experiment3-experimentResults', title: t("data.experimentResults") }
     ]
   }
 ];

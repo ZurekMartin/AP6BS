@@ -379,12 +379,41 @@ export default function PlannerPage() {
     return [...paths].sort((a, b) => calculatePathDistance(a) - calculatePathDistance(b));
   };
 
+  const handleDocumentClick = useCallback((e: MouseEvent) => {
+    if (!selectedTool) return;
+    
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    
+    const rect = canvas.getBoundingClientRect();
+    const isOutsideCanvas = 
+      e.clientX < rect.left || 
+      e.clientX > rect.right || 
+      e.clientY < rect.top || 
+      e.clientY > rect.bottom;
+    
+    if (isOutsideCanvas) {
+      setSelectedTool(null);
+      setPreviewPosition(null);
+      setPreviewWall(null);
+    }
+  }, [selectedTool]);
+
+  useEffect(() => {
+    document.addEventListener('mousedown', handleDocumentClick);
+    
+    return () => {
+      document.removeEventListener('mousedown', handleDocumentClick);
+    };
+  }, [handleDocumentClick]);
+
   return (
     <DndProvider backend={HTML5Backend}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
         <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">
           {t("planner.planner")}
         </h2>
+        <hr className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/" />
         <div className="mx-auto max-w-7xl pt-6 lg:flex lg:gap-x-16 lg:px-8">
           <div className="sm:px-6 lg:flex-auto lg:px-0">
             <div className="mx-auto max-w-2xl space-y-16 sm:space-y-20 lg:mx-0 lg:max-w-none">

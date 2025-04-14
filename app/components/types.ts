@@ -74,6 +74,12 @@ export interface SubsectionTitleProps {
 export interface ResultItemProps {
   title: string;
   content: string;
+  className?: string;
+}
+
+export interface ResultItemRowProps {
+  items: Array<{title: string; content: string}>;
+  className?: string;
 }
 
 export interface FormulaBoxProps {

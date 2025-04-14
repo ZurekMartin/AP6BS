@@ -1,4 +1,19 @@
+export type RoutingAlgorithm = 'besideWallRoute' | 'dropceilingRoute';
+
 export type ObjectType = 'window' | 'door' | 'fiberStart' | 'fiberEnd' | 'wall' | 'servicePoint';
+
+export type PlannerToolType = 'window' | 'door' | 'fiberStart' | 'fiberEnd' | 'wall' | 'servicePoint' | 'erase' | null;
+
+export type ActiveDatasetState = {
+  [key: string]: string;
+};
+
+export type ChartConfig = {
+  data: any;
+  options: any;
+  baseChartNumber: number;
+  activeDatasetKey: string;
+};
 
 export interface Point {
   x: number;
@@ -79,8 +94,6 @@ export interface FilterOption {
   label: string;
 }
 
-export type RoutingAlgorithm = 'besideWallRoute' | 'dropceilingRoute';
-
 export interface RoutingConfig {
   allowThroughDoors: boolean;
   allowThroughWindows: boolean;
@@ -106,5 +119,3 @@ export interface SavedPlan {
   image: string;
   settings?: string;
 }
-
-export type PlannerToolType = 'window' | 'door' | 'fiberStart' | 'fiberEnd' | 'wall' | 'servicePoint' | 'erase' | null;

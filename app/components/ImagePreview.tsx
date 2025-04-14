@@ -1,8 +1,7 @@
-'use client';
-
 import React from 'react';
 import Image from 'next/image';
 import { ImagePreviewProps } from './types';
+
 const ImagePreview: React.FC<ImagePreviewProps> = ({ src, onClose }) => {
   const CANVAS_WIDTH = Number(process.env.NEXT_PUBLIC_CANVAS_WIDTH) || 800;
   const CANVAS_HEIGHT = Number(process.env.NEXT_PUBLIC_CANVAS_HEIGHT) || 600;

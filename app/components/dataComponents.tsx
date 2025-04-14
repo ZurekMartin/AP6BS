@@ -8,6 +8,7 @@ import {
   SubsectionTitleProps,
   ResultItemProps,
   FormulaBoxProps,
+  ResultItemRowProps,
   ChartOption,
   ExperimentData,
   ModuleSettings
@@ -28,8 +29,8 @@ export const SubsectionTitle: React.FC<SubsectionTitleProps> = ({ children, clas
   <h4 className={`text-md font-medium text-gray-900 mb-2 ${className}`}>{children}</h4>
 );
 
-export const ResultItem: React.FC<ResultItemProps> = ({ title, content }) => (
-  <div className="bg-gray-50 p-4 rounded-md">
+export const ResultItem: React.FC<ResultItemProps> = ({ title, content, className = "" }) => (
+  <div className={`bg-gray-50 p-4 rounded-md ${className}`}>
     <h5 className="text-sm font-medium text-gray-900">{title}</h5>
     <p className="mt-1 text-sm text-gray-600">{content}</p>
   </div>
@@ -44,6 +45,39 @@ export const FormulaBox: React.FC<FormulaBoxProps> = ({ title, formula, legend }
     <p className="text-xs text-gray-500 mt-2">{legend}</p>
   </SectionContainer>
 );
+
+export const ResultItemRow: React.FC<ResultItemRowProps> = ({ items, className = "" }) => {
+  let gridClass = "";
+  switch (items.length) {
+    case 1:
+      gridClass = "grid-cols-1";
+      break;
+    case 2:
+      gridClass = "grid-cols-1 md:grid-cols-2";
+      break;
+    case 3:
+      gridClass = "grid-cols-1 md:grid-cols-3";
+      break;
+    case 4:
+      gridClass = "grid-cols-1 md:grid-cols-2 lg:grid-cols-4";
+      break;
+    default:
+      gridClass = "grid-cols-1 md:grid-cols-3";
+  }
+
+  return (
+    <div className={`grid ${gridClass} gap-4 ${className}`}>
+      {items.map((item, index) => (
+        <ResultItem 
+          key={index}
+          title={item.title}
+          content={item.content}
+          className="h-full"
+        />
+      ))}
+    </div>
+  );
+};
 
 export const EquipmentSection: React.FC<EquipmentSectionProps> = ({ data, t }) => (
   <SectionContainer>
@@ -68,32 +102,20 @@ export const ChartSelector: React.FC<ChartSelectorProps> = ({ options, activeOpt
     <SubsectionTitle>{t("data.chartSelection")}</SubsectionTitle>
     <div className="flex flex-col space-y-2">
       <div className="flex flex-col space-y-2">
-        {options[0] && (
-          <div className="grid grid-cols-3 gap-2">
-            {options[0].map((option: ChartOption) => (
-              <button
-                key={option.value}
-                onClick={() => setActiveOption(option.value)}
-                className={`px-3 py-1 text-sm rounded-md ${activeOption === option.value ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700'}`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        )}
-        
-        {options[1] && (
-          <div className="grid grid-cols-3 gap-2">
-            {options[1].map((option: ChartOption) => (
-              <button
-                key={option.value}
-                onClick={() => setActiveOption(option.value)}
-                className={`px-3 py-1 text-sm rounded-md ${activeOption === option.value ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700'}`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+        {options.map((optionGroup, groupIndex) => 
+          optionGroup && (
+            <div key={groupIndex} className="grid grid-cols-3 gap-2">
+              {optionGroup.map((option: ChartOption) => (
+                <button
+                  key={option.value}
+                  onClick={() => setActiveOption(option.value)}
+                  className={`px-3 py-1 text-sm rounded-md ${activeOption === option.value ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700'}`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          )
         )}
       </div>
       
@@ -140,15 +162,17 @@ export const DataTable: React.FC<DataTableProps> = ({ headers, rows, title, tabl
   </div>
 );
 
-export const renderModuleSettings = (data: ExperimentData, moduleKey: string, t: (key: string, options?: Record<string, string>) => string) => {
-  const formatGainKey = (key: string) => {
-    if (key === 'redAnalog') return t("data.redWavelength") + " - " + t("data.analog");
-    if (key === 'greenAnalog') return t("data.greenWavelength") + " - " + t("data.analog");
-    if (key === 'redDigital') return t("data.redWavelength") + " - " + t("data.digital");
-    if (key === 'greenDigital') return t("data.greenWavelength") + " - " + t("data.digital");
-    return key;
+const formatGainKey = (key: string, t: (key: string, options?: Record<string, string>) => string) => {
+  const keyMappings: Record<string, string> = {
+    'redAnalog': t("data.redWavelength") + " - " + t("data.analog"),
+    'greenAnalog': t("data.greenWavelength") + " - " + t("data.analog"),
+    'redDigital': t("data.redWavelength") + " - " + t("data.digital"),
+    'greenDigital': t("data.greenWavelength") + " - " + t("data.digital")
   };
+  return keyMappings[key] || key;
+};
 
+export const renderModuleSettings = (data: ExperimentData, moduleKey: string, t: (key: string, options?: Record<string, string>) => string) => {
   return (
     <SectionContainer className="mt-6">
       <SectionTitle>{t("data.moduleSettings")}</SectionTitle>
@@ -171,7 +195,7 @@ export const renderModuleSettings = (data: ExperimentData, moduleKey: string, t:
           <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
             <li>{t("data.sensitivityRange")}: {(data[moduleKey] as ModuleSettings).fiberOpticRx.sensitivityRange}</li>
             {Object.entries((data[moduleKey] as ModuleSettings).fiberOpticRx.gainSettings).map(([key, value]) => (
-              <li key={key}>{t("data.photoDetectorGain")} ({formatGainKey(key)}): {value as string}</li>
+              <li key={key}>{t("data.photoDetectorGain")} ({formatGainKey(key, t)}): {value as string}</li>
             ))}
             <li>{t("data.outputSignalLevel")}: {(data[moduleKey] as ModuleSettings).fiberOpticRx.outputSignalLevel}</li>
           </ul>
