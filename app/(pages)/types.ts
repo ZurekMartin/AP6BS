@@ -9,8 +9,8 @@ export type ActiveDatasetState = {
 };
 
 export type ChartConfig = {
-  data: any;
-  options: any;
+  data: ChartData;
+  options: Record<string, unknown>;
   baseChartNumber: number;
   activeDatasetKey: string;
 };

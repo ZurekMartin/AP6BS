@@ -7,11 +7,11 @@ import { useTranslation } from 'react-i18next'
 import i18next from "../../lib/i18n";
 import { localizations, profileFields } from '../constants';
 import ErrorNotification from '../../components/errorNotification'
-import { UserData, HistoryData } from '../types'
+import { UserData, HistoryData, FaqItem } from '../types'
 import { Combobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions } from '@headlessui/react'
 import ImagePreview from '../../components/ImagePreview'
 import Image from 'next/image'
-import { FaqItem } from '../types'
+import FAQ from '../../components/faq'
 
 export default function SettingsPage() {
   const [userData, setUserData] = useState<UserData | null>(null)
@@ -21,7 +21,6 @@ export default function SettingsPage() {
   const [editHistoryId, setEditHistoryId] = useState<string | null>(null)
   const [editHistoryValue, setEditHistoryValue] = useState('')
   const [error, setError] = useState("");
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const { t } = useTranslation("");
 
@@ -390,24 +389,7 @@ export default function SettingsPage() {
             )}
 
             {/* FAQ */}
-            <div id="faq">
-              <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{t("settings.faq")}</h2>
-              <dl className="px-4 mb-6 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
-                {(t("faq.settings", { returnObjects: true }) as FaqItem[]).map(({ question, answer }, index: number) => (
-                  <div key={index} className="py-6">
-                    <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>
-                      <span>{question}</span>
-                      <span className="h-5 w-5">
-                        {openIndex === index ? '−' : '+'}
-                      </span>
-                    </dt>  
-                    <dd className={`mt-4 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto ${openIndex === index ? 'block' : 'hidden'}`}>
-                      {answer}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+            <FAQ items={t("faq.settings", { returnObjects: true }) as FaqItem[]} />
           </div>
         </div>
       </div>

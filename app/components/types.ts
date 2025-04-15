@@ -4,6 +4,14 @@ export type NavigationItem = {
     current: boolean
 }
 
+export interface PageTitleProps {
+  title: string;
+}
+
+export interface HeaderProps {
+    pageTitle?: string;
+}
+
 export interface ImagePreviewProps {
     src: string;
     onClose: () => void;
@@ -11,6 +19,15 @@ export interface ImagePreviewProps {
 
 export type ErrorNotificationProps = {
     message: string | null;
+}
+
+export interface FaqItem {
+    question: string;
+    answer: string;
+}
+
+export interface FaqProps {
+    items: FaqItem[];
 }
 
 export interface ChartOption {

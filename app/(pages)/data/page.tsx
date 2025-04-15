@@ -34,7 +34,9 @@ import {
   renderModuleSettings,
   ResultItemRow
 } from '../../components/dataComponents';
-import { ChevronLeftIcon, ChevronRightIcon, QueueListIcon, TableCellsIcon, ChartBarSquareIcon, PresentationChartLineIcon } from '@heroicons/react/24/outline';
+import FAQ from '../../components/faq';
+import PageTitle from '../../components/pageTitle';
+import { ChevronLeftIcon, QueueListIcon, TableCellsIcon, ChartBarSquareIcon, PresentationChartLineIcon } from '@heroicons/react/24/outline';
 
 ChartJS.register(
   CategoryScale,
@@ -49,7 +51,6 @@ ChartJS.register(
 
 export default function DataPage() {
   const { t } = useTranslation();
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [activeSection, setActiveSection] = useState('experiment1-equipment');
   const [isNavCollapsed, setIsNavCollapsed] = useState(false);
   const [activeDatasets, setActiveDatasets] = useState<ActiveDatasetState>({
@@ -221,7 +222,19 @@ export default function DataPage() {
     );
   };
 
-  const renderMeasurementsTable = (experiment: any, headers: string[], tableTitle: string, tableLabel: string) => (
+  const renderMeasurementsTable = (experiment: {
+    redAnalog: string[];
+    greenAnalog: string[];
+    redDigital: string[];
+    greenDigital: string[];
+    attenuation?: {
+      redAnalog: string[];
+      greenAnalog: string[];
+      redDigital: string[];
+      greenDigital: string[];
+    };
+    [key: string]: unknown;
+  }, headers: string[], tableTitle: string, tableLabel: string) => (
     <SectionContainer>
       <DataTable
         title={t(tableTitle)}
@@ -409,15 +422,15 @@ export default function DataPage() {
   return (
     <>
       {/* Container */}
-      <div className="mx-auto max-w-7xl pt-6 lg:flex lg:gap-x-16 lg:px-8">
+      <div className="mx-auto max-w-7xl pt-0 sm:pt-6 lg:flex lg:gap-x-16 lg:px-8">
         <div className="sm:px-6 lg:flex-auto lg:px-0">
           <div className="mx-auto max-w-2xl space-y-16 sm:space-y-20 lg:mx-0 lg:max-w-none">
 
             {/* Data */}
             <div id="data">
-              <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{t("navigation.data")}</h2>
-              <div className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200">
-                <div className="py-6">
+              <PageTitle title={t("navigation.data")} />
+              <div className="px-4 sm:px-6 lg:px-8">
+                <div className="py-6 divide-y divide-gray-100">
                   <div className="mx-auto max-w-7xl lg:flex lg:gap-x-8">
                     {/* Left column */}
                     <div className={`
@@ -429,7 +442,8 @@ export default function DataPage() {
                       max-lg:order-1
                     `}>
                       <div className="sticky top-4">
-                        <nav className="space-y-1">
+                        {/* Desktop Navigation */}
+                        <nav className="space-y-1 hidden lg:block">
                           {navigationItems.map((section) => (
                             <div key={section.id} className="mb-4">
                               <h3 className={`text-sm font-medium ${section.isMain ? 'text-gray-900 border-b border-gray-200 pb-2 mb-2' : 'text-gray-500'} ${isNavCollapsed ? 'text-center' : ''}`}>
@@ -462,6 +476,36 @@ export default function DataPage() {
                             </div>
                           ))}
                         </nav>
+                        
+                        {/* Mobile Navigation */}
+                        <nav className="space-y-1 lg:hidden">
+                          {navigationItems.map((section) => (
+                            <div key={`mobile-${section.id}`} className="mb-4">
+                              <h3 className="text-sm font-medium text-gray-900 border-b border-gray-200 pb-2 mb-2">
+                                {section.title}
+                              </h3>
+                              
+                              {section.children && (
+                                <ul className="mt-1 space-y-1 mb-4">
+                                  {section.children.map((subsection) => (
+                                    <li key={`mobile-${subsection.id}`}>
+                                      <button
+                                        onClick={() => setActiveSection(subsection.id)}
+                                        className={`${
+                                          activeSection === subsection.id
+                                            ? 'bg-indigo-50 text-indigo-600'
+                                            : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'
+                                        } group w-full flex items-center pl-2 pr-1 py-2 text-left text-sm font-medium rounded-md focus:outline-none`}
+                                      >
+                                        {subsection.title}
+                                      </button>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          ))}
+                        </nav>
                       </div>
                     </div>
                     
@@ -486,10 +530,7 @@ export default function DataPage() {
                             className="ml-2 p-1 rounded-full hover:bg-gray-100 max-lg:hidden"
                             aria-label={isNavCollapsed ? "Expand navigation" : "Collapse navigation"}
                           >
-                            {isNavCollapsed ? 
-                              <ChevronRightIcon className="h-5 w-5 text-gray-500" /> : 
-                              <ChevronLeftIcon className="h-5 w-5 text-gray-500" />
-                            }
+                            <ChevronLeftIcon className={`h-5 w-5 text-gray-500 transition-transform ${isNavCollapsed ? 'rotate-180' : ''}`} />
                           </button>
                         </h2>
                         {renderContent()}
@@ -501,24 +542,7 @@ export default function DataPage() {
             </div>
             
             {/* FAQ */}
-            <div id="faq">
-              <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{t("data.faq")}</h2>
-              <dl className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
-                {(t("faq.data", { returnObjects: true }) as FaqItem[]).map(({ question, answer }, index: number) => (
-                  <div key={index} className="py-6">
-                    <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>
-                      <span>{question}</span>
-                      <span className="h-5 w-5">
-                        {openIndex === index ? '−' : '+'}
-                      </span>
-                    </dt>  
-                    <dd className={`mt-4 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto ${openIndex === index ? 'block' : 'hidden'}`}>
-                      {answer}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+            <FAQ items={t("faq.data", { returnObjects: true }) as FaqItem[]} />
           </div>
         </div>
       </div>

@@ -19,7 +19,9 @@ import {
 import { DEFAULT_ROUTING_CONFIG, CANVAS_WIDTH, CANVAS_HEIGHT, routingAlgorithms, GRID_SIZE } from '../constants';
 import { getAuth } from 'firebase/auth';
 import { Combobox, ComboboxButton, ComboboxOption, ComboboxOptions } from '@headlessui/react';
-import { CheckIcon, ChevronUpDownIcon, TrashIcon, QuestionMarkCircleIcon, ChevronDownIcon } from '@heroicons/react/20/solid';
+import { CheckIcon, ChevronUpDownIcon, TrashIcon, QuestionMarkCircleIcon, ChevronUpIcon } from '@heroicons/react/20/solid';
+import FAQ from '../../components/faq';
+import PageTitle from '../../components/pageTitle';
 
 export default function PlannerPage() {
   const { t } = useTranslation();
@@ -43,7 +45,6 @@ export default function PlannerPage() {
   const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const auth = getAuth();
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [tooltipText, setTooltipText] = useState<string | null>(null);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
   const [previewPosition, setPreviewPosition] = useState<Point | null>(null);
@@ -410,11 +411,8 @@ export default function PlannerPage() {
   return (
     <DndProvider backend={HTML5Backend}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-        <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">
-          {t("planner.planner")}
-        </h2>
-        <hr className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/" />
-        <div className="mx-auto max-w-7xl pt-6 lg:flex lg:gap-x-16 lg:px-8">
+        <PageTitle title={t("planner.planner")} />
+        <div className="mx-auto max-w-7xl pt-0 sm:pt-6 lg:flex lg:gap-x-16 lg:px-8">
           <div className="sm:px-6 lg:flex-auto lg:px-0">
             <div className="mx-auto max-w-2xl space-y-16 sm:space-y-20 lg:mx-0 lg:max-w-none">
               <div>
@@ -700,7 +698,7 @@ export default function PlannerPage() {
                             onClick={() => setShowCableRequirements(!showCableRequirements)}
                             className="text-gray-500 hover:text-gray-700 focus:outline-none"
                           >
-                            <ChevronDownIcon className={`h-5 w-5 transition-transform ${showCableRequirements ? 'rotate-180' : ''}`} />
+                            <ChevronUpIcon className={`h-5 w-5 transition-transform ${showCableRequirements ? 'rotate-180' : ''}`} />
                           </button>
                         </h2>
                         
@@ -789,27 +787,8 @@ export default function PlannerPage() {
         </div>
         
         {/* FAQ */}
-        <div id="faq">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-            <h2 className="text-base/7 font-semibold text-gray-900">
-              {t("planner.faq")}
-            </h2>
-            <dl className="mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
-              {(t("faq.planner", { returnObjects: true }) as FaqItem[]).map(({ question, answer }, index: number) => (
-                <div key={index} className="py-6">
-                  <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>
-                    <span>{question}</span>
-                    <span className="h-5 w-5">
-                      {openIndex === index ? '−' : '+'}
-                    </span>
-                  </dt>  
-                  <dd className={`mt-4 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto ${openIndex === index ? 'block' : 'hidden'}`}>
-                    {answer}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+          <FAQ items={t("faq.planner", { returnObjects: true }) as FaqItem[]} />
         </div>
 
         {/* Tooltip */}
