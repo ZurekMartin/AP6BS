@@ -11,9 +11,16 @@ import {
   ResultItemRowProps,
   ChartOption,
   ExperimentData,
-  ModuleSettings
+  ModuleSettings,
+  ChartComponentProps,
+  MeasurementsTableProps,
+  NavigationProps,
+  ExperimentContentProps
 } from './types';
 import { equipmentSections } from './constants';
+import { Line } from 'react-chartjs-2';
+import { filterDatasets, getChartNumber } from '../(pages)/data/utils';
+import { QueueListIcon, TableCellsIcon, ChartBarSquareIcon, PresentationChartLineIcon } from '@heroicons/react/24/outline';
 
 export const SectionContainer: React.FC<SectionContainerProps> = ({ children, className = "" }) => (
   <div className={`rounded-lg border border-gray-200 bg-white p-6 shadow-sm ${className}`}>
@@ -47,23 +54,14 @@ export const FormulaBox: React.FC<FormulaBoxProps> = ({ title, formula, legend }
 );
 
 export const ResultItemRow: React.FC<ResultItemRowProps> = ({ items, className = "" }) => {
-  let gridClass = "";
-  switch (items.length) {
-    case 1:
-      gridClass = "grid-cols-1";
-      break;
-    case 2:
-      gridClass = "grid-cols-1 md:grid-cols-2";
-      break;
-    case 3:
-      gridClass = "grid-cols-1 md:grid-cols-3";
-      break;
-    case 4:
-      gridClass = "grid-cols-1 md:grid-cols-2 lg:grid-cols-4";
-      break;
-    default:
-      gridClass = "grid-cols-1 md:grid-cols-3";
-  }
+  const gridColumnsMap = {
+    1: "grid-cols-1",
+    2: "grid-cols-1 md:grid-cols-2",
+    3: "grid-cols-1 md:grid-cols-3",
+    4: "grid-cols-1 md:grid-cols-2 lg:grid-cols-4"
+  };
+
+  const gridClass = gridColumnsMap[items.length as keyof typeof gridColumnsMap] || "grid-cols-1 md:grid-cols-3";
 
   return (
     <div className={`grid ${gridClass} gap-4 ${className}`}>
@@ -203,4 +201,345 @@ export const renderModuleSettings = (data: ExperimentData, moduleKey: string, t:
       </div>
     </SectionContainer>
   );
+};
+
+export const ChartComponent: React.FC<ChartComponentProps> = ({ 
+  chartType, 
+  chartConfigs, 
+  activeDatasets, 
+  updateActiveDataset, 
+  t 
+}) => {
+  const config = chartConfigs[chartType];
+  if (!config) return null;
+  
+  const activeDatasetValue = activeDatasets[config.activeDatasetKey];
+  const chartOptions = [
+    [
+      { value: 'redAnalog', label: t("data.redAnalogLabel") },
+      { value: 'greenAnalog', label: t("data.greenAnalogLabel") },
+      { value: 'bothAnalog', label: t("data.analogGraphLabel") }
+    ],
+    [
+      { value: 'redDigital', label: t("data.redDigitalLabel") },
+      { value: 'greenDigital', label: t("data.greenDigitalLabel") },
+      { value: 'bothDigital', label: t("data.digitalGraphLabel") }
+    ]
+  ];
+  
+  return (
+    <div className="space-y-6">
+      <ChartSelector
+        options={chartOptions}
+        activeOption={activeDatasetValue}
+        setActiveOption={(value) => updateActiveDataset(config.activeDatasetKey, value)}
+        t={t}
+      />
+      
+      <div className="rounded-lg border border-gray-200 p-6">
+        <Line 
+          options={config.options} 
+          data={filterDatasets(config.data, activeDatasetValue, t)} 
+        />
+        <p className="text-center italic mt-4">
+          {t(`data.graph${getChartNumber(config.baseChartNumber, activeDatasetValue)}Description`)}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export const MeasurementsTable: React.FC<MeasurementsTableProps> = ({ 
+  experiment, 
+  headers, 
+  tableTitle, 
+  tableLabel, 
+  t 
+}) => (
+  <SectionContainer>
+    <DataTable
+      title={t(tableTitle)}
+      headers={headers}
+      rows={[
+        [t("data.redAnalogLabel"), ...experiment.redAnalog],
+        [t("data.greenAnalogLabel"), ...experiment.greenAnalog],
+        [t("data.redDigitalLabel"), ...experiment.redDigital],
+        [t("data.greenDigitalLabel"), ...experiment.greenDigital]
+      ]}
+      tableLabel={t(tableLabel)}
+    />
+  </SectionContainer>
+);
+
+export const getIconForSection = (sectionId: string) => {
+  const iconMap = {
+    equipment: <QueueListIcon className="h-6 w-6" />,
+    measurements: <TableCellsIcon className="h-6 w-6" />,
+    Charts: <ChartBarSquareIcon className="h-6 w-6" />,
+    experimentResults: <PresentationChartLineIcon className="h-6 w-6" />
+  };
+  
+  for (const [key, icon] of Object.entries(iconMap)) {
+    if (sectionId.includes(key)) return icon;
+  }
+  
+  return null;
+};
+
+export const NavigationSidebar: React.FC<NavigationProps> = ({ 
+  navigationItems, 
+  activeSection, 
+  setActiveSection, 
+  isNavCollapsed
+}) => {
+  const renderNavItems = (isMobile: boolean) => (
+    navigationItems.map((section) => (
+      <div key={`${isMobile ? 'mobile-' : ''}${section.id}`} className="mb-4">
+        <h3 className={`text-sm font-medium ${section.isMain ? 'text-gray-900 border-b border-gray-200 pb-2 mb-2' : 'text-gray-500'} ${isNavCollapsed && !isMobile ? 'text-center' : ''}`}>
+          {isNavCollapsed && !isMobile ? section.id.charAt(10) : section.title}
+        </h3>
+        
+        {section.children && (
+          <ul className="mt-1 space-y-1 mb-4">
+            {section.children.map((subsection) => (
+              <li key={`${isMobile ? 'mobile-' : ''}${subsection.id}`}>
+                <button
+                  onClick={() => setActiveSection(subsection.id)}
+                  className={`${
+                    activeSection === subsection.id
+                      ? 'bg-indigo-50 text-indigo-600'
+                      : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'
+                  } group w-full flex ${isNavCollapsed && !isMobile ? 'justify-center' : 'items-center'} pl-2 pr-1 py-2 text-left text-sm font-medium rounded-md focus:outline-none`}
+                  title={subsection.title}
+                >
+                  {isNavCollapsed && !isMobile ? (
+                    getIconForSection(subsection.id)
+                  ) : (
+                    subsection.title
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    ))
+  );
+
+  return (
+    <div className={`
+      transition-all duration-300 
+      ${isNavCollapsed ? 'lg:w-1/12' : 'lg:w-1/3'} 
+      pb-6 
+      max-lg:w-full 
+      max-lg:mb-4 
+      max-lg:order-1
+    `}>
+      <div className="sticky top-4">
+        {/* Desktop Navigation */}
+        <nav className="space-y-1 hidden lg:block">
+          {renderNavItems(false)}
+        </nav>
+        
+        {/* Mobile Navigation */}
+        <nav className="space-y-1 lg:hidden">
+          {renderNavItems(true)}
+        </nav>
+      </div>
+    </div>
+  );
+};
+
+export const ExperimentContent: React.FC<ExperimentContentProps> = ({
+  activeSection,
+  chartConfigs,
+  activeDatasets,
+  updateActiveDataset,
+  experiment1Data,
+  experiment2Data,
+  experiment3Data,
+  t
+}) => {
+  const getExperimentData = () => {
+    if (activeSection.startsWith('experiment1-')) return experiment1Data;
+    if (activeSection.startsWith('experiment2-')) return experiment2Data;
+    return experiment3Data;
+  };
+  
+  if (activeSection.endsWith('-equipment')) {
+    const experimentData = getExperimentData();
+    const moduleKey = activeSection.startsWith('experiment1-') || activeSection.startsWith('experiment3-') 
+      ? 'equipmentSettings' 
+      : 'moduleSettings';
+    
+    return (
+      <>
+        <EquipmentSection data={experimentData} t={t} />
+        {renderModuleSettings(experimentData, moduleKey, t)}
+      </>
+    );
+  }
+  
+  if (activeSection.endsWith('-measurements')) {
+    if (activeSection.startsWith('experiment1-')) {
+      return (
+        <MeasurementsTable
+          experiment={experiment1Data}
+          headers={[
+            "",
+            ...experiment1Data.bendRadii.map((radius: string) => 
+              (radius === 'NO_BEND' ? t("data.comparisonLabel") : `${radius} mm`) + " [V]"
+            )
+          ]}
+          tableTitle="data.voltageTableTitle"
+          tableLabel="data.table1Label"
+          t={t}
+        />
+      );
+    }
+    
+    if (activeSection.startsWith('experiment2-')) {
+      return (
+        <MeasurementsTable
+          experiment={experiment2Data}
+          headers={["", ...experiment2Data.angles.map((angle: string) => `${angle}° [V]`)]}
+          tableTitle="data.intensityTableTitle"
+          tableLabel="data.table3Label"
+          t={t}
+        />
+      );
+    }
+    
+    return (
+      <MeasurementsTable
+        experiment={experiment3Data}
+        headers={["", ...experiment3Data.temperatures.map((temp: string) => `${temp}°C [V]`)]}
+        tableTitle="data.temperatureTableTitle" 
+        tableLabel="data.table4Label"
+        t={t}
+      />
+    );
+  }
+  
+  const chartTypeMap: Record<string, string> = {
+    'experiment1-voltageCharts': 'voltage',
+    'experiment1-attenuationCharts': 'attenuation',
+    'experiment2-voltageCharts': 'intensity',
+    'experiment2-attenuationCharts': 'angleAttenuation',
+    'experiment3-voltageCharts': 'temperature'
+  };
+  
+  const chartType = chartTypeMap[activeSection];
+  if (chartType) {
+    return (
+      <ChartComponent 
+        chartType={chartType} 
+        chartConfigs={chartConfigs} 
+        activeDatasets={activeDatasets}
+        updateActiveDataset={updateActiveDataset}
+        t={t}
+      />
+    );
+  }
+  
+  if (activeSection === 'experiment1-experimentResults') {
+    return (
+      <div>
+        <FormulaBox
+          title={t("data.attenuationFormula")}
+          formula="𝐴𝑡𝑡𝑒𝑛𝑢𝑎𝑡𝑖𝑜𝑛 (𝑑𝐵) = −20𝐿𝑜𝑔 (𝑉₂ / 𝑉₁)"
+          legend={t("data.attenuationFormulaLegend")}
+        />
+        
+        <SectionContainer className="mb-6">
+          <DataTable
+            title={t("data.attenuationValues")}
+            headers={[
+              "",
+              ...experiment1Data.bendRadii.slice(0, -1).map((radius: string) => `${radius} mm [dB]`)
+            ]}
+            rows={[
+              [t("data.redAnalogLabel"), ...experiment1Data.attenuation.redAnalog.slice(0, -1)],
+              [t("data.greenAnalogLabel"), ...experiment1Data.attenuation.greenAnalog.slice(0, -1)],
+              [t("data.redDigitalLabel"), ...experiment1Data.attenuation.redDigital.slice(0, -1)],
+              [t("data.greenDigitalLabel"), ...experiment1Data.attenuation.greenDigital.slice(0, -1)]
+            ]}
+            tableLabel={t("data.table2Label")}
+          />
+        </SectionContainer>
+
+        <SectionContainer className="mb-6">
+          <SectionTitle>{t("data.experimentResults")}</SectionTitle>
+          <div className="mt-4 space-y-4">
+            <ResultItem 
+              title={t("data.analogSignalAttenuation")}
+              content={t("data.experiment1AnalogResults")}
+            />
+            <ResultItem 
+              title={t("data.digitalSignalAttenuation")}
+              content={t("data.experiment1DigitalResults")}
+            />
+            <ResultItem 
+              title={t("data.criticalBendRadius")}
+              content={t("data.criticalRadiusResults")}
+            />
+          </div>
+        </SectionContainer>
+      </div>
+    );
+  }
+    
+  if (activeSection === 'experiment2-experimentResults') {
+    return (
+      <div>
+        <FormulaBox
+          title={t("data.naFormula")}
+          formula="NA = sin(θa)"
+          legend={t("data.naFormulaLegend")}
+        />
+
+        <SectionContainer className="mb-6">
+          <SectionTitle>{t("data.experimentResults")}</SectionTitle>
+          <div className="mt-4 space-y-4">
+            <ResultItemRow
+              items={[
+                {
+                  title: t("data.measuredAcceptanceAngle"),
+                  content: experiment2Data.numericalAperture.measuredAcceptanceAngle
+                },
+                {
+                  title: t("data.calculatedNA"),
+                  content: experiment2Data.numericalAperture.calculatedValue
+                },
+                {
+                  title: t("data.manufacturerNA"),
+                  content: experiment2Data.numericalAperture.manufacturerValue
+                }
+              ]}
+            />
+            <ResultItem 
+              title={t("data.experimentSummary")}
+              content={t("data.experiment2Results")}
+            />
+          </div>
+        </SectionContainer>
+      </div>
+    );
+  }
+
+  if (activeSection === 'experiment3-experimentResults') {
+    return (
+      <SectionContainer className="mb-6">
+        <SectionTitle>{t("data.experimentResults")}</SectionTitle>
+        <div className="mt-4 space-y-4">
+          <ResultItem 
+            title={t("data.temperatureResults")}
+            content={t("data.experiment3Results")}
+          />
+        </div>
+      </SectionContainer>
+    );
+  }
+    
+  return <div>{t("data.selectSection")}</div>;
 }; 

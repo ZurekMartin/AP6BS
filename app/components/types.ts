@@ -123,3 +123,82 @@ export interface ModuleSettings {
 export interface DatasetColors {
   [key: string]: string;
 }
+
+export interface NavigationSectionItem {
+  id: string;
+  title: string;
+  isMain?: boolean;
+  children?: { id: string; title: string }[];
+}
+
+export interface NavigationProps {
+  navigationItems: NavigationSectionItem[];
+  activeSection: string;
+  setActiveSection: (id: string) => void;
+  isNavCollapsed: boolean;
+  toggleNavigation: () => void;
+  t: (key: string, options?: Record<string, unknown>) => string;
+}
+
+export interface ChartConfig {
+  data: ChartData;
+  options: Record<string, unknown>;
+  baseChartNumber: number;
+  activeDatasetKey: string;
+}
+
+export interface ChartData {
+  labels: string[];
+  datasets: Array<{
+    label: string;
+    data: number[];
+    borderColor: string;
+    backgroundColor: string;
+    tension: number;
+  }>;
+}
+
+export interface ExperimentContentProps {
+  activeSection: string;
+  chartConfigs: { [key: string]: ChartConfig };
+  activeDatasets: {
+    [key: string]: string;
+  };
+  updateActiveDataset: (key: string, value: string) => void;
+  experiment1Data: any;
+  experiment2Data: any;
+  experiment3Data: any;
+  t: (key: string, options?: Record<string, unknown>) => string;
+}
+
+export interface ChartComponentProps {
+  chartType: string;
+  chartConfigs: { [key: string]: ChartConfig };
+  activeDatasets: {
+    [key: string]: string;
+  };
+  updateActiveDataset: (key: string, value: string) => void;
+  t: (key: string, options?: Record<string, unknown>) => string;
+}
+
+export interface MeasurementsTableProps {
+  experiment: {
+    redAnalog: string[];
+    greenAnalog: string[];
+    redDigital: string[];
+    greenDigital: string[];
+    attenuation?: {
+      redAnalog: string[];
+      greenAnalog: string[];
+      redDigital: string[];
+      greenDigital: string[];
+    };
+    [key: string]: unknown;
+  };
+  headers: string[];
+  tableTitle: string;
+  tableLabel: string;
+  t: (key: string, options?: Record<string, unknown>) => string;
+}
+
+export type TranslationFunction = (key: string, options?: Record<string, unknown>) => string;

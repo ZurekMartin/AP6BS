@@ -447,7 +447,7 @@ export default function PlannerPage() {
                             {t('planner.grid')}
                           </label>
                           <span className="text-sm font-medium text-gray-500 border-l border-gray-300 pl-3">
-                            0,5 m
+                            {t('planner.gridScale')}
                           </span>
                         </div>
                       </div>
@@ -585,17 +585,17 @@ export default function PlannerPage() {
                       </div>
                     </div>
 
-                    {/* Fiber tracing restrictions */}
+                    {/* Planning */}
                     <div className="bg-white rounded-lg shadow-md p-4">
                       <h2 className="font-bold text-lg mb-3 flex items-center">
-                        {t('planner.fiberRestriction')}
+                        {t('planner.planning')}
                         <QuestionMarkCircleIcon 
                           className="h-5 w-5 ml-2 text-gray-400 cursor-help"
                           onMouseEnter={(e) => showTooltip(t('planner.fiberRestrictionTooltip'), e)}
                           onMouseLeave={hideTooltip}
                         />
                       </h2>
-                      <div className="space-y-2">
+                      <div className="space-y-2 mb-4">
                         <label className="flex items-center space-x-2">
                           <input 
                             type="checkbox" 
@@ -624,11 +624,6 @@ export default function PlannerPage() {
                           <span>{t('planner.servicePoint')}</span>
                         </label>
                       </div>
-                    </div>
-
-                    {/* Planning */}
-                    <div className="bg-white rounded-lg shadow-md p-4">
-                      <h2 className="font-bold text-lg mb-3">{t('planner.planning')}</h2>
                       <div className="mb-3">
                         <Combobox value={routingConfig.algorithm || 'besideWallRoute'} onChange={(value) => {
                           if (value) {

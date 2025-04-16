@@ -31,15 +31,18 @@ export const createChartOptions = (titleText: string, xLabel: string, yLabel: st
 });
 
 export const filterDatasets = (chartData: ChartData, activeFilter: string, t: TranslationFunction): ChartData => {
-  const filteredDatasets = chartData.datasets.filter((dataset) => {
-    if (activeFilter === 'all') return true;
-    if (activeFilter === 'bothAnalog')
-      return dataset.label === t("data.redAnalogLabel") || dataset.label === t("data.greenAnalogLabel");
-    if (activeFilter === 'bothDigital')
-      return dataset.label === t("data.redDigitalLabel") || dataset.label === t("data.greenDigitalLabel");
-    return dataset.label === t(`data.${activeFilter}Label`);
-  });
-  return { ...chartData, datasets: filteredDatasets };
+  if (activeFilter === 'all') return chartData;
+  
+  const filterFn = activeFilter === 'bothAnalog' 
+    ? (dataset: {label: string}) => dataset.label === t("data.redAnalogLabel") || dataset.label === t("data.greenAnalogLabel")
+    : activeFilter === 'bothDigital'
+      ? (dataset: {label: string}) => dataset.label === t("data.redDigitalLabel") || dataset.label === t("data.greenDigitalLabel")
+      : (dataset: {label: string}) => dataset.label === t(`data.${activeFilter}Label`);
+      
+  return { 
+    ...chartData, 
+    datasets: chartData.datasets.filter(filterFn) 
+  };
 };
 
 export const getChartNumber = (baseNumber: number, activeFilter: string) => {
