@@ -2,42 +2,16 @@
 
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend
-} from 'chart.js';
-import { experiment1Data, experiment2Data, experiment3Data, NO_BEND } from '../constants';
-import { ActiveDatasetState, ChartConfig, FaqItem } from '../types';
-import {
-  createChartData,
-  createChartOptions,
-  getNavigationItems
-} from './utils';
-import {
-  NavigationSidebar,
-  ExperimentContent
-} from '../../components/dataComponents';
+import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend } from 'chart.js';
+import { experiment1Data, experiment2Data, experiment3Data } from '../constants';
+import { ActiveDatasetState, FaqItem } from '../types';
+import { getNavigationItems, createConfig } from './utils';
+import { NavigationSidebar, ExperimentContent } from '../../components/dataComponents';
 import FAQ from '../../components/faq';
 import PageTitle from '../../components/pageTitle';
 import { ChevronLeftIcon } from '@heroicons/react/24/outline';
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend
-);
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend);
 
 export default function DataPage() {
   const { t } = useTranslation();
@@ -59,93 +33,16 @@ export default function DataPage() {
     document.title = t("navigation.data");
   }, [t]);
 
-  const createConfig = (
-    experiment: any, 
-    dataKey: string, 
-    labelsFn: (item: string) => string, 
-    chartTitle: string,
-    xAxisLabel: string, 
-    yAxisLabel: string, 
-    baseNumber: number, 
-    datasetKey: string
-  ): ChartConfig => {
-    const datasetIds = ['redAnalog', 'greenAnalog', 'redDigital', 'greenDigital'];
-    const datasets = datasetIds.map(id => ({ 
-      id, 
-      data: dataKey === 'main' ? experiment[id] : experiment[dataKey][id] 
-    }));
-    
-    return {
-      data: createChartData(
-        experiment[experiment.bendRadii ? 'bendRadii' : experiment.angles ? 'angles' : 'temperatures'].map(labelsFn),
-        datasets,
-        t
-      ),
-      options: createChartOptions(
-        t(chartTitle),
-        xAxisLabel,
-        yAxisLabel
-      ),
-      baseChartNumber: baseNumber,
-      activeDatasetKey: datasetKey
-    };
-  };
+  const chartConfigs = createConfig(
+    experiment1Data,
+    experiment2Data,
+    experiment3Data,
+    (key: string, options?: Record<string, unknown>) => t(key, options)
+  );
 
-  const chartConfigs: { [key: string]: ChartConfig } = {
-    voltage: createConfig(
-      experiment1Data,
-      'main',
-      radius => radius === NO_BEND ? t("data.comparisonLabel") : `${radius}`,
-      "data.chart1Title",
-      t("data.radiusLabel") + " [mm]",
-      t("data.voltageLabel") + " [V]",
-      1,
-      'voltageDataset'
-    ),
-    attenuation: createConfig(
-      experiment1Data,
-      'attenuation',
-      radius => radius === NO_BEND ? t("data.comparisonLabel") : `${radius}`,
-      "data.chart2Title",
-      t("data.radiusLabel") + " [mm]",
-      t("data.lossLabel") + " [dB]",
-      8,
-      'attenuationDataset'
-    ),
-    intensity: createConfig(
-      experiment2Data,
-      'main',
-      angle => `${angle}°`,
-      "data.chart3Title",
-      t("data.angleLabel") + " [°]",
-      t("data.intensityLabel") + " [V]",
-      15,
-      'intensityDataset'
-    ),
-    angleAttenuation: createConfig(
-      experiment2Data,
-      'attenuation',
-      angle => `${angle}°`,
-      "data.chart4Title",
-      t("data.angleLabel") + " [°]",
-      t("data.lossLabel") + " [dB]",
-      22,
-      'angleAttenuationDataset'
-    ),
-    temperature: createConfig(
-      experiment3Data,
-      'main',
-      temp => `${temp}°C`,
-      "data.chart5Title",
-      t("data.temperatureLabel") + " [°C]",
-      t("data.voltageLabel") + " [V]",
-      29,
-      'temperatureDataset'
-    )
-  };
-
-  const navigationItems = getNavigationItems(t);
-  const toggleNavigation = () => setIsNavCollapsed(!isNavCollapsed);
+  const getExperimentTitle = () => activeSection.startsWith('experiment1-') 
+    ? t("data.task1Title") : activeSection.startsWith('experiment2-') 
+    ? t("data.task2Title") : t("data.task3Title");
 
   return (
     <div className="mx-auto max-w-7xl pt-0 sm:pt-6 lg:flex lg:gap-x-16 lg:px-8">
@@ -157,14 +54,13 @@ export default function DataPage() {
               <div className="py-6 divide-y divide-gray-100">
                 <div className="mx-auto max-w-7xl lg:flex lg:gap-x-8">
                   <NavigationSidebar
-                    navigationItems={navigationItems}
+                    navigationItems={getNavigationItems(t)}
                     activeSection={activeSection}
                     setActiveSection={setActiveSection}
                     isNavCollapsed={isNavCollapsed}
-                    toggleNavigation={toggleNavigation}
+                    toggleNavigation={() => setIsNavCollapsed(!isNavCollapsed)}
                     t={t}
-                  />
-                  
+                  />                
                   <div className={`
                     transition-all duration-300 
                     ${isNavCollapsed ? 'lg:w-11/12' : 'lg:w-2/3'} 
@@ -173,15 +69,9 @@ export default function DataPage() {
                   `}>
                     <div className="mb-10">
                       <h2 className="text-2xl font-bold text-gray-900 mb-4 flex justify-between items-center">
-                        <span>
-                          {activeSection.startsWith('experiment1-') 
-                            ? t("data.task1Title") 
-                            : activeSection.startsWith('experiment2-') 
-                              ? t("data.task2Title")
-                              : t("data.task3Title")}
-                        </span>
+                        <span>{getExperimentTitle()}</span>
                         <button 
-                          onClick={toggleNavigation}
+                          onClick={() => setIsNavCollapsed(!isNavCollapsed)}
                           className="ml-2 p-1 rounded-full hover:bg-gray-100 max-lg:hidden"
                           aria-label={isNavCollapsed ? "Expand navigation" : "Collapse navigation"}
                         >
@@ -204,7 +94,6 @@ export default function DataPage() {
               </div>
             </div>
           </div>
-          
           <FAQ items={t("faq.data", { returnObjects: true }) as FaqItem[]} />
         </div>
       </div>

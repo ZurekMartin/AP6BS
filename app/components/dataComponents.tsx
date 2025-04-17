@@ -1,49 +1,30 @@
 import React from 'react';
-import { 
-  EquipmentSectionProps, 
-  ChartSelectorProps, 
-  DataTableProps,
-  SectionContainerProps,
-  SectionTitleProps,
-  SubsectionTitleProps,
-  ResultItemProps,
-  FormulaBoxProps,
-  ResultItemRowProps,
-  ChartOption,
-  ExperimentData,
-  ModuleSettings,
-  ChartComponentProps,
-  MeasurementsTableProps,
-  NavigationProps,
-  ExperimentContentProps
-} from './types';
+import { EquipmentSectionProps, ChartSelectorProps, DataTableProps, SectionContainerProps, SectionTitleProps, SubsectionTitleProps, ResultItemProps, FormulaBoxProps, ResultItemRowProps, ChartOption, ExperimentData, ModuleSettings, ChartComponentProps, MeasurementsTableProps, NavigationProps, ExperimentContentProps } from './types';
 import { equipmentSections } from './constants';
 import { Line } from 'react-chartjs-2';
 import { filterDatasets, getChartNumber } from '../(pages)/data/utils';
 import { QueueListIcon, TableCellsIcon, ChartBarSquareIcon, PresentationChartLineIcon } from '@heroicons/react/24/outline';
 
-export const SectionContainer: React.FC<SectionContainerProps> = ({ children, className = "" }) => (
-  <div className={`rounded-lg border border-gray-200 bg-white p-6 shadow-sm ${className}`}>
-    {children}
-  </div>
+export const SectionContainer = ({ children, className = "" }: SectionContainerProps) => (
+  <div className={`rounded-lg border border-gray-200 bg-white p-6 shadow-sm ${className}`}>{children}</div>
 );
 
-export const SectionTitle: React.FC<SectionTitleProps> = ({ children }) => (
+export const SectionTitle = ({ children }: SectionTitleProps) => (
   <h3 className="text-lg font-medium leading-6 text-gray-900 mb-4">{children}</h3>
 );
 
-export const SubsectionTitle: React.FC<SubsectionTitleProps> = ({ children, className = "" }) => (
+export const SubsectionTitle = ({ children, className = "" }: SubsectionTitleProps) => (
   <h4 className={`text-md font-medium text-gray-900 mb-2 ${className}`}>{children}</h4>
 );
 
-export const ResultItem: React.FC<ResultItemProps> = ({ title, content, className = "" }) => (
+export const ResultItem = ({ title, content, className = "" }: ResultItemProps) => (
   <div className={`bg-gray-50 p-4 rounded-md ${className}`}>
     <h5 className="text-sm font-medium text-gray-900">{title}</h5>
     <p className="mt-1 text-sm text-gray-600">{content}</p>
   </div>
 );
 
-export const FormulaBox: React.FC<FormulaBoxProps> = ({ title, formula, legend }) => (
+export const FormulaBox = ({ title, formula, legend }: FormulaBoxProps) => (
   <SectionContainer className="mb-6">
     <SubsectionTitle>{title}</SubsectionTitle>
     <div className="mt-2 p-4 bg-gray-50 rounded-md">
@@ -53,31 +34,23 @@ export const FormulaBox: React.FC<FormulaBoxProps> = ({ title, formula, legend }
   </SectionContainer>
 );
 
-export const ResultItemRow: React.FC<ResultItemRowProps> = ({ items, className = "" }) => {
+export const ResultItemRow = ({ items, className = "" }: ResultItemRowProps) => {
   const gridColumnsMap = {
-    1: "grid-cols-1",
-    2: "grid-cols-1 md:grid-cols-2",
-    3: "grid-cols-1 md:grid-cols-3",
-    4: "grid-cols-1 md:grid-cols-2 lg:grid-cols-4"
+    1: "grid-cols-1", 2: "grid-cols-1 md:grid-cols-2",
+    3: "grid-cols-1 md:grid-cols-3", 4: "grid-cols-1 md:grid-cols-2 lg:grid-cols-4"
   };
-
   const gridClass = gridColumnsMap[items.length as keyof typeof gridColumnsMap] || "grid-cols-1 md:grid-cols-3";
 
   return (
     <div className={`grid ${gridClass} gap-4 ${className}`}>
       {items.map((item, index) => (
-        <ResultItem 
-          key={index}
-          title={item.title}
-          content={item.content}
-          className="h-full"
-        />
+        <ResultItem key={index} title={item.title} content={item.content} className="h-full" />
       ))}
     </div>
   );
 };
 
-export const EquipmentSection: React.FC<EquipmentSectionProps> = ({ data, t }) => (
+export const EquipmentSection = ({ data, t }: EquipmentSectionProps) => (
   <SectionContainer>
     <SectionTitle>{t("data.equipment")}</SectionTitle>
     <div className="mt-4 space-y-6">
@@ -95,7 +68,7 @@ export const EquipmentSection: React.FC<EquipmentSectionProps> = ({ data, t }) =
   </SectionContainer>
 );
 
-export const ChartSelector: React.FC<ChartSelectorProps> = ({ options, activeOption, setActiveOption, t }) => (
+export const ChartSelector = ({ options, activeOption, setActiveOption, t }: ChartSelectorProps) => (
   <div className="rounded-lg border border-gray-200 bg-white p-4">
     <SubsectionTitle>{t("data.chartSelection")}</SubsectionTitle>
     <div className="flex flex-col space-y-2">
@@ -104,11 +77,8 @@ export const ChartSelector: React.FC<ChartSelectorProps> = ({ options, activeOpt
           optionGroup && (
             <div key={groupIndex} className="grid grid-cols-3 gap-2">
               {optionGroup.map((option: ChartOption) => (
-                <button
-                  key={option.value}
-                  onClick={() => setActiveOption(option.value)}
-                  className={`px-3 py-1 text-sm rounded-md ${activeOption === option.value ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700'}`}
-                >
+                <button key={option.value} onClick={() => setActiveOption(option.value)}
+                  className={`px-3 py-1 text-sm rounded-md ${activeOption === option.value ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700'}`}>
                   {option.label}
                 </button>
               ))}
@@ -116,14 +86,10 @@ export const ChartSelector: React.FC<ChartSelectorProps> = ({ options, activeOpt
           )
         )}
       </div>
-      
       <div className="border-t my-2"></div>
-      
       <div className="flex justify-center">
-        <button
-          onClick={() => setActiveOption('all')}
-          className={`px-5 py-1 text-sm rounded-md ${activeOption === 'all' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700'}`}
-        >
+        <button onClick={() => setActiveOption('all')}
+          className={`px-5 py-1 text-sm rounded-md ${activeOption === 'all' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700'}`}>
           {t("data.allGraphsLabel")}
         </button>
       </div>
@@ -131,7 +97,7 @@ export const ChartSelector: React.FC<ChartSelectorProps> = ({ options, activeOpt
   </div>
 );
 
-export const DataTable: React.FC<DataTableProps> = ({ headers, rows, title, tableLabel, className = "" }) => (
+export const DataTable = ({ headers, rows, title, tableLabel, className = "" }: DataTableProps) => (
   <div className={className}>
     {title && <SubsectionTitle className="mb-6">{title}</SubsectionTitle>}
     <div className="rounded-lg border border-gray-200 mb-4 overflow-x-auto">
@@ -170,46 +136,38 @@ const formatGainKey = (key: string, t: (key: string, options?: Record<string, st
   return keyMappings[key] || key;
 };
 
-export const renderModuleSettings = (data: ExperimentData, moduleKey: string, t: (key: string, options?: Record<string, string>) => string) => {
-  return (
-    <SectionContainer className="mt-6">
-      <SectionTitle>{t("data.moduleSettings")}</SectionTitle>
-      <div className="mt-4 space-y-6">
-        <div>
-          <SubsectionTitle>{t("data.audioOscillator")}</SubsectionTitle>
-          <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
-            <li>{t("data.frequencySetting", { frequency: String((data[moduleKey] as ModuleSettings).audioOscillator.frequency) })}</li>
-          </ul>
-        </div>
-        <div>
-          <SubsectionTitle>{t("data.fiberOpticTx")}</SubsectionTitle>
-          <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
-            <li>{t("data.txGain")}: {(data[moduleKey] as ModuleSettings).fiberOpticTx.txGain}</li>
-            <li>{t("data.inputSignalLevel")}: {(data[moduleKey] as ModuleSettings).fiberOpticTx.inputSignalLevel}</li>
-          </ul>
-        </div>
-        <div>
-          <SubsectionTitle>{t("data.fiberOpticRx")}</SubsectionTitle>
-          <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
-            <li>{t("data.sensitivityRange")}: {(data[moduleKey] as ModuleSettings).fiberOpticRx.sensitivityRange}</li>
-            {Object.entries((data[moduleKey] as ModuleSettings).fiberOpticRx.gainSettings).map(([key, value]) => (
-              <li key={key}>{t("data.photoDetectorGain")} ({formatGainKey(key, t)}): {value as string}</li>
-            ))}
-            <li>{t("data.outputSignalLevel")}: {(data[moduleKey] as ModuleSettings).fiberOpticRx.outputSignalLevel}</li>
-          </ul>
-        </div>
+export const renderModuleSettings = (data: ExperimentData, moduleKey: string, t: (key: string, options?: Record<string, string>) => string) => (
+  <SectionContainer className="mt-6">
+    <SectionTitle>{t("data.moduleSettings")}</SectionTitle>
+    <div className="mt-4 space-y-6">
+      <div>
+        <SubsectionTitle>{t("data.audioOscillator")}</SubsectionTitle>
+        <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
+          <li>{t("data.frequencySetting", { frequency: String((data[moduleKey] as ModuleSettings).audioOscillator.frequency) })}</li>
+        </ul>
       </div>
-    </SectionContainer>
-  );
-};
+      <div>
+        <SubsectionTitle>{t("data.fiberOpticTx")}</SubsectionTitle>
+        <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
+          <li>{t("data.txGain")}: {(data[moduleKey] as ModuleSettings).fiberOpticTx.txGain}</li>
+          <li>{t("data.inputSignalLevel")}: {(data[moduleKey] as ModuleSettings).fiberOpticTx.inputSignalLevel}</li>
+        </ul>
+      </div>
+      <div>
+        <SubsectionTitle>{t("data.fiberOpticRx")}</SubsectionTitle>
+        <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
+          <li>{t("data.sensitivityRange")}: {(data[moduleKey] as ModuleSettings).fiberOpticRx.sensitivityRange}</li>
+          {Object.entries((data[moduleKey] as ModuleSettings).fiberOpticRx.gainSettings).map(([key, value]) => (
+            <li key={key}>{t("data.photoDetectorGain")} ({formatGainKey(key, t)}): {value as string}</li>
+          ))}
+          <li>{t("data.outputSignalLevel")}: {(data[moduleKey] as ModuleSettings).fiberOpticRx.outputSignalLevel}</li>
+        </ul>
+      </div>
+    </div>
+  </SectionContainer>
+);
 
-export const ChartComponent: React.FC<ChartComponentProps> = ({ 
-  chartType, 
-  chartConfigs, 
-  activeDatasets, 
-  updateActiveDataset, 
-  t 
-}) => {
+export const ChartComponent = ({ chartType, chartConfigs, activeDatasets, updateActiveDataset, t }: ChartComponentProps) => {
   const config = chartConfigs[chartType];
   if (!config) return null;
   
@@ -235,12 +193,8 @@ export const ChartComponent: React.FC<ChartComponentProps> = ({
         setActiveOption={(value) => updateActiveDataset(config.activeDatasetKey, value)}
         t={t}
       />
-      
       <div className="rounded-lg border border-gray-200 p-6">
-        <Line 
-          options={config.options} 
-          data={filterDatasets(config.data, activeDatasetValue, t)} 
-        />
+        <Line options={config.options} data={filterDatasets(config.data, activeDatasetValue, t)} />
         <p className="text-center italic mt-4">
           {t(`data.graph${getChartNumber(config.baseChartNumber, activeDatasetValue)}Description`)}
         </p>
@@ -249,13 +203,7 @@ export const ChartComponent: React.FC<ChartComponentProps> = ({
   );
 };
 
-export const MeasurementsTable: React.FC<MeasurementsTableProps> = ({ 
-  experiment, 
-  headers, 
-  tableTitle, 
-  tableLabel, 
-  t 
-}) => (
+export const MeasurementsTable = ({ experiment, headers, tableTitle, tableLabel, t }: MeasurementsTableProps) => (
   <SectionContainer>
     <DataTable
       title={t(tableTitle)}
@@ -286,14 +234,9 @@ export const getIconForSection = (sectionId: string) => {
   return null;
 };
 
-export const NavigationSidebar: React.FC<NavigationProps> = ({ 
-  navigationItems, 
-  activeSection, 
-  setActiveSection, 
-  isNavCollapsed
-}) => {
+export const NavigationSidebar = ({ navigationItems, activeSection, setActiveSection, isNavCollapsed }: NavigationProps) => {
   const renderNavItems = (isMobile: boolean) => (
-    navigationItems.map((section) => (
+    navigationItems.map(section => (
       <div key={`${isMobile ? 'mobile-' : ''}${section.id}`} className="mb-4">
         <h3 className={`text-sm font-medium ${section.isMain ? 'text-gray-900 border-b border-gray-200 pb-2 mb-2' : 'text-gray-500'} ${isNavCollapsed && !isMobile ? 'text-center' : ''}`}>
           {isNavCollapsed && !isMobile ? section.id.charAt(10) : section.title}
@@ -301,22 +244,16 @@ export const NavigationSidebar: React.FC<NavigationProps> = ({
         
         {section.children && (
           <ul className="mt-1 space-y-1 mb-4">
-            {section.children.map((subsection) => (
+            {section.children.map(subsection => (
               <li key={`${isMobile ? 'mobile-' : ''}${subsection.id}`}>
                 <button
                   onClick={() => setActiveSection(subsection.id)}
-                  className={`${
-                    activeSection === subsection.id
-                      ? 'bg-indigo-50 text-indigo-600'
-                      : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'
-                  } group w-full flex ${isNavCollapsed && !isMobile ? 'justify-center' : 'items-center'} pl-2 pr-1 py-2 text-left text-sm font-medium rounded-md focus:outline-none`}
+                  className={`${activeSection === subsection.id ? 'bg-indigo-50 text-indigo-600' : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'} 
+                    group w-full flex ${isNavCollapsed && !isMobile ? 'justify-center' : 'items-center'} 
+                    pl-2 pr-1 py-2 text-left text-sm font-medium rounded-md focus:outline-none`}
                   title={subsection.title}
                 >
-                  {isNavCollapsed && !isMobile ? (
-                    getIconForSection(subsection.id)
-                  ) : (
-                    subsection.title
-                  )}
+                  {isNavCollapsed && !isMobile ? getIconForSection(subsection.id) : subsection.title}
                 </button>
               </li>
             ))}
@@ -327,50 +264,27 @@ export const NavigationSidebar: React.FC<NavigationProps> = ({
   );
 
   return (
-    <div className={`
-      transition-all duration-300 
-      ${isNavCollapsed ? 'lg:w-1/12' : 'lg:w-1/3'} 
-      pb-6 
-      max-lg:w-full 
-      max-lg:mb-4 
-      max-lg:order-1
-    `}>
+    <div className={`transition-all duration-300 ${isNavCollapsed ? 'lg:w-1/12' : 'lg:w-1/3'} pb-6 max-lg:w-full max-lg:mb-4 max-lg:order-1`}>
       <div className="sticky top-4">
-        {/* Desktop Navigation */}
-        <nav className="space-y-1 hidden lg:block">
-          {renderNavItems(false)}
-        </nav>
-        
-        {/* Mobile Navigation */}
-        <nav className="space-y-1 lg:hidden">
-          {renderNavItems(true)}
-        </nav>
+        <nav className="space-y-1 hidden lg:block">{renderNavItems(false)}</nav>
+        <nav className="space-y-1 lg:hidden">{renderNavItems(true)}</nav>
       </div>
     </div>
   );
 };
 
-export const ExperimentContent: React.FC<ExperimentContentProps> = ({
-  activeSection,
-  chartConfigs,
-  activeDatasets,
-  updateActiveDataset,
-  experiment1Data,
-  experiment2Data,
-  experiment3Data,
-  t
-}) => {
-  const getExperimentData = () => {
-    if (activeSection.startsWith('experiment1-')) return experiment1Data;
-    if (activeSection.startsWith('experiment2-')) return experiment2Data;
-    return experiment3Data;
-  };
+export const ExperimentContent = ({
+  activeSection, chartConfigs, activeDatasets, updateActiveDataset,
+  experiment1Data, experiment2Data, experiment3Data, t
+}: ExperimentContentProps) => {
+  const getExperimentData = () => 
+    activeSection.startsWith('experiment1-') ? experiment1Data :
+    activeSection.startsWith('experiment2-') ? experiment2Data : experiment3Data;
   
   if (activeSection.endsWith('-equipment')) {
     const experimentData = getExperimentData();
     const moduleKey = activeSection.startsWith('experiment1-') || activeSection.startsWith('experiment3-') 
-      ? 'equipmentSettings' 
-      : 'moduleSettings';
+      ? 'equipmentSettings' : 'moduleSettings';
     
     return (
       <>
@@ -386,8 +300,7 @@ export const ExperimentContent: React.FC<ExperimentContentProps> = ({
         <MeasurementsTable
           experiment={experiment1Data}
           headers={[
-            "",
-            ...experiment1Data.bendRadii.map((radius: string) => 
+            "", ...experiment1Data.bendRadii.map((radius: string) => 
               (radius === 'NO_BEND' ? t("data.comparisonLabel") : `${radius} mm`) + " [V]"
             )
           ]}
@@ -455,8 +368,7 @@ export const ExperimentContent: React.FC<ExperimentContentProps> = ({
           <DataTable
             title={t("data.attenuationValues")}
             headers={[
-              "",
-              ...experiment1Data.bendRadii.slice(0, -1).map((radius: string) => `${radius} mm [dB]`)
+              "", ...experiment1Data.bendRadii.slice(0, -1).map((radius: string) => `${radius} mm [dB]`)
             ]}
             rows={[
               [t("data.redAnalogLabel"), ...experiment1Data.attenuation.redAnalog.slice(0, -1)],
@@ -471,18 +383,9 @@ export const ExperimentContent: React.FC<ExperimentContentProps> = ({
         <SectionContainer className="mb-6">
           <SectionTitle>{t("data.experimentResults")}</SectionTitle>
           <div className="mt-4 space-y-4">
-            <ResultItem 
-              title={t("data.analogSignalAttenuation")}
-              content={t("data.experiment1AnalogResults")}
-            />
-            <ResultItem 
-              title={t("data.digitalSignalAttenuation")}
-              content={t("data.experiment1DigitalResults")}
-            />
-            <ResultItem 
-              title={t("data.criticalBendRadius")}
-              content={t("data.criticalRadiusResults")}
-            />
+            <ResultItem title={t("data.analogSignalAttenuation")} content={t("data.experiment1AnalogResults")} />
+            <ResultItem title={t("data.digitalSignalAttenuation")} content={t("data.experiment1DigitalResults")} />
+            <ResultItem title={t("data.criticalBendRadius")} content={t("data.criticalRadiusResults")} />
           </div>
         </SectionContainer>
       </div>
@@ -503,24 +406,12 @@ export const ExperimentContent: React.FC<ExperimentContentProps> = ({
           <div className="mt-4 space-y-4">
             <ResultItemRow
               items={[
-                {
-                  title: t("data.measuredAcceptanceAngle"),
-                  content: experiment2Data.numericalAperture.measuredAcceptanceAngle
-                },
-                {
-                  title: t("data.calculatedNA"),
-                  content: experiment2Data.numericalAperture.calculatedValue
-                },
-                {
-                  title: t("data.manufacturerNA"),
-                  content: experiment2Data.numericalAperture.manufacturerValue
-                }
+                { title: t("data.measuredAcceptanceAngle"), content: experiment2Data.numericalAperture.measuredAcceptanceAngle },
+                { title: t("data.calculatedNA"), content: experiment2Data.numericalAperture.calculatedValue },
+                { title: t("data.manufacturerNA"), content: experiment2Data.numericalAperture.manufacturerValue }
               ]}
             />
-            <ResultItem 
-              title={t("data.experimentSummary")}
-              content={t("data.experiment2Results")}
-            />
+            <ResultItem title={t("data.experimentSummary")} content={t("data.experiment2Results")} />
           </div>
         </SectionContainer>
       </div>
@@ -532,10 +423,7 @@ export const ExperimentContent: React.FC<ExperimentContentProps> = ({
       <SectionContainer className="mb-6">
         <SectionTitle>{t("data.experimentResults")}</SectionTitle>
         <div className="mt-4 space-y-4">
-          <ResultItem 
-            title={t("data.temperatureResults")}
-            content={t("data.experiment3Results")}
-          />
+          <ResultItem title={t("data.temperatureResults")} content={t("data.experiment3Results")} />
         </div>
       </SectionContainer>
     );

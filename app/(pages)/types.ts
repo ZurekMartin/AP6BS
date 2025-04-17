@@ -15,6 +15,15 @@ export type ChartConfig = {
   activeDatasetKey: string;
 };
 
+export type ConfigParams = {
+  experiment: any;
+  dataKey: string;
+  labelsFn: (item: string) => string;
+  titles: [string, string, string];
+  baseNumber: number;
+  datasetKey: string;
+};
+
 export interface Point {
   x: number;
   y: number;

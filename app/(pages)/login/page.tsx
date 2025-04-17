@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { FirebaseError } from 'firebase/app'
 import ErrorNotification from '../../components/errorNotification'
 import i18next from '../../lib/i18n'
+import { BackgroundUp, BackgroundDown } from "../../components/backgroundComponents";
 
 export default function LoginPage() {
   const router = useRouter()
@@ -68,34 +69,14 @@ export default function LoginPage() {
 
   return (
     <>
-      {/* Background */}
       <div className="flex min-h-screen flex-1 items-center justify-center relative">
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80 pointer-events-none"
-        >
-          <div
-            style={{
-              clipPath:
-                'polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)',
-            }}
-            className="relative left-[calc(50%-11rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%-30rem)] sm:w-[72.1875rem] pointer-events-none"
-          />
-        </div>
+        <BackgroundUp />
         <div
           aria-hidden="true"
           className="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)] pointer-events-none"
         >
-          <div
-            style={{
-              clipPath:
-                'polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)',
-            }}
-            className="relative left-[calc(50%+3rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%+36rem)] sm:w-[72.1875rem] pointer-events-none"
-          />
+          <BackgroundDown />
         </div>
-
-        {/* Language */}
         <div className="absolute top-4 right-4">
           <a
             href="#"
@@ -118,18 +99,12 @@ export default function LoginPage() {
           >
             EN
           </a>
-        </div>
-
-        {/* Container */}
+        </div>            
         <div className="flex flex-col items-center justify-center px-4 py-12 sm:px-6 lg:flex-none lg:px-20 xl:px-24 w-full h-full">
           <div className="w-full max-w-sm lg:w-96">
-
-            {/* Title */}
             <div>
               <h2 className="text-2xl/9 font-bold tracking-tight text-gray-900">{t("login.title")}</h2>
             </div>
-
-            {/* Form */}
             <div id="form" className="mt-8">
               <div>
                 <form onSubmit={handleLogin} className="space-y-6">
@@ -150,7 +125,6 @@ export default function LoginPage() {
                       />
                     </div>
                   </div>
-
                   <div>
                     <label htmlFor="password" className="block text-sm/6 font-medium text-gray-900">
                       {t("login.password")}
@@ -168,7 +142,6 @@ export default function LoginPage() {
                       />
                     </div>
                   </div>
-
                   <div>
                     <button
                       type="submit"
@@ -190,8 +163,6 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
-
-      {/* Error notification */}
       <ErrorNotification message={error} />
     </>
   )

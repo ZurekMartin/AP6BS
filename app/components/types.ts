@@ -12,12 +12,11 @@ export interface HeaderProps {
     pageTitle?: string;
 }
 
-export interface ImagePreviewProps {
-    src: string;
-    onClose: () => void;
+export type ErrorNotificationProps = {
+    message: string | null;
 }
 
-export type ErrorNotificationProps = {
+export type InfoNotificationProps = {
     message: string | null;
 }
 
@@ -202,3 +201,18 @@ export interface MeasurementsTableProps {
 }
 
 export type TranslationFunction = (key: string, options?: Record<string, unknown>) => string;
+
+export interface HistoryData {
+  id: string;
+  date: string;
+  name: string;
+  preview?: string;
+}
+
+export interface UserData {
+  name?: string;
+  surname?: string;
+  email: string;
+  username?: string;
+  localization?: string;
+}
