@@ -5,7 +5,7 @@ import { auth } from '../../lib/firebase'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import ErrorNotification from '../../components/errorNotification'
+import Notification from '../../components/notification'
 import i18next from '../../lib/i18n'
 import { FirebaseError } from 'firebase/app'
 import { BackgroundUp, BackgroundDown } from "../../components/backgroundComponents";
@@ -39,7 +39,7 @@ export default function RegisterPage() {
         if (response.status === 400 || data.status === 400) {
           throw new Error(t("error.wrongEmail"));
         } else {
-          throw new Error(t("register.loginError"));
+          throw new Error(t("error.loginError"));
         }
       }
 
@@ -49,13 +49,13 @@ export default function RegisterPage() {
       const firebaseError = error as FirebaseError;
       switch (firebaseError.code) {
         case "auth/wrong-password":
-          setError(t("register.wrongPassword"));
+          setError(t("error.wrongPassword"));
           break;
         case "auth/user-not-found":
-          setError(t("register.wrongEmail"));
+          setError(t("error.wrongEmail"));
           break;
         case "auth/email-already-in-use":
-          setError(t("register.emailInUse"));
+          setError(t("error.emailInUse"));
           break;
         default:
           setError(firebaseError.message);
@@ -183,7 +183,7 @@ export default function RegisterPage() {
           </div>
         </div>
       </div>
-      <ErrorNotification message={error} />
+      <Notification message={error} type="error" />
     </>
   )
 }

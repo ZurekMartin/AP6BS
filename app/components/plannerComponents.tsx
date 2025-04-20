@@ -4,6 +4,7 @@ import { CheckIcon, ChevronUpDownIcon, TrashIcon, QuestionMarkCircleIcon, Chevro
 import { Combobox, ComboboxButton, ComboboxOption, ComboboxOptions } from '@headlessui/react';
 import { Point, RoutingConfig, SavedPlan, PlannerToolType, RoutingAlgorithm } from '../(pages)/types';
 import { routingAlgorithms } from '../(pages)/constants';
+import { PageTitleProps } from './types';
 
 export const ToolPanel = ({ selectedTool, setSelectedTool }: { 
   selectedTool: PlannerToolType; 
@@ -400,3 +401,10 @@ export const Tooltip = ({
       {tooltipText}
     </div>
   ) : null;
+
+export const PageTitle = ({ title }: PageTitleProps) => (
+  <>
+    <h2 className="hidden sm:block px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{title}</h2>
+    <hr className="hidden sm:block px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/" />
+  </>
+);

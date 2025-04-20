@@ -1,5 +1,5 @@
 import React from 'react';
-import { EquipmentSectionProps, ChartSelectorProps, DataTableProps, SectionContainerProps, SectionTitleProps, SubsectionTitleProps, ResultItemProps, FormulaBoxProps, ResultItemRowProps, ChartOption, ExperimentData, ModuleSettings, ChartComponentProps, MeasurementsTableProps, NavigationProps, ExperimentContentProps } from './types';
+import { EquipmentSectionProps, ChartSelectorProps, DataTableProps, SectionContainerProps, SectionTitleProps, SubsectionTitleProps, ResultItemProps, FormulaBoxProps, ResultItemRowProps, ChartOption, ExperimentData, ModuleSettings, ChartComponentProps, MeasurementsTableProps, NavigationProps, ExperimentContentProps, PageTitleProps } from './types';
 import { equipmentSections } from './constants';
 import { Line } from 'react-chartjs-2';
 import { filterDatasets, getChartNumber } from '../(pages)/data/utils';
@@ -28,9 +28,9 @@ export const FormulaBox = ({ title, formula, legend }: FormulaBoxProps) => (
   <SectionContainer className="mb-6">
     <SubsectionTitle>{title}</SubsectionTitle>
     <div className="mt-2 p-4 bg-gray-50 rounded-md">
-      <p className="text-center font-medium">{formula}</p>
+      <p className="text-center font-medium" dangerouslySetInnerHTML={{ __html: formula }}></p>
     </div>
-    <p className="text-xs text-gray-500 mt-2">{legend}</p>
+    <p className="text-xs text-gray-500 italic mt-2">{legend}</p>
   </SectionContainer>
 );
 
@@ -136,36 +136,51 @@ const formatGainKey = (key: string, t: (key: string, options?: Record<string, st
   return keyMappings[key] || key;
 };
 
-export const renderModuleSettings = (data: ExperimentData, moduleKey: string, t: (key: string, options?: Record<string, string>) => string) => (
-  <SectionContainer className="mt-6">
-    <SectionTitle>{t("data.moduleSettings")}</SectionTitle>
-    <div className="mt-4 space-y-6">
-      <div>
-        <SubsectionTitle>{t("data.audioOscillator")}</SubsectionTitle>
-        <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
-          <li>{t("data.frequencySetting", { frequency: String((data[moduleKey] as ModuleSettings).audioOscillator.frequency) })}</li>
-        </ul>
+export const renderModuleSettings = (data: ExperimentData, moduleKey: string, t: (key: string, options?: Record<string, string>) => string) => {
+  const moduleSettings = data[moduleKey] as ModuleSettings;
+  const inputVoltages = data.inputVoltages as { redAnalog: string; greenAnalog: string; redDigital: string; greenDigital: string } | undefined;
+  
+  return (
+    <SectionContainer className="mt-6">
+      <SectionTitle>{t("data.moduleSettings")}</SectionTitle>
+      <div className="mt-4 space-y-6">
+        <div>
+          <SubsectionTitle>{t("data.audioOscillator")}</SubsectionTitle>
+          <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
+            <li>{t("data.frequencySetting", { frequency: String(moduleSettings.audioOscillator.frequency) }).split(': ').map((part, index) => 
+              index === 0 ? part + ': ' : <span key={index} className="font-bold">{part}</span>
+            )}</li>
+          </ul>
+        </div>
+        <div>
+          <SubsectionTitle>{t("data.fiberOpticTx")}</SubsectionTitle>
+          <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
+            <li>{t("data.txGain")}: <span className="font-bold">{moduleSettings.fiberOpticTx.txGain}</span></li>
+            <li>{t("data.inputSignalLevel")}: <span className="font-bold">{moduleSettings.fiberOpticTx.inputSignalLevel}</span></li>
+            {inputVoltages && (
+              <>
+                <li>{t("data.inputVoltage")} ({formatGainKey('redAnalog', t)}): <span className="font-bold">{inputVoltages.redAnalog} V</span></li>
+                <li>{t("data.inputVoltage")} ({formatGainKey('greenAnalog', t)}): <span className="font-bold">{inputVoltages.greenAnalog} V</span></li>
+                <li>{t("data.inputVoltage")} ({formatGainKey('redDigital', t)}): <span className="font-bold">{inputVoltages.redDigital} V</span></li>
+                <li>{t("data.inputVoltage")} ({formatGainKey('greenDigital', t)}): <span className="font-bold">{inputVoltages.greenDigital} V</span></li>
+              </>
+            )}
+          </ul>
+        </div>
+        <div>
+          <SubsectionTitle>{t("data.fiberOpticRx")}</SubsectionTitle>
+          <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
+            <li>{t("data.sensitivityRange")}: <span className="font-bold">{moduleSettings.fiberOpticRx.sensitivityRange}</span></li>
+            {Object.entries(moduleSettings.fiberOpticRx.gainSettings).map(([key, value]) => (
+              <li key={key}>{t("data.photoDetectorGain")} ({formatGainKey(key, t)}): <span className="font-bold">{value as string}</span></li>
+            ))}
+            <li>{t("data.outputSignalLevel")}: <span className="font-bold">{moduleSettings.fiberOpticRx.outputSignalLevel}</span></li>
+          </ul>
+        </div>
       </div>
-      <div>
-        <SubsectionTitle>{t("data.fiberOpticTx")}</SubsectionTitle>
-        <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
-          <li>{t("data.txGain")}: {(data[moduleKey] as ModuleSettings).fiberOpticTx.txGain}</li>
-          <li>{t("data.inputSignalLevel")}: {(data[moduleKey] as ModuleSettings).fiberOpticTx.inputSignalLevel}</li>
-        </ul>
-      </div>
-      <div>
-        <SubsectionTitle>{t("data.fiberOpticRx")}</SubsectionTitle>
-        <ul className="mt-2 list-disc list-inside text-sm text-gray-500">
-          <li>{t("data.sensitivityRange")}: {(data[moduleKey] as ModuleSettings).fiberOpticRx.sensitivityRange}</li>
-          {Object.entries((data[moduleKey] as ModuleSettings).fiberOpticRx.gainSettings).map(([key, value]) => (
-            <li key={key}>{t("data.photoDetectorGain")} ({formatGainKey(key, t)}): {value as string}</li>
-          ))}
-          <li>{t("data.outputSignalLevel")}: {(data[moduleKey] as ModuleSettings).fiberOpticRx.outputSignalLevel}</li>
-        </ul>
-      </div>
-    </div>
-  </SectionContainer>
-);
+    </SectionContainer>
+  );
+};
 
 export const ChartComponent = ({ chartType, chartConfigs, activeDatasets, updateActiveDataset, t }: ChartComponentProps) => {
   const config = chartConfigs[chartType];
@@ -360,7 +375,7 @@ export const ExperimentContent = ({
       <div>
         <FormulaBox
           title={t("data.attenuationFormula")}
-          formula="𝐴𝑡𝑡𝑒𝑛𝑢𝑎𝑡𝑖𝑜𝑛 (𝑑𝐵) = −20𝐿𝑜𝑔 (𝑉₂ / 𝑉₁)"
+          formula={`<span style='font-style:italic'>${t("data.lossLabel")} = -20 &middot; Log(<span style='display:inline-block;vertical-align:middle;text-align:center;margin:0 3px'><span style='display:block;border-bottom:1px solid;padding:0 2px'>V<sub>2</sub></span><span style='display:block;padding:0 2px'>V<sub>1</sub></span></span>)</span>`}
           legend={t("data.attenuationFormulaLegend")}
         />
         
@@ -397,7 +412,7 @@ export const ExperimentContent = ({
       <div>
         <FormulaBox
           title={t("data.naFormula")}
-          formula="NA = sin(θa)"
+          formula={`<span style='font-style:italic'>${t("data.numericalAperture")} = sin &theta;<sub>a</sub></span>`}
           legend={t("data.naFormulaLegend")}
         />
 
@@ -430,4 +445,11 @@ export const ExperimentContent = ({
   }
     
   return <div>{t("data.selectSection")}</div>;
-}; 
+};
+
+export const PageTitle = ({ title }: PageTitleProps) => (
+  <>
+    <h2 className="hidden sm:block px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{title}</h2>
+    <hr className="hidden sm:block px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/" />
+  </>
+); 

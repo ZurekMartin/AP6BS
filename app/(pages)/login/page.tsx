@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FirebaseError } from 'firebase/app'
-import ErrorNotification from '../../components/errorNotification'
+import Notification from '../../components/notification'
 import i18next from '../../lib/i18n'
 import { BackgroundUp, BackgroundDown } from "../../components/backgroundComponents";
 
@@ -29,16 +29,16 @@ export default function LoginPage() {
       if (error instanceof FirebaseError) {
         switch (error.code) {
           case "auth/wrong-password":
-            setError(t("login.wrongPassword")); 
+            setError(t("error.wrongPassword")); 
             break;
           case "auth/user-not-found":
-            setError(t("login.wrongEmail"));
+            setError(t("error.wrongEmail"));
             break;
           default:
             setError(error.message);
         }
       } else {
-        setError(t("login.loginError"));
+        setError(t("error.loginError"));
       }
     } finally {
       setLoading(false);
@@ -163,7 +163,7 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
-      <ErrorNotification message={error} />
+      <Notification message={error} type="error" />
     </>
   )
 }

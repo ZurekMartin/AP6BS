@@ -9,10 +9,8 @@ import { snapToGridCenter, GridManager, GridRenderer, calculatePathDistance as c
 import { DEFAULT_ROUTING_CONFIG, CANVAS_WIDTH, CANVAS_HEIGHT, GRID_SIZE } from '../constants';
 import { getAuth } from 'firebase/auth';
 import FAQ from '../../components/faq';
-import PageTitle from '../../components/pageTitle';
-import ErrorNotification from '../../components/errorNotification';
-import InfoNotification from '../../components/infoNotification';
-import { ToolPanel, PlanManagement, PlanningSettings, FiberPathsList, PlannerCanvas, Tooltip } from '../../components/plannerComponents';
+import Notification from '../../components/notification';
+import { ToolPanel, PlanManagement, PlanningSettings, FiberPathsList, PlannerCanvas, Tooltip, PageTitle } from '../../components/plannerComponents';
 
 export default function PlannerPage() {
   const { t } = useTranslation();
@@ -373,12 +371,12 @@ export default function PlannerPage() {
             </div>
           </div>
         </div>
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 mt-2">
           <FAQ items={t("faq.planner", { returnObjects: true }) as FaqItem[]} />
         </div>
         <Tooltip tooltipText={tooltipText} tooltipPosition={tooltipPosition} />
-        <ErrorNotification message={error} />
-        <InfoNotification message={info} />
+        <Notification message={error} type="error" />
+        <Notification message={info} type="info" />
       </div> 
     </DndProvider>
   );

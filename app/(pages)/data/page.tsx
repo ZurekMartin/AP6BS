@@ -6,9 +6,8 @@ import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement
 import { experiment1Data, experiment2Data, experiment3Data } from '../constants';
 import { ActiveDatasetState, FaqItem } from '../types';
 import { getNavigationItems, createConfig } from './utils';
-import { NavigationSidebar, ExperimentContent } from '../../components/dataComponents';
+import { NavigationSidebar, ExperimentContent, PageTitle } from '../../components/dataComponents';
 import FAQ from '../../components/faq';
-import PageTitle from '../../components/pageTitle';
 import { ChevronLeftIcon } from '@heroicons/react/24/outline';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend);

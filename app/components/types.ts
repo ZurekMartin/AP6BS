@@ -1,7 +1,7 @@
 export type NavigationItem = {
-    name: string
-    href: string
-    current: boolean
+  name: string;
+  href: string;
+  current: boolean;
 }
 
 export interface PageTitleProps {
@@ -9,24 +9,21 @@ export interface PageTitleProps {
 }
 
 export interface HeaderProps {
-    pageTitle?: string;
+  pageTitle?: string;
 }
 
-export type ErrorNotificationProps = {
-    message: string | null;
-}
-
-export type InfoNotificationProps = {
-    message: string | null;
+export type NotificationProps = {
+  message: string | null;
+  type: 'error' | 'info';
 }
 
 export interface FaqItem {
-    question: string;
-    answer: string;
+  question: string;
+  answer: string;
 }
 
 export interface FaqProps {
-    items: FaqItem[];
+  items: FaqItem[];
 }
 
 export interface ChartOption {
@@ -44,6 +41,12 @@ export interface ExperimentData {
   };
   moduleSettings?: ModuleSettings;
   equipmentSettings?: ModuleSettings;
+  inputVoltages?: {
+    redAnalog: string;
+    greenAnalog: string;
+    redDigital: string;
+    greenDigital: string;
+  };
   [key: string]: unknown | ModuleSettings | {
     devices: string[];
     modules: string[];
@@ -116,6 +119,12 @@ export interface ModuleSettings {
     sensitivityRange: string;
     gainSettings: Record<string, string>;
     outputSignalLevel: string;
+  };
+  inputVoltages?: {
+    redAnalog: string;
+    greenAnalog: string;
+    redDigital: string;
+    greenDigital: string;
   };
 }
 

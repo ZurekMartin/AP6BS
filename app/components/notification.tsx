@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react'
 import { Transition } from '@headlessui/react'
-import { InformationCircleIcon } from '@heroicons/react/24/outline'
+import { ExclamationCircleIcon, InformationCircleIcon } from '@heroicons/react/24/outline'
 import { XMarkIcon } from '@heroicons/react/20/solid'
 import { useTranslation } from 'react-i18next'
-import { InfoNotificationProps } from './types'
+import { NotificationProps } from './types'
 
-export default function InfoNotification({ message }: InfoNotificationProps) {
+export default function Notification({ message, type }: NotificationProps) {
   const [show, setShow] = useState(true)
   const { t } = useTranslation()
 
@@ -21,6 +21,11 @@ export default function InfoNotification({ message }: InfoNotificationProps) {
 
   if (!show || !message) return null;
 
+  const isError = type === 'error';
+  const iconClass = isError ? 'text-red-400' : 'text-gray-400';
+  const title = isError ? t("notification.errorTitle") : t("notification.infoTitle");
+  const Icon = isError ? ExclamationCircleIcon : InformationCircleIcon;
+
   return (
     <>
       <div
@@ -33,10 +38,10 @@ export default function InfoNotification({ message }: InfoNotificationProps) {
               <div className="p-4">
                 <div className="flex items-start">
                   <div className="shrink-0">
-                    <InformationCircleIcon aria-hidden="true" className="size-6 text-gray-400" />
+                    <Icon aria-hidden="true" className={`size-6 ${iconClass}`} />
                   </div>
                   <div className="ml-3 w-0 flex-1 pt-0.5">
-                    <p className="text-sm font-medium text-gray-900">{t("info.title")}</p>
+                    <p className="text-sm font-medium text-gray-900">{title}</p>
                     <p className="mt-1 text-sm text-gray-500">{message}</p>
                   </div>
                   <div className="ml-4 flex shrink-0">

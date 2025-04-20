@@ -5,8 +5,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18next from "../../lib/i18n";
 import { localizations, profileFields } from '../constants';
-import ErrorNotification from '../../components/errorNotification'
-import InfoNotification from '../../components/infoNotification'
+import Notification from '../../components/notification'
 import { UserData, HistoryData, FaqItem } from '../types'
 import { ImagePreview, ProfileSection, HistorySection } from '../../components/settingsComponents'
 import FAQ from '../../components/faq'
@@ -256,8 +255,8 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
-      <ErrorNotification message={error} />
-      <InfoNotification message={info} />
+      <Notification message={error} type="error" />
+      <Notification message={info} type="info" />
     </>
   )
 }
