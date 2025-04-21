@@ -37,29 +37,37 @@ export default function RegisterPage() {
       if (!response.ok) {
         const data = await response.json();
         if (response.status === 400 || data.status === 400) {
-          throw new Error(t("error.wrongEmail"));
+          setError('');
+          setTimeout(() => setError(t("error.wrongEmail")), 10);
         } else {
-          throw new Error(t("error.loginError"));
+          setError('');
+          setTimeout(() => setError(t("error.loginError")), 10);
         }
+        setLoading(false);
+        return;
       }
 
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/dashboard");
     } catch (error) {
       const firebaseError = error as FirebaseError;
-      switch (firebaseError.code) {
-        case "auth/wrong-password":
-          setError(t("error.wrongPassword"));
-          break;
-        case "auth/user-not-found":
-          setError(t("error.wrongEmail"));
-          break;
-        case "auth/email-already-in-use":
-          setError(t("error.emailInUse"));
-          break;
-        default:
-          setError(firebaseError.message);
-      }
+      setError('');
+      
+      setTimeout(() => {
+        switch (firebaseError.code) {
+          case "auth/wrong-password":
+            setError(t("error.wrongPassword"));
+            break;
+          case "auth/user-not-found":
+            setError(t("error.wrongEmail"));
+            break;
+          case "auth/email-already-in-use":
+            setError(t("error.emailInUse"));
+            break;
+          default:
+            setError(firebaseError.message);
+        }
+      }, 10);
     } finally {
       setLoading(false);
     }

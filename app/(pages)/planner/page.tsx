@@ -122,8 +122,16 @@ export default function PlannerPage() {
   const exportPlan = async () => {
     try {
       const userEmail = auth.currentUser?.email;
-      if (!userEmail) { setError(t("error.loginError")); return; }
-      if (!planName.trim()) { setError(t("error.planNameRequired")); return; }
+      if (!userEmail) { 
+        setError('');
+        setTimeout(() => setError(t("error.loginError")), 10);
+        return; 
+      }
+      if (!planName.trim()) { 
+        setError('');
+        setTimeout(() => setError(t("error.planNameRequired")), 10);
+        return; 
+      }
 
       setIsExporting(true);
       const planData = JSON.stringify(objects);
@@ -147,7 +155,8 @@ export default function PlannerPage() {
           }
         }
       } catch {
-        setError(t("error.updateError"));
+        setError('');
+        setTimeout(() => setError(t("error.updateError")), 10);
       }
 
       const response = await fetch('/api/planner', {
@@ -163,23 +172,29 @@ export default function PlannerPage() {
         const responseData = await response.json();
         
         if (response.status === 409 || responseData.status === 409) {
-          setError(t("error.planExistsError"));
+          setError('');
+          setTimeout(() => setError(t("error.planExistsError")), 10);
         } else if (response.status === 503 || responseData.status === 503) {
-          setError(t("error.updateError"));
+          setError('');
+          setTimeout(() => setError(t("error.updateError")), 10);
         } else if (response.status === 400 || responseData.status === 400) {
-          setError(t("error.planNameRequired"));
+          setError('');
+          setTimeout(() => setError(t("error.planNameRequired")), 10);
         } else {
-          setError(t("error.updateError"));
+          setError('');
+          setTimeout(() => setError(t("error.updateError")), 10);
         }
         return;
       }
 
       await fetchSavedPlans();
       setError(null);
-      setInfo(t("info.planSaved"));
+      setInfo('');
+      setTimeout(() => setInfo(t("info.planSaved")), 10);
       setPlanName('');
     } catch {
-      setError(t("error.updateError"));
+      setError('');
+      setTimeout(() => setError(t("error.updateError")), 10);
     } finally {
       setIsExporting(false);
     }
@@ -188,10 +203,18 @@ export default function PlannerPage() {
   const loadSelectedPlan = (planId?: string) => {
     try {
       const id = planId || selectedPlan;
-      if (!id) { setError(t("error.planSelectRequired")); return; }
+      if (!id) { 
+        setError('');
+        setTimeout(() => setError(t("error.planSelectRequired")), 10);
+        return; 
+      }
 
       const plan = savedPlans.find(p => p.id === id);
-      if (!plan) { setError(t("error.planLoadError")); return; }
+      if (!plan) { 
+        setError('');
+        setTimeout(() => setError(t("error.planLoadError")), 10);
+        return; 
+      }
 
       setObjects(JSON.parse(plan.image) as GridObject[]);
       
@@ -207,9 +230,11 @@ export default function PlannerPage() {
       
       setFiberPaths([]);
       setError(null);
-      setInfo(t("info.planLoaded"));
+      setInfo('');
+      setTimeout(() => setInfo(t("info.planLoaded")), 10);
     } catch {
-      setError(t("error.planLoadError"));
+      setError('');
+      setTimeout(() => setError(t("error.planLoadError")), 10);
     }
   };
 

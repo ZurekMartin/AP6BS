@@ -7,24 +7,36 @@ import { NotificationProps } from './types'
 
 export default function Notification({ message, type }: NotificationProps) {
   const [show, setShow] = useState(true)
+  const [lastMessage, setLastMessage] = useState<string | null>(null)
+  const [timestamp, setTimestamp] = useState<number>(0)
   const { t } = useTranslation()
 
   useEffect(() => {
     if (message) {
-      setShow(true);
+      setShow(true)
+      setLastMessage(message)
+      setTimestamp(Date.now())
+      
       const timer = setTimeout(() => {
-        setShow(false);
-      }, 2000);
-      return () => clearTimeout(timer);
+        setShow(false)
+      }, 2000)
+      
+      return () => clearTimeout(timer)
     }
-  }, [message]);
+  }, [message, timestamp])
 
-  if (!show || !message) return null;
+  useEffect(() => {
+    if (!message && lastMessage) {
+      setLastMessage(null)
+    }
+  }, [message, lastMessage])
 
-  const isError = type === 'error';
-  const iconClass = isError ? 'text-red-400' : 'text-gray-400';
-  const title = isError ? t("notification.errorTitle") : t("notification.infoTitle");
-  const Icon = isError ? ExclamationCircleIcon : InformationCircleIcon;
+  if (!show || !message) return null
+
+  const isError = type === 'error'
+  const iconClass = isError ? 'text-red-400' : 'text-gray-400'
+  const title = isError ? t("notification.errorTitle") : t("notification.infoTitle")
+  const Icon = isError ? ExclamationCircleIcon : InformationCircleIcon
 
   return (
     <>

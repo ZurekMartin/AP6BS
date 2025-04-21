@@ -12,19 +12,35 @@
     "register": "Registrovat",
     "openMainMenu": "Otevřít hlavní menu"
   },
+  "notification": {
+    "errorTitle": "Chyba",
+    "infoTitle": "Informace"
+  },
   "error": {
-    "title": "Chyba",
     "wrongEmail": "Neplatný email",
     "wrongPassword": "Neplatné heslo",
     "emailInUse": "Email je již použit",
     "loginError": "Chyba při přihlášení",
     "updateError": "Chyba při aktualizaci",
-    "fetchError": "Chyba při načítání"
+    "fetchError": "Chyba při načítání",
+    "deleteError": "Chyba při mazání",
+    "planNameRequired": "Název plánu je povinný",
+    "planExistsError": "Plán s tímto názvem již existuje",
+    "planLoadError": "Chyba při načítání plánu",
+    "planSelectRequired": "Vyberte plán k načtení"
+  },
+  "info": {
+    "planSaved": "Plán byl úspěšně uložen",
+    "planLoaded": "Plán byl úspěšně načten",
+    "updateSuccess": "Úspěšně aktualizováno",
+    "deleteSuccess": "Úspěšně smazáno",
+    "allDeletedSuccess": "Všechny položky byly úspěšně smazány",
+    "localizationChanged": "Lokalizace byla úspěšně změněna"
   },
   "dashboard": {
     "title": "Hlavní stránka",
-    "hero": "Bakalářská práce <br /> z předmětu AP6BS",
-    "description": "Tato webová aplikace je implementací tématu 'Analýza vlivu vnějších podmínek na vlastnosti optických vláken a návrh aplikace pro optimální instalaci'. Obsahuje grafické zobrazení experimentálních dat a možnost uživatelsky nastavitelného účtu.",
+    "hero": "Bakalářská práce<br />z předmětu AP6BS",
+    "description": "Tato webová aplikace je implementací tématu 'Analýza vlivu vnějších podmínek na vlastnosti optických vláken a návrh aplikace pro optimální instalaci'.",
     "plannerButton": "Plánovač",
     "dataButton": "Naměřená data",
     "faq": "Časté otázky"
@@ -32,6 +48,7 @@
   "planner": {
     "planner": "Plánovač",
     "grid": "Mřížka",
+    "gridScale": "0,5 m / buňka",
     "insertObjects": "Editační režim",
     "window": "Okno",
     "door": "Dveře",
@@ -40,7 +57,6 @@
     "fiberEnd": "Konec vlákna",
     "wall": "Stěna",
     "erase": "Smazat",
-    "fiberRestriction": "Omezení pro trasování vlákna",
     "fiberRestrictionTooltip": "Zaškrtnutím povolíte průchod vlákna skrz daný objekt.",
     "planning": "Plánování",
     "routingAlgorithm": "Algoritmus trasování",
@@ -49,7 +65,7 @@
     "planFiber": "Naplánovat trasy",
     "clearFiberPaths": "Smazat trasy",
     "planManagement": "Správa plánů",
-    "planManagementTooltip": "Po zadání názvu plánu a kliku na tlačítko 'Exportovat plán' se plán automaticky exportuje. V případě, že chcete načíst již existující plán, stačí plán vybrat ze seznamu a plán se automaticky načte.",
+    "planManagementTooltip": "Po zadání názvu plánu a kliku na tlačítko 'Exportovat plán' se plán automaticky exportuje. V případě, že chcete načíst již existující plán, stačí plán vybrat ze seznamu.",
     "planName": "Název plánu",
     "exportPlan": "Exportovat plán",
     "selectPlan": "Načíst plán",
@@ -179,6 +195,7 @@
     "fiberOpticRx": "FIBER OPTIC RX",
     "txGain": "TX Zesílení (PCB jumper)",
     "inputSignalLevel": "Výběr úrovně vstupního signálu",
+    "inputVoltage": "Vstupní napětí",
     "sensitivityRange": "Rozsah citlivosti (PCB jumper)",
     "photoDetectorGain": "Zesílení fotosenzoru",
     "outputSignalLevel": "Výběr úrovně výstupního signálu",
@@ -220,10 +237,7 @@
     "password": "Heslo",
     "login": "Přihlásit se",
     "loggingIn": "Přihlašuji se...",
-    "noAccount": "Nemáte ještě účet?",
-    "wrongPassword": "Neplatné heslo",
-    "wrongEmail": "Neplatný email",
-    "loginError": "Chyba při přihlášení"
+    "noAccount": "Nemáte ještě účet?"
   },
   "register": {
     "title": "Registrovat",
@@ -231,10 +245,7 @@
     "password": "Heslo",
     "register": "Registrovat",
     "registering": "Registruji se...",
-    "alreadyAccount": "Máte již účet?",
-    "wrongPassword": "Neplatné heslo",
-    "wrongEmail": "Neplatný email",
-    "emailInUse": "Email je již použit"
+    "alreadyAccount": "Máte již účet?"
   },
   "faq": {
     "dashboard": [
@@ -258,15 +269,11 @@
     "planner": [
       {
         "question": "Jak mohu začít plánovat?",
-        "answer": "Pro začátek plánování vyberte nástroj, který chcete použít. Můžete přidávat objekty jako jsou okna, dveře, servisní průchody a další objekty na plochu. Nebo si můžete vybrat mód pro kreslení stěny nebo její mazání."
-      },
-      {
-        "question": "Jak mohu vymazat objekty?",
-        "answer": "Vyberte nástroj 'Smazat' a klikněte na objekty, které chcete odstranit."
+        "answer": "Nejprve zvolte nástroj, který chcete použít. Můžete přidávat buď objekty typu 'Okno', 'Dveře', 'Servisní průchod', 'Start vlákna' a 'Konec vlákna' nebo 'stěna'. V případě potřeby objekt smazat zvolte nástroj 'Smazat'."
       },
       {
         "question": "Jak mohu uložit svůj plán?",
-        "answer": "Název plánu zadejte do příslušného pole a klikněte na tlačítko 'Exportovat plán'. Váš plán bude uložen a můžete ho později načíst."
+        "answer": "Aktuální plán můžete po vyplnění názvu plánu uložit kliknutím na tlačítko 'Exportovat plán'. Váš plán bude uložen a můžete ho později načíst výběrem ze seznamu uložených plánů."
       },
       {
         "question": "Jak mohu načíst uložený plán?",
@@ -278,31 +285,15 @@
       },
       {
         "question": "Jak mohu smazat aktuální plán?",
-        "answer": "Pro smazání aktuálního plánu klikněte na ikonu koše vedle názvu plánu. Tím se resetuje grid a nakreslený plán se smaže."
+        "answer": "Pro smazání aktuálního plánu klikněte na ikonu koše vedle sekce výběru plánu. Tím se resetuje grid a nakreslený plán se smaže."
       },
       {
-        "question": "Jak mohu nastavit omezení pro trasování vlákna?",
-        "answer": "Omezení pro trasování vlákna můžete nastavit v sekci 'Omezení pro trasování vlákna', kde můžete povolit nebo zakázat průchod objekty jako jsou dveře, okna a servisní průchody."
-      },
-      {
-        "question": "Jak mohu smazat zobrazené trasy?",
-        "answer": "Zobrazené trasy můžete smazat kliknutím na tlačítko 'Smazat trasy'. Tím se trasy odstraní z půdorysu."
+        "question": "Jak mohu nastavit trasování vlákna?",
+        "answer": "Omezení pro trasování vlákna můžete nastavit v sekci 'Plánování', kde můžete povolit nebo zakázat průchod objekty typu 'Dveře', 'Okno' a 'Servisní průchod' a zvolit trasovací algoritmus 'Podél stěny' nebo 'Stropním podhledem'. Naplánované trasy můžete z gridu smazat při kliknutí na tlačítko 'Smazat trasy'."
       },
       {
         "question": "Kde najdu seznam všech naplánovaných tras s jejich délkami?",
-        "answer": "Seznam všech naplánovaných tras s jejich délkami najdete v sekci 'Trasy vláken', kde jsou uvedeny všechny trasy, které jste plánovali."
-      },
-      {
-        "question": "Jak mohu zvýraznit trasu vlákna?",
-        "answer": "Trasu vlákna můžete zvýraznit kliknutím na položku v sekci 'Trasy vláken'. Tím se zvýrazní trasa, kterou jste plánovali."
-      },
-      {
-        "question": "Jaké je měřítko plánovací plochy?",
-        "answer": "Měřítko plánovací plochy je 0,5m/buňka."
-      },
-      {
-        "question": "Jak mohu zobrazit nebo skrýt mřížku v plánovači?",
-        "answer": "Mřížku můžete zobrazit nebo skrýt zaškrtnutím políčka 'Mřížka' v pravém dolním rohu plánovací plochy."
+        "answer": "Seznam všech naplánovaných tras s jejich délkami najdete v sekci 'Trasy vláken', kde jsou uvedeny všechny trasy, které jste plánovali. Po kliknutí na koncový bod trasy v gridu nebo po kliknutí na trasu v seznamu se daná trasy v gridu zvýrazní."
       }
     ],
     "data": [
@@ -312,7 +303,11 @@
       },
       {
         "question": "Jak mohu procházet mezi různými částmi experimentů?",
-        "answer": "Pro procházení mezi různými částmi experimentů můžete použít navigační menu v levé části stránky, kde jsou experimenty rozděleny do jednotlivých sekcí."
+        "answer": "Pro procházení mezi různými částmi experimentů můžete použít navigační menu v levé části stránky, kde jsou experimenty rozděleny do jednotlivých sekcí. V mobilní verzi je navigace umístěna v horní části stránky."
+      },
+      {
+        "question": "Jak mohu minimalizovat navigaci, abych viděl více obsahu dané stránky?",
+        "answer": "Navigaci můžete minimalizovat kliknutím na šipku vedle nadpisu experimentu a stejným způsobem můžete navigaci znovu zvětšit."
       },
       {
         "question": "Jak mohu filtrovat zobrazené grafy?",
@@ -321,24 +316,16 @@
     ],
     "settings": [
       {
-        "question": "Jak mohu změnit své uživatelské jméno?",
-        "answer": "Uživatelské jméno můžete změnit kliknutím na ikonu editovat vedle svého jména."
-      },
-      {
-        "question": "Jak mohu změnit své jméno?",
-        "answer": "Jméno můžete změnit kliknutím na ikonu editovat vedle svého jména."
-      },
-      {
-        "question": "Jak mohu změnit své příjmení?",
-        "answer": "Příjmení můžete změnit kliknutím na ikonu editovat vedle svého příjmení."
+        "question": "Jak mohu změnit své uživatelské jméno, jméno nebo příjmení?",
+        "answer": "Uživatelské jméno, jméno nebo příjmení můžete změnit kliknutím na ikonu editovat vedle svého uživatelského jména, jména nebo příjmení."
       },
       {
         "question": "Jak mohu změnit jazyk aplikace?",
         "answer": "Jazyk aplikace můžete změnit kliknutím na ikonu editovat vedle lokalizace a výběrem požadovaného jazyka."
       },
       {
-        "question": "Jak mohu smazat všechny záznamy v historii?",
-        "answer": "Všechny záznamy v historii můžete smazat kliknutím na tlačítko 'Smazat vše' v sekci historie."
+        "question": "Jak mohu smazat určitý plán nebo všechny záznamy v historii?",
+        "answer": "Určitý plán nebo všechny záznamy v historii můžete smazat kliknutím na tlačítko 'Smazat' vedle příslušného záznamu nebo kliknutím na tlačítko 'Smazat vše' v sekci historie."
       },
       {
         "question": "Jak mohu zobrazit velký náhled půdorysu v položce historie?",
@@ -347,10 +334,6 @@
       {
         "question": "Jak mohu upravit záznam v historii?",
         "answer": "Záznam v historii můžete upravit kliknutím na ikonu editovat vedle příslušného záznamu."
-      },
-      {
-        "question": "Jak mohu smazat položku v historii?",
-        "answer": "Položku v historii můžete smazat kliknutím na tlačítko 'Smazat' vedle příslušné položky."
       }
     ]
   }

@@ -47,7 +47,8 @@ export default function SettingsPage() {
         setHistoryData(data.history);
       }
     } catch {
-      setError(t("error.fetchError"));
+      setError('');
+      setTimeout(() => setError(t("error.fetchError")), 10);
     }
   }, [t]);
 
@@ -74,18 +75,17 @@ export default function SettingsPage() {
           setEditField(null)
           setEditValue('')
           setError("")
-          setInfo(t("info.updateSuccess"))
+          setInfo('');
+          setTimeout(() => setInfo(t("info.updateSuccess")), 10);
         } else {
           const data = await response.json();
-          if (response.status === 409 || data.status === 409) {
-            setError(t("error.updateError"));
-          } else {
-            setError(t("error.updateError"));
-          }
+          setError('');
+          setTimeout(() => setError(t("error.updateError")), 10);
           setInfo("")
         }
       } catch {
-        setError(t("error.updateError"));
+        setError('');
+        setTimeout(() => setError(t("error.updateError")), 10);
         setInfo("")
       }
     } else {
@@ -116,13 +116,16 @@ export default function SettingsPage() {
         await i18next.changeLanguage(newValue)
         setEditField(null)
         setError("")
-        setInfo(t("info.localizationChanged"))
+        setInfo('');
+        setTimeout(() => setInfo(t("info.localizationChanged")), 10);
       } else {
-        setError(t("error.updateError"));
+        setError('');
+        setTimeout(() => setError(t("error.updateError")), 10);
         setInfo("")
       }
     } catch {
-      setError(t("error.updateError"));
+      setError('');
+      setTimeout(() => setError(t("error.updateError")), 10);
       setInfo("")
     }
   }
@@ -137,13 +140,16 @@ export default function SettingsPage() {
       if (response.ok) {
         setHistoryData([]);
         setError("")
-        setInfo(t("info.allDeletedSuccess"))
+        setInfo('');
+        setTimeout(() => setInfo(t("info.allDeletedSuccess")), 10);
       } else {
-        setError(t("error.deleteError"));
+        setError('');
+        setTimeout(() => setError(t("error.deleteError")), 10);
         setInfo("")
       }
     } catch {
-      setError(t("error.deleteError"));
+      setError('');
+      setTimeout(() => setError(t("error.deleteError")), 10);
       setInfo("")
     }
   };
@@ -157,13 +163,16 @@ export default function SettingsPage() {
       if (response.ok) {
         setHistoryData(prev => prev.filter(record => record.id !== id));
         setError("")
-        setInfo(t("info.deleteSuccess"))
+        setInfo('');
+        setTimeout(() => setInfo(t("info.deleteSuccess")), 10);
       } else {
-        setError(t("error.deleteError"));
+        setError('');
+        setTimeout(() => setError(t("error.deleteError")), 10);
         setInfo("")
       }
     } catch {
-      setError(t("error.deleteError"));
+      setError('');
+      setTimeout(() => setError(t("error.deleteError")), 10);
       setInfo("")
     }
   };
@@ -193,13 +202,16 @@ export default function SettingsPage() {
         setEditHistoryId(null)
         setEditHistoryValue('')
         setError("")
-        setInfo(t("info.updateSuccess"))
+        setInfo('');
+        setTimeout(() => setInfo(t("info.updateSuccess")), 10);
       } else {
-        setError(t("error.updateError"));
+        setError('');
+        setTimeout(() => setError(t("error.updateError")), 10);
         setInfo("")
       }
     } catch {
-      setError(t("error.updateError"));
+      setError('');
+      setTimeout(() => setError(t("error.updateError")), 10);
       setInfo("")
     }
   }

@@ -26,20 +26,24 @@ export default function LoginPage() {
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/dashboard");
     } catch (error: unknown) {
-      if (error instanceof FirebaseError) {
-        switch (error.code) {
-          case "auth/wrong-password":
-            setError(t("error.wrongPassword")); 
-            break;
-          case "auth/user-not-found":
-            setError(t("error.wrongEmail"));
-            break;
-          default:
-            setError(error.message);
+      setError('');
+      
+      setTimeout(() => {
+        if (error instanceof FirebaseError) {
+          switch (error.code) {
+            case "auth/wrong-password":
+              setError(t("error.wrongPassword")); 
+              break;
+            case "auth/user-not-found":
+              setError(t("error.wrongEmail"));
+              break;
+            default:
+              setError(error.message);
+          }
+        } else {
+          setError(t("error.loginError"));
         }
-      } else {
-        setError(t("error.loginError"));
-      }
+      }, 10);
     } finally {
       setLoading(false);
     }
