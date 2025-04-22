@@ -34,8 +34,7 @@
     "planLoaded": "Plán byl úspěšně načten",
     "updateSuccess": "Úspěšně aktualizováno",
     "deleteSuccess": "Úspěšně smazáno",
-    "allDeletedSuccess": "Všechny položky byly úspěšně smazány",
-    "localizationChanged": "Lokalizace byla úspěšně změněna"
+    "allDeletedSuccess": "Všechny položky byly úspěšně smazány"
   },
   "dashboard": {
     "title": "Hlavní stránka",
@@ -82,7 +81,10 @@
     "customLength": "Vlastní délka z cívky",
     "totalCableCount": "Celkem kabelů",
     "totalCableCountUnit": "ks",
-    "faq": "Časté otázky"
+    "faq": "Časté otázky",
+    "mobileMenu": "Mobilní menu",
+    "mobileEditMessage": "Rozšířené funkce nejsou dostupné v mobilní verzi.",
+    "closeMenu": "Zavřít menu"
   },
   "data": {
     "experiment1": "Experiment č. 1 - Poloměr ohybu optického vlákna",

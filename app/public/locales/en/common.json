@@ -34,8 +34,7 @@
     "planLoaded": "Plan successfully loaded",
     "updateSuccess": "Successfully updated",
     "deleteSuccess": "Successfully deleted",
-    "allDeletedSuccess": "All items successfully deleted",
-    "localizationChanged": "Localization successfully changed"
+    "allDeletedSuccess": "All items successfully deleted"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -82,7 +81,10 @@
     "customLength": "Custom Length from Spool",
     "totalCableCount": "Total Cables",
     "totalCableCountUnit": "pcs",
-    "faq": "Frequently Asked Questions"
+    "faq": "Frequently Asked Questions",
+    "mobileMenu": "Mobile Menu",
+    "mobileEditMessage": "Extended functions are not available in the mobile version.",
+    "closeMenu": "Close Menu"
   },
   "data": {
     "experiment1": "Experiment No. 1 - Optical Fiber Bend Radius",

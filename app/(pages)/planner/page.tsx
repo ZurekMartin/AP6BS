@@ -341,8 +341,8 @@ export default function PlannerPage() {
         <div className="mx-auto max-w-7xl pt-0 sm:pt-6 lg:flex lg:gap-x-16 lg:px-8">
           <div className="sm:px-6 lg:flex-auto lg:px-0">
             <div className="mx-auto max-w-2xl space-y-16 sm:space-y-20 lg:mx-0 lg:max-w-none">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 flex flex-col gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-0 sm:gap-6">
+                <div className="lg:col-span-2 flex flex-col gap-0 sm:gap-6">
                   <PlannerCanvas 
                     canvasRef={canvasRef}
                     selectedTool={selectedTool}
@@ -351,35 +351,48 @@ export default function PlannerPage() {
                     handleMouseUp={handleMouseUp}
                     showGrid={showGrid}
                     setShowGrid={setShowGrid}
-                  />
-                  <PlanManagement
-                    planName={planName}
-                    setPlanName={setPlanName}
-                    exportPlan={exportPlan}
-                    isExporting={isExporting}
                     savedPlans={savedPlans}
                     selectedPlan={selectedPlan}
                     setSelectedPlan={setSelectedPlan}
                     loadSelectedPlan={loadSelectedPlan}
-                    deleteCurrentPlan={() => { setObjects([]); setSelectedPlan(''); setFiberPaths([]); }}
-                    error={error}
-                    showTooltip={showTooltip}
-                    hideTooltip={() => setTooltipText(null)}
-                  />
-                </div>
-                <div className="lg:col-span-1 space-y-6">
-                  <ToolPanel 
-                    selectedTool={selectedTool}
-                    setSelectedTool={setSelectedTool}
-                  />
-                  <PlanningSettings
-                    routingConfig={routingConfig}
-                    setRoutingConfig={setRoutingConfig}
                     findAllFiberPaths={findAllFiberPaths}
                     clearFiberPaths={() => setFiberPaths([])}
-                    showTooltip={showTooltip}
-                    hideTooltip={() => setTooltipText(null)}
+                    deleteCurrentPlan={() => { setObjects([]); setSelectedPlan(''); setFiberPaths([]); }}
                   />
+                  <div className="hidden sm:block">
+                    <PlanManagement
+                      planName={planName}
+                      setPlanName={setPlanName}
+                      exportPlan={exportPlan}
+                      isExporting={isExporting}
+                      savedPlans={savedPlans}
+                      selectedPlan={selectedPlan}
+                      setSelectedPlan={setSelectedPlan}
+                      loadSelectedPlan={loadSelectedPlan}
+                      deleteCurrentPlan={() => { setObjects([]); setSelectedPlan(''); setFiberPaths([]); }}
+                      error={error}
+                      showTooltip={showTooltip}
+                      hideTooltip={() => setTooltipText(null)}
+                    />
+                  </div>
+                </div>
+                <div className="lg:col-span-1 space-y-6">
+                  <div className="hidden sm:block">
+                    <ToolPanel 
+                      selectedTool={selectedTool}
+                      setSelectedTool={setSelectedTool}
+                    />
+                  </div>
+                  <div className="hidden sm:block">
+                    <PlanningSettings
+                      routingConfig={routingConfig}
+                      setRoutingConfig={setRoutingConfig}
+                      findAllFiberPaths={findAllFiberPaths}
+                      clearFiberPaths={() => setFiberPaths([])}
+                      showTooltip={showTooltip}
+                      hideTooltip={() => setTooltipText(null)}
+                    />
+                  </div>
                   <FiberPathsList
                     fiberPaths={fiberPaths}
                     calculatePathDistance={(path: Point[]) => calculatePath(path)}

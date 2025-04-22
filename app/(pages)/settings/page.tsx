@@ -27,14 +27,6 @@ export default function SettingsPage() {
     return data.startsWith('data:image/') && data.includes('base64,');
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${day}. ${month}. ${year}`;
-  }
-
   const fetchUserData = useCallback(async () => {
     try {
       const userEmail = auth.currentUser?.email || '';
@@ -52,52 +44,26 @@ export default function SettingsPage() {
     }
   }, [t]);
 
-  const handleUpdate = async (field: string) => {
-    if (editField === field) {
-      try {
-        const userEmail = auth.currentUser?.email || '';
-
-        const response = await fetch('/api/settings', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            email: userEmail,
-            updates: {
-              [field]: editValue,
-            },
-          }),
-        })
-        
-        if (response.ok) {
-          await fetchUserData()
-          setEditField(null)
-          setEditValue('')
-          setError("")
-          setInfo('');
-          setTimeout(() => setInfo(t("info.updateSuccess")), 10);
-        } else {
-          const data = await response.json();
-          setError('');
-          setTimeout(() => setError(t("error.updateError")), 10);
-          setInfo("")
-        }
-      } catch {
-        setError('');
-        setTimeout(() => setError(t("error.updateError")), 10);
-        setInfo("")
-      }
-    } else {
-      setEditField(field)
-      setEditValue(userData?.[field as keyof UserData] || '')
-    }
-  }
-
-  const handleLocalizationUpdate = async (newValue: string) => {
+  const handleUpdate = async (options: {
+    field?: string,
+    value?: string,
+    localization?: string,
+    historyId?: string,
+    historyValue?: string
+  }) => {
     try {
       const userEmail = auth.currentUser?.email || '';
-
+      let updates: any = {};
+      if (options.field && options.value !== undefined) {
+        updates[options.field] = options.value;
+      }
+      if (options.localization) {
+        updates.localization = options.localization;
+      }
+      if (options.historyId && options.historyValue !== undefined) {
+        updates.id = options.historyId;
+        updates.name = options.historyValue;
+      }
       const response = await fetch('/api/settings', {
         method: 'POST',
         headers: {
@@ -105,105 +71,22 @@ export default function SettingsPage() {
         },
         body: JSON.stringify({
           email: userEmail,
-          updates: {
-            localization: newValue
-          },
+          updates,
         }),
-      })
-      
-      if (response.ok) {
-        await fetchUserData()
-        await i18next.changeLanguage(newValue)
-        setEditField(null)
-        setError("")
-        setInfo('');
-        setTimeout(() => setInfo(t("info.localizationChanged")), 10);
-      } else {
-        setError('');
-        setTimeout(() => setError(t("error.updateError")), 10);
-        setInfo("")
-      }
-    } catch {
-      setError('');
-      setTimeout(() => setError(t("error.updateError")), 10);
-      setInfo("")
-    }
-  }
-
-  const handleDeleteAllHistory = async () => {
-    try {
-      const userEmail = auth.currentUser?.email || '';
-      const response = await fetch(`/api/settings?email=${encodeURIComponent(userEmail)}`, {
-        method: 'DELETE',
       });
-
       if (response.ok) {
-        setHistoryData([]);
-        setError("")
-        setInfo('');
-        setTimeout(() => setInfo(t("info.allDeletedSuccess")), 10);
-      } else {
-        setError('');
-        setTimeout(() => setError(t("error.deleteError")), 10);
-        setInfo("")
-      }
-    } catch {
-      setError('');
-      setTimeout(() => setError(t("error.deleteError")), 10);
-      setInfo("")
-    }
-  };
-
-  const handleDeleteHistoryRecord = async (id: string) => {
-    try {
-      const response = await fetch(`/api/settings?id=${encodeURIComponent(id)}`, {
-        method: 'DELETE',
-      });
-
-      if (response.ok) {
-        setHistoryData(prev => prev.filter(record => record.id !== id));
-        setError("")
-        setInfo('');
-        setTimeout(() => setInfo(t("info.deleteSuccess")), 10);
-      } else {
-        setError('');
-        setTimeout(() => setError(t("error.deleteError")), 10);
-        setInfo("")
-      }
-    } catch {
-      setError('');
-      setTimeout(() => setError(t("error.deleteError")), 10);
-      setInfo("")
-    }
-  };
-
-  const handleHistoryUpdate = async (id: string) => {
-    try {
-      const userEmail = auth.currentUser?.email || '';
-
-      const response = await fetch('/api/settings', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: userEmail,
-          updates: {
-            id,
-            name: editHistoryValue,
-          },
-        }),
-      })
-      
-      if (response.ok) {
-        setHistoryData(prev => prev.map(record => 
-          record.id === id ? { ...record, name: editHistoryValue } : record
-        ));
-        setEditHistoryId(null)
-        setEditHistoryValue('')
-        setError("")
+        await fetchUserData();
+        setEditField(null);
+        setEditValue('');
+        setEditHistoryId(null);
+        setEditHistoryValue('');
+        setError("");
         setInfo('');
         setTimeout(() => setInfo(t("info.updateSuccess")), 10);
+        if (options.localization) {
+          await i18next.changeLanguage(options.localization);
+          setTimeout(() => setInfo(t("info.updateSuccess")), 10);
+        }
       } else {
         setError('');
         setTimeout(() => setError(t("error.updateError")), 10);
@@ -214,7 +97,38 @@ export default function SettingsPage() {
       setTimeout(() => setError(t("error.updateError")), 10);
       setInfo("")
     }
-  }
+  };
+
+  const handleDelete = async (options: { historyId?: string, all?: boolean } = {}) => {
+    try {
+      const userEmail = auth.currentUser?.email || '';
+      let url = '/api/settings';
+      let params = [];
+      if (options.historyId) params.push(`id=${encodeURIComponent(options.historyId)}`);
+      if (options.all) params.push(`email=${encodeURIComponent(userEmail)}`);
+      if (params.length) url += '?' + params.join('&');
+      const response = await fetch(url, { method: 'DELETE' });
+      if (response.ok) {
+        if (options.historyId) {
+          setHistoryData(prev => prev.filter(record => record.id !== options.historyId));
+          setTimeout(() => setInfo(t("info.deleteSuccess")), 10);
+        } else if (options.all) {
+          setHistoryData([]);
+          setTimeout(() => setInfo(t("info.allDeletedSuccess")), 10);
+        }
+        setError("");
+        setInfo('');
+      } else {
+        setError('');
+        setTimeout(() => setError(t("error.deleteError")), 10);
+        setInfo("")
+      }
+    } catch {
+      setError('');
+      setTimeout(() => setError(t("error.deleteError")), 10);
+      setInfo("")
+    }
+  };
 
   useEffect(() => {
     fetchUserData();
@@ -243,8 +157,14 @@ export default function SettingsPage() {
               setEditField={setEditField}
               editValue={editValue}
               setEditValue={setEditValue}
-              handleUpdate={handleUpdate}
-              handleLocalizationUpdate={handleLocalizationUpdate}
+              handleUpdate={(field) => {
+                if (editField === 'localization') {
+                  handleUpdate({ localization: editValue });
+                } else {
+                  handleUpdate({ field, value: editValue });
+                }
+              }}
+              handleLocalizationUpdate={(value) => handleUpdate({ localization: value })}
               t={t}
             />
             {historyData.length > 0 && (
@@ -254,12 +174,12 @@ export default function SettingsPage() {
                 editHistoryValue={editHistoryValue}
                 setEditHistoryId={setEditHistoryId}
                 setEditHistoryValue={setEditHistoryValue}
-                handleHistoryUpdate={handleHistoryUpdate}
-                handleDeleteHistoryRecord={handleDeleteHistoryRecord}
-                handleDeleteAllHistory={handleDeleteAllHistory}
+                handleHistoryUpdate={(id) => handleUpdate({ historyId: id, historyValue: editHistoryValue })}
+                handleDeleteHistoryRecord={(id) => handleDelete({ historyId: id })}
+                handleDeleteAllHistory={() => handleDelete({ all: true })}
                 setPreviewImage={setPreviewImage}
                 isValidImageData={isValidImageData}
-                formatDate={formatDate}
+                formatDate={(date) => new Date(date).toLocaleDateString('cs-CZ')}
                 t={t}
               />
             )}

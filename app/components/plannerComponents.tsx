@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CheckIcon, ChevronUpDownIcon, TrashIcon, QuestionMarkCircleIcon, ChevronUpIcon } from '@heroicons/react/20/solid';
+import { CheckIcon, ChevronUpDownIcon, TrashIcon, QuestionMarkCircleIcon, ChevronUpIcon, Bars3Icon, XMarkIcon } from '@heroicons/react/20/solid';
 import { Combobox, ComboboxButton, ComboboxOption, ComboboxOptions } from '@headlessui/react';
 import { Point, RoutingConfig, SavedPlan, PlannerToolType, RoutingAlgorithm } from '../(pages)/types';
 import { routingAlgorithms } from '../(pages)/constants';
@@ -342,9 +342,133 @@ export const FiberPathsList = ({
   );
 };
 
+export const MobileMenu = ({
+  isOpen,
+  onClose,
+  title,
+  savedPlans,
+  selectedPlan,
+  setSelectedPlan,
+  loadSelectedPlan,
+  findAllFiberPaths,
+  clearFiberPaths,
+  deleteCurrentPlan
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  savedPlans: SavedPlan[];
+  selectedPlan: string;
+  setSelectedPlan: (plan: string) => void;
+  loadSelectedPlan: (planId?: string) => void;
+  findAllFiberPaths: () => void;
+  clearFiberPaths: () => void;
+  deleteCurrentPlan: () => void;
+}) => {
+  const { t } = useTranslation();
+  const menuRef = useRef<HTMLDivElement>(null);
+  
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node) 
+        && !(event.target as Element).closest('.mobile-menu-button')) {
+        onClose();
+      }
+    };
+    
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isOpen, onClose]);
+  
+  if (!isOpen) return null;
+  
+  return (
+    <div ref={menuRef} className="absolute bottom-16 left-0 right-0 mx-4 bg-white rounded-lg shadow-lg p-4 z-50">
+      <div className="flex justify-between items-center mb-4">
+        <h3 className="font-bold text-lg">{title}</h3>
+        <button 
+          onClick={onClose}
+          className="text-gray-500 hover:text-gray-700"
+        >
+          <XMarkIcon className="h-5 w-5" />
+        </button>
+      </div>
+      
+      {savedPlans.length > 0 && (
+        <div className="mb-4 flex items-center">
+          <div className="flex-1">
+            <Combobox value={selectedPlan} onChange={(value) => {
+              setSelectedPlan(value || '');
+              if (value) {
+                loadSelectedPlan(value);
+                onClose();
+              }
+            }}>
+              <div className="relative w-full">
+                <ComboboxButton className="relative w-full rounded-md bg-white py-1.5 pl-3 pr-10 text-left text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6">
+                  <span className="block truncate">
+                    {selectedPlan ? savedPlans.find(plan => plan.id === selectedPlan)?.name : t('planner.selectPlan')}
+                  </span>
+                  <span className="absolute inset-y-0 right-0 flex items-center pr-2">
+                    <ChevronUpDownIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
+                  </span>
+                </ComboboxButton>
+                <ComboboxOptions className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black/5 focus:outline-none sm:text-sm">
+                  {savedPlans.map((plan) => (
+                    <ComboboxOption 
+                      key={plan.id} 
+                      value={plan.id} 
+                      className="group relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 data-[focus]:bg-indigo-600 data-[focus]:text-white data-[focus]:outline-none"
+                    >
+                      <span className="block truncate group-data-[selected]:font-semibold">{plan.name}</span>
+                      <span className="absolute inset-y-0 right-0 hidden items-center pr-4 text-indigo-600 group-data-[selected]:flex group-data-[focus]:text-white">
+                        <CheckIcon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                    </ComboboxOption>
+                  ))}
+                </ComboboxOptions>
+              </div>
+            </Combobox>
+          </div>
+          <button onClick={deleteCurrentPlan} className="text-red-500 ml-2">
+            <TrashIcon className="w-5 h-5" />
+          </button>
+        </div>
+      )}
+      
+      <p className="text-sm text-gray-500 mb-4 italic">
+        {t('planner.mobileEditMessage')}
+      </p>
+      
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          onClick={findAllFiberPaths}
+          className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md transition-colors duration-200"
+        >
+          {t('planner.planFiber')}
+        </button>
+        <button
+          onClick={clearFiberPaths}
+          className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-md transition-colors duration-200"
+        >
+          {t('planner.clearFiberPaths')}
+        </button>
+      </div>
+    </div>
+  );
+};
+
 export const PlannerCanvas = ({
   canvasRef, selectedTool, handleMouseDown, handleMouseMove, handleMouseUp,
-  showGrid, setShowGrid
+  showGrid, setShowGrid,
+  savedPlans, selectedPlan, setSelectedPlan, loadSelectedPlan,
+  findAllFiberPaths, clearFiberPaths,
+  deleteCurrentPlan
 }: {
   canvasRef: React.RefObject<HTMLCanvasElement | null>;
   selectedTool: PlannerToolType;
@@ -353,20 +477,38 @@ export const PlannerCanvas = ({
   handleMouseUp: (e: React.MouseEvent) => void;
   showGrid: boolean;
   setShowGrid: (show: boolean) => void;
+  savedPlans: SavedPlan[];
+  selectedPlan: string;
+  setSelectedPlan: (plan: string) => void;
+  loadSelectedPlan: (planId?: string) => void;
+  findAllFiberPaths: () => void;
+  clearFiberPaths: () => void;
+  deleteCurrentPlan: () => void;
 }) => {
   const { t } = useTranslation();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen);
+  };
   
   return (
     <div className="bg-white rounded-lg shadow-md overflow-hidden relative">
       <canvas
         ref={canvasRef}
-        style={{ cursor: selectedTool === 'wall' ? 'crosshair' : selectedTool === 'erase' ? 'not-allowed' : 'default' }}
+        style={{ 
+          cursor: selectedTool === 'wall' ? 'crosshair' : selectedTool === 'erase' ? 'not-allowed' : 'default',
+          width: '100%',
+          height: 'auto',
+          maxWidth: '100%',
+          objectFit: 'contain'
+        }}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
       />
-      <div className="absolute bottom-4 right-4">
+      <div className="absolute bottom-4 right-4 hidden sm:block">
         <div className="bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-md border border-gray-200 flex items-center">
           <input 
             type="checkbox" 
@@ -383,6 +525,46 @@ export const PlannerCanvas = ({
           </span>
         </div>
       </div>
+      
+      <div className="absolute bottom-4 right-4 sm:hidden">
+        <div className="bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-md border border-gray-200 flex items-center">
+          <input 
+            type="checkbox" 
+            id="showGridMobile"
+            checked={showGrid} 
+            onChange={() => setShowGrid(!showGrid)} 
+            className="mr-2 w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500" 
+          />
+          <label htmlFor="showGridMobile" className="text-sm font-medium text-gray-900 mr-3">
+            {t('planner.grid')}
+          </label>
+          <span className="text-sm font-medium text-gray-500 border-l border-gray-300 pl-3">
+            {t('planner.gridScale')}
+          </span>
+        </div>
+      </div>
+      
+      <div className="absolute bottom-4 left-4 sm:hidden">
+        <button
+          onClick={toggleMobileMenu}
+          className="mobile-menu-button bg-white/90 backdrop-blur-sm p-2 rounded-lg shadow-md border border-gray-200"
+        >
+          <Bars3Icon className="h-6 w-6 text-gray-700" />
+        </button>
+      </div>
+      
+      <MobileMenu
+        isOpen={isMobileMenuOpen}
+        onClose={toggleMobileMenu}
+        title={t('planner.mobileMenu')}
+        savedPlans={savedPlans}
+        selectedPlan={selectedPlan}
+        setSelectedPlan={setSelectedPlan}
+        loadSelectedPlan={loadSelectedPlan}
+        findAllFiberPaths={findAllFiberPaths}
+        clearFiberPaths={clearFiberPaths}
+        deleteCurrentPlan={deleteCurrentPlan}
+      />
     </div>
   );
 };

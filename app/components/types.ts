@@ -17,6 +17,42 @@ export type NotificationProps = {
   type: 'error' | 'info';
 }
 
+export interface InputFieldProps {
+  id: string;
+  name: string;
+  type: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  label: string;
+  required?: boolean;
+}
+
+export interface SubmitButtonProps {
+  isLoading: boolean;
+  loadingText: string;
+  text: string;
+}
+
+export interface AuthFormProps {
+  title: string;
+  email: string;
+  password: string;
+  setEmail: (value: string) => void;
+  setPassword: (value: string) => void;
+  handleSubmit: (e: React.FormEvent) => void;
+  isLoading: boolean;
+  loadingText: string;
+  submitText: string;
+  footerText?: string;
+  footerLink: string;
+  footerLinkText: string;
+  t: (key: string, options?: Record<string, unknown>) => string;
+}
+
+export interface AuthFormContainerProps {
+  children: React.ReactNode;
+}
+
 export interface FaqItem {
   question: string;
   answer: string;
