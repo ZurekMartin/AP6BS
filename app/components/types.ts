@@ -1,3 +1,40 @@
+export interface ExperimentDataType {
+  equipment: {
+    devices: string[];
+    modules: string[];
+    cables: string[];
+    others: string[];
+    [key: string]: string[];
+  };
+  moduleSettings?: ModuleSettings;
+  equipmentSettings?: ModuleSettings;
+  inputVoltages?: {
+    redAnalog: string;
+    greenAnalog: string;
+    redDigital: string;
+    greenDigital: string;
+  };
+  bendRadii?: string[];
+  angles?: string[];
+  temperatures?: string[];
+  redAnalog: string[];
+  greenAnalog: string[];
+  redDigital: string[];
+  greenDigital: string[];
+  attenuation?: {
+    redAnalog: string[];
+    greenAnalog: string[];
+    redDigital: string[];
+    greenDigital: string[];
+  };
+  numericalAperture?: {
+    measuredAcceptanceAngle: string;
+    calculatedValue: string;
+    manufacturerValue: string;
+  };
+  [key: string]: unknown;
+}
+
 export type NavigationItem = {
   name: string;
   href: string;
@@ -209,9 +246,9 @@ export interface ExperimentContentProps {
     [key: string]: string;
   };
   updateActiveDataset: (key: string, value: string) => void;
-  experiment1Data: any;
-  experiment2Data: any;
-  experiment3Data: any;
+  experiment1Data: ExperimentDataType;
+  experiment2Data: ExperimentDataType;
+  experiment3Data: ExperimentDataType;
   t: (key: string, options?: Record<string, unknown>) => string;
 }
 

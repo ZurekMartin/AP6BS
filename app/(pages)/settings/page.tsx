@@ -53,7 +53,7 @@ export default function SettingsPage() {
   }) => {
     try {
       const userEmail = auth.currentUser?.email || '';
-      let updates: any = {};
+      const updates: { [key: string]: string } = {};
       if (options.field && options.value !== undefined) {
         updates[options.field] = options.value;
       }
@@ -103,7 +103,7 @@ export default function SettingsPage() {
     try {
       const userEmail = auth.currentUser?.email || '';
       let url = '/api/settings';
-      let params = [];
+      const params = [];
       if (options.historyId) params.push(`id=${encodeURIComponent(options.historyId)}`);
       if (options.all) params.push(`email=${encodeURIComponent(userEmail)}`);
       if (params.length) url += '?' + params.join('&');

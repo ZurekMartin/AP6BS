@@ -313,9 +313,9 @@ export const ExperimentContent = ({
     if (activeSection.startsWith('experiment1-')) {
       return (
         <MeasurementsTable
-          experiment={experiment1Data}
+          experiment={experiment1Data || {}}
           headers={[
-            "", ...experiment1Data.bendRadii.map((radius: string) => 
+            "", ...(experiment1Data?.bendRadii || []).map((radius: string) => 
               (radius === 'NO_BEND' ? t("data.comparisonLabel") : `${radius} mm`) + " [V]"
             )
           ]}
@@ -329,8 +329,8 @@ export const ExperimentContent = ({
     if (activeSection.startsWith('experiment2-')) {
       return (
         <MeasurementsTable
-          experiment={experiment2Data}
-          headers={["", ...experiment2Data.angles.map((angle: string) => `${angle}° [V]`)]}
+          experiment={experiment2Data || {}}
+          headers={["", ...(experiment2Data?.angles || []).map((angle: string) => `${angle}° [V]`)]}
           tableTitle="data.intensityTableTitle"
           tableLabel="data.table3Label"
           t={t}
@@ -340,8 +340,8 @@ export const ExperimentContent = ({
     
     return (
       <MeasurementsTable
-        experiment={experiment3Data}
-        headers={["", ...experiment3Data.temperatures.map((temp: string) => `${temp}°C [V]`)]}
+        experiment={experiment3Data || {}}
+        headers={["", ...(experiment3Data?.temperatures || []).map((temp: string) => `${temp}°C [V]`)]}
         tableTitle="data.temperatureTableTitle" 
         tableLabel="data.table4Label"
         t={t}
@@ -383,13 +383,13 @@ export const ExperimentContent = ({
           <DataTable
             title={t("data.attenuationValues")}
             headers={[
-              "", ...experiment1Data.bendRadii.slice(0, -1).map((radius: string) => `${radius} mm [dB]`)
+              "", ...(experiment1Data.bendRadii ?? []).slice(0, -1).map((radius: string) => `${radius} mm [dB]`)
             ]}
             rows={[
-              [t("data.redAnalogLabel"), ...experiment1Data.attenuation.redAnalog.slice(0, -1)],
-              [t("data.greenAnalogLabel"), ...experiment1Data.attenuation.greenAnalog.slice(0, -1)],
-              [t("data.redDigitalLabel"), ...experiment1Data.attenuation.redDigital.slice(0, -1)],
-              [t("data.greenDigitalLabel"), ...experiment1Data.attenuation.greenDigital.slice(0, -1)]
+              [t("data.redAnalogLabel"), ...(experiment1Data.attenuation?.redAnalog ?? []).slice(0, -1)],
+              [t("data.greenAnalogLabel"), ...(experiment1Data.attenuation?.greenAnalog ?? []).slice(0, -1)],
+              [t("data.redDigitalLabel"), ...(experiment1Data.attenuation?.redDigital || []).slice(0, -1)],
+              [t("data.greenDigitalLabel"), ...(experiment1Data.attenuation?.greenDigital || []).slice(0, -1)]
             ]}
             tableLabel={t("data.table2Label")}
           />
@@ -421,9 +421,9 @@ export const ExperimentContent = ({
           <div className="mt-4 space-y-4">
             <ResultItemRow
               items={[
-                { title: t("data.measuredAcceptanceAngle"), content: experiment2Data.numericalAperture.measuredAcceptanceAngle },
-                { title: t("data.calculatedNA"), content: experiment2Data.numericalAperture.calculatedValue },
-                { title: t("data.manufacturerNA"), content: experiment2Data.numericalAperture.manufacturerValue }
+                { title: t("data.measuredAcceptanceAngle"), content: experiment2Data.numericalAperture?.measuredAcceptanceAngle ?? 'N/A' },
+                { title: t("data.calculatedNA"), content: experiment2Data.numericalAperture?.calculatedValue ?? 'N/A' },
+                { title: t("data.manufacturerNA"), content: experiment2Data.numericalAperture?.manufacturerValue ?? 'N/A' }
               ]}
             />
             <ResultItem title={t("data.experimentSummary")} content={t("data.experiment2Results")} />

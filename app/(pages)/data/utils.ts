@@ -1,5 +1,5 @@
 import { datasetColors, filterMaps, NO_BEND } from '../constants';
-import { TranslationFunction, NavigationSectionItem, ChartDataset, ChartData, ChartConfig, ConfigParams } from '../types';
+import { TranslationFunction, NavigationSectionItem, ChartDataset, ChartData, ChartConfig, ConfigParams, ExperimentDataType } from '../types';
 
 export const createDataset = (label: string, data: string[], color: string, opacity = 0.5) => ({
   label,
@@ -57,13 +57,13 @@ const createSingleConfig = (
   const [chartTitle, xLabel, yLabel] = titles;
   const datasetIds = ['redAnalog', 'greenAnalog', 'redDigital', 'greenDigital'];
   const datasets = datasetIds.map(id => ({ 
-    id, data: dataKey === 'main' ? experiment[id] : experiment[dataKey][id] 
+    id, data: dataKey === 'main' ? experiment[id] as string[] : (experiment[dataKey as keyof ExperimentDataType] as Record<string, string[]>)[id] 
   }));
   
   const labelsKey = experiment.bendRadii ? 'bendRadii' : experiment.angles ? 'angles' : 'temperatures';
   
   return {
-    data: createChartData(experiment[labelsKey].map(labelsFn), datasets, t),
+    data: createChartData((experiment[labelsKey as keyof ExperimentDataType] as string[]).map(labelsFn), datasets, t),
     options: createChartOptions(chartTitle, xLabel, yLabel),
     baseChartNumber: baseNumber,
     activeDatasetKey: datasetKey
@@ -71,9 +71,9 @@ const createSingleConfig = (
 };
 
 export const createConfig = (
-  experiment1Data: any,
-  experiment2Data: any, 
-  experiment3Data: any,
+  experiment1Data: ExperimentDataType,
+  experiment2Data: ExperimentDataType, 
+  experiment3Data: ExperimentDataType,
   t: (key: string, options?: Record<string, unknown>) => string
 ): { [key: string]: ChartConfig } => ({
   voltage: createSingleConfig({

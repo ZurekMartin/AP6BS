@@ -16,7 +16,7 @@ export type ChartConfig = {
 };
 
 export type ConfigParams = {
-  experiment: any;
+  experiment: ExperimentDataType;
   dataKey: string;
   labelsFn: (item: string) => string;
   titles: [string, string, string];
@@ -127,4 +127,56 @@ export interface SavedPlan {
   date: string;
   image: string;
   settings?: string;
+}
+
+export interface ExperimentDataType {
+  equipment: {
+    devices: string[];
+    modules: string[];
+    cables: string[];
+    others: string[];
+    [key: string]: string[];
+  };
+  moduleSettings?: ModuleSettings;
+  equipmentSettings?: ModuleSettings;
+  inputVoltages?: {
+    redAnalog: string;
+    greenAnalog: string;
+    redDigital: string;
+    greenDigital: string;
+  };
+  bendRadii?: string[];
+  angles?: string[];
+  temperatures?: string[];
+  redAnalog: string[];
+  greenAnalog: string[];
+  redDigital: string[];
+  greenDigital: string[];
+  attenuation?: {
+    redAnalog: string[];
+    greenAnalog: string[];
+    redDigital: string[];
+    greenDigital: string[];
+  };
+  numericalAperture?: {
+    measuredAcceptanceAngle: string;
+    calculatedValue: string;
+    manufacturerValue: string;
+  };
+  [key: string]: unknown;
+}
+
+export interface ModuleSettings {
+  audioOscillator: {
+    frequency: number;
+  };
+  fiberOpticTx: {
+    txGain: string;
+    inputSignalLevel: string;
+  };
+  fiberOpticRx: {
+    sensitivityRange: string;
+    gainSettings: Record<string, string>;
+    outputSignalLevel: string;
+  };
 }
