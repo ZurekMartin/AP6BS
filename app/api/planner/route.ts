@@ -8,7 +8,7 @@ export async function POST(request: Request) {
     const { email, name, image, settings, preview } = await request.json()
 
     if (!email || !name || !image) {
-      return NextResponse.json({ error: 'Chybějící povinné parametry' }, { status: 400 })
+      return NextResponse.json({ status: 400 }, { status: 400 })
     }
 
     try {
@@ -17,9 +17,7 @@ export async function POST(request: Request) {
         .getFirst()
       
       if (existingPlan) {
-        return NextResponse.json({ 
-          error: 'Plán s tímto názvem již existuje' 
-        }, { status: 409 })
+        return NextResponse.json({ status: 409 }, { status: 409 })
       }
 
       let validatedPreview = '';
@@ -37,17 +35,13 @@ export async function POST(request: Request) {
       
       return NextResponse.json({ 
         id: newRecord.xata_id,
-        success: true 
+        status: 201 
       }, { status: 201 })
     } catch {
-      return NextResponse.json({ 
-        error: 'Databáze není dostupná' 
-      }, { status: 503 })
+      return NextResponse.json({ status: 503 }, { status: 503 })
     }
   } catch {
-    return NextResponse.json({ 
-      error: 'Chyba serveru při ukládání plánu' 
-    }, { status: 500 })
+    return NextResponse.json({ status: 500 }, { status: 500 })
   }
 }
 
@@ -57,7 +51,7 @@ export async function GET(request: Request) {
     const email = searchParams.get('email')
 
     if (!email) {
-      return NextResponse.json({ error: 'Chybějící email' }, { status: 400 })
+      return NextResponse.json({ status: 400 }, { status: 400 })
     }
 
     try {
@@ -77,13 +71,9 @@ export async function GET(request: Request) {
 
       return NextResponse.json(historyData, { status: 200 })
     } catch {
-      return NextResponse.json({ 
-        error: 'Databáze není dostupná' 
-      }, { status: 503 })
+      return NextResponse.json({ status: 503 }, { status: 503 })
     }
   } catch {
-    return NextResponse.json({ 
-      error: 'Chyba serveru při načítání plánů' 
-    }, { status: 500 })
+    return NextResponse.json({ status: 500 }, { status: 500 })
   }
 }

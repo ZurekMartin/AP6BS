@@ -1,4 +1,28 @@
+export type RoutingAlgorithm = 'besideWallRoute' | 'dropceilingRoute';
+
 export type ObjectType = 'window' | 'door' | 'fiberStart' | 'fiberEnd' | 'wall' | 'servicePoint';
+
+export type PlannerToolType = 'window' | 'door' | 'fiberStart' | 'fiberEnd' | 'wall' | 'servicePoint' | 'erase' | null;
+
+export type ActiveDatasetState = {
+  [key: string]: string;
+};
+
+export type ChartConfig = {
+  data: ChartData;
+  options: Record<string, unknown>;
+  baseChartNumber: number;
+  activeDatasetKey: string;
+};
+
+export type ConfigParams = {
+  experiment: ExperimentDataType;
+  dataKey: string;
+  labelsFn: (item: string) => string;
+  titles: [string, string, string];
+  baseNumber: number;
+  datasetKey: string;
+};
 
 export interface Point {
   x: number;
@@ -79,8 +103,6 @@ export interface FilterOption {
   label: string;
 }
 
-export type RoutingAlgorithm = 'besideWallRoute' | 'dropceilingRoute';
-
 export interface RoutingConfig {
   allowThroughDoors: boolean;
   allowThroughWindows: boolean;
@@ -107,4 +129,54 @@ export interface SavedPlan {
   settings?: string;
 }
 
-export type PlannerToolType = 'window' | 'door' | 'fiberStart' | 'fiberEnd' | 'wall' | 'servicePoint' | 'erase' | null;
+export interface ExperimentDataType {
+  equipment: {
+    devices: string[];
+    modules: string[];
+    cables: string[];
+    others: string[];
+    [key: string]: string[];
+  };
+  moduleSettings?: ModuleSettings;
+  equipmentSettings?: ModuleSettings;
+  inputVoltages?: {
+    redAnalog: string;
+    greenAnalog: string;
+    redDigital: string;
+    greenDigital: string;
+  };
+  bendRadii?: string[];
+  angles?: string[];
+  temperatures?: string[];
+  redAnalog: string[];
+  greenAnalog: string[];
+  redDigital: string[];
+  greenDigital: string[];
+  attenuation?: {
+    redAnalog: string[];
+    greenAnalog: string[];
+    redDigital: string[];
+    greenDigital: string[];
+  };
+  numericalAperture?: {
+    measuredAcceptanceAngle: string;
+    calculatedValue: string;
+    manufacturerValue: string;
+  };
+  [key: string]: unknown;
+}
+
+export interface ModuleSettings {
+  audioOscillator: {
+    frequency: number;
+  };
+  fiberOpticTx: {
+    txGain: string;
+    inputSignalLevel: string;
+  };
+  fiberOpticRx: {
+    sensitivityRange: string;
+    gainSettings: Record<string, string>;
+    outputSignalLevel: string;
+  };
+}

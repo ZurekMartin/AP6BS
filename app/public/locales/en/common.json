@@ -7,166 +7,231 @@
     "planner": "Planner",
     "data": "Data",
     "settings": "Settings",
-    "signOut": "Sign out",
+    "signOut": "Sign Out",
     "login": "Login",
     "register": "Register",
-    "openMainMenu": "Open main menu"
+    "openMainMenu": "Open Main Menu"
+  },
+  "notification": {
+    "errorTitle": "Error",
+    "infoTitle": "Information"
   },
   "error": {
-    "title": "Error",
     "wrongEmail": "Invalid email",
     "wrongPassword": "Invalid password",
     "emailInUse": "Email is already in use",
     "loginError": "Login error",
     "updateError": "Update error",
-    "fetchError": "Fetch error"
+    "fetchError": "Fetch error",
+    "deleteError": "Delete error",
+    "planNameRequired": "Plan name is required",
+    "planExistsError": "A plan with this name already exists",
+    "planLoadError": "Plan load error",
+    "planSelectRequired": "Select a plan to load"
+  },
+  "info": {
+    "planSaved": "Plan successfully saved",
+    "planLoaded": "Plan successfully loaded",
+    "updateSuccess": "Successfully updated",
+    "deleteSuccess": "Successfully deleted",
+    "allDeletedSuccess": "All items successfully deleted"
   },
   "dashboard": {
     "title": "Dashboard",
-    "hero": "Bachelor thesis <br /> of subject AP6BS",
-    "description": "This web application is an implementation of the topic 'Analysis of the influence of external conditions on the properties of optical fibers and the design of an application for optimal installation'. It contains graphical display of experimental data and the ability to user-customize an account.",
+    "hero": "Bachelor's Thesis<br />from AP6BS course",
+    "description": "This web application is an implementation of the topic 'Analysis of External Conditions on Optical Fiber Properties and Development of an Application for Optimal Installation'.",
     "plannerButton": "Planner",
-    "dataButton": "Measured data",
-    "faq": "Frequently asked questions"
+    "dataButton": "Measurement Data",
+    "faq": "Frequently Asked Questions"
   },
   "planner": {
     "planner": "Planner",
     "grid": "Grid",
-    "insertObjects": "Editing mode",
+    "gridScale": "0.5 m / cell",
+    "insertObjects": "Edit Mode",
     "window": "Window",
     "door": "Door",
-    "servicePoint": "Service point",
-    "fiberStart": "Fiber start",
-    "fiberEnd": "Fiber end",
+    "servicePoint": "Service Point",
+    "fiberStart": "Fiber Start",
+    "fiberEnd": "Fiber End",
     "wall": "Wall",
     "erase": "Erase",
-    "fiberRestriction": "Fiber restriction",
-    "fiberRestrictionTooltip": "By checking this option, you allow the fiber to pass through the given object.",
+    "fiberRestrictionTooltip": "Check to allow fiber passage through this object.",
     "planning": "Planning",
-    "routingAlgorithm": "Routing algorithm",
-    "besideWallRoute": "Beside wall routing",
-    "dropceilingRoute": "Drop ceiling routing",
-    "planFiber": "Plan fiber",
-    "clearFiberPaths": "Clear fiber paths",
-    "planManagement": "Plan management",
-    "planManagementTooltip": "After entering the plan name and clicking the 'Export plan' button, the plan is automatically exported. If you want to load an existing plan, simply select the plan from the list and the plan will be automatically loaded.",
-    "planName": "Plan name",
-    "exportPlan": "Export plan",
-    "selectPlan": "Load plan",
-    "loadPlan": "Load plan",
-    "fiberPaths": "Fiber paths",
-    "fiberPathsTooltip": "Click on the path to highlight it in the plan.",
-    "path": "Path",
-    "distance": "Distance",
-    "pathNumber": "Fiber path no.",
-    "totalLength": "Total length",
-    "cableRequirements": "Cable requirements",
-    "cableLength": "Cable length",
+    "routingAlgorithm": "Routing Algorithm",
+    "besideWallRoute": "Wall-side Routing",
+    "dropceilingRoute": "Suspended Ceiling Routing",
+    "planFiber": "Plan Routes",
+    "clearFiberPaths": "Clear Routes",
+    "planManagement": "Plan Management",
+    "planManagementTooltip": "After entering a plan name and clicking 'Export Plan', the plan will be automatically exported. To load an existing plan, simply select it from the list.",
+    "planName": "Plan Name",
+    "exportPlan": "Export Plan",
+    "selectPlan": "Load Plan",
+    "loadPlan": "Load Plan",
+    "fiberPaths": "Fiber Routes",
+    "fiberPathsTooltip": "Click on a route to highlight it in the floor plan.",
+    "path": "Route",
+    "distance": "Length",
+    "pathNumber": "Fiber Route No.",
+    "totalLength": "Total Length",
+    "cableRequirements": "Cable Requirements",
+    "cableLength": "Cable Length",
     "cableCount": "Quantity",
-    "customLength": "Custom length from reel",
-    "totalCableCount": "Total cables",
+    "customLength": "Custom Length from Spool",
+    "totalCableCount": "Total Cables",
     "totalCableCountUnit": "pcs",
-    "faq": "Frequently asked questions"
+    "faq": "Frequently Asked Questions",
+    "mobileMenu": "Mobile Menu",
+    "mobileEditMessage": "Extended functions are not available in the mobile version.",
+    "closeMenu": "Close Menu"
   },
   "data": {
-    "experiment1": "Experiment 1 - Fiber bend radius",
-    "experiment2": "Experiment 2 - Acceptance angle of optical fiber",
-    "task1Title": "Voltage dependence on the radius of fiber bend",
-    "task2Title": "Acceptance angle of optical fiber",
-    "table1Label": "Table 1",
-    "table2Label": "Table 2",
-    "table3Label": "Table 3",
-    "comparisonLabel": "Without bend",
-    "redAnalogLabel": "Red wavelength - analog",
-    "greenAnalogLabel": "Green wavelength - analog",
-    "redDigitalLabel": "Red wavelength - digital",
-    "greenDigitalLabel": "Green wavelength - digital",
-    "measurementSettings": "Measurement settings",
-    "chartTitle": "Voltage dependence on fiber bend radius chart",
-    "angleChartTitle": "Acceptance angle of optical fiber chart",
-    "radiusLabel": "Fiber bend radius",
-    "angleLabel": "Acceptance angle",
+    "experiment1": "Experiment No. 1 - Optical Fiber Bend Radius",
+    "experiment2": "Experiment No. 2 - Optical Fiber Acceptance Angle",
+    "experiment3": "Experiment No. 3 - Optical Fiber Temperature",
+    "task1Title": "Voltage Dependence on Optical Fiber Bend Radius",
+    "task2Title": "Optical Fiber Acceptance Angle",
+    "task3Title": "Voltage Dependence on Optical Fiber Temperature",
+    "table1Label": "Table No. 1 - Measured Voltage Values in Relation to Bend Radius",
+    "table2Label": "Table No. 2 - Calculated Attenuation Values for Bend Radii",
+    "table3Label": "Table No. 3 - Measured Voltage Values in Relation to Angle of Incidence",
+    "table4Label": "Table No. 4 - Measured Voltage Values in Relation to Temperature",
+    "comparisonLabel": "Without Bending",
+    "redAnalogLabel": "Red Wavelength - Analog",
+    "greenAnalogLabel": "Green Wavelength - Analog",
+    "redDigitalLabel": "Red Wavelength - Digital",
+    "greenDigitalLabel": "Green Wavelength - Digital",
+    "measurementSettings": "Device and Module Settings",
+    "chart1Title": "Graph of Voltage vs. Bend Radius",
+    "chart2Title": "Graph of Attenuation vs. Bend Radius",
+    "chart3Title": "Graph of Voltage vs. Angle of Incidence",
+    "chart4Title": "Graph of Attenuation vs. Angle of Incidence",
+    "chart5Title": "Graph of Voltage vs. Temperature",
+    "angleChartTitle": "Dependency Graph",
+    "radiusLabel": "Bend Radius",
+    "angleLabel": "Angle of Incidence",
+    "temperatureLabel": "Temperature",
     "voltageLabel": "Voltage",
-    "intensityLabel": "Intensity",
-    "lossLabel": "Loss",
-    "equipment": "Equipment",
-    "measurements": "Measurements",
-    "voltageTableTitle": "Measured voltage values at the receiver",
-    "intensityTableTitle": "Measured intensity values",
-    "voltageCharts": "Voltage charts",
-    "intensityCharts": "Intensity charts",
-    "attenuationCharts": "Attenuation charts",
-    "frequencySetting": "Audio oscillator frequency: {{frequency}} Hz",
-    "inputVoltageSetting": "Input voltage: {{voltages}} V",
+    "intensityLabel": "Voltage",
+    "lossLabel": "Attenuation",
+    "equipment": "Equipment Used",
+    "measurements": "Measured Data",
+    "voltageTableTitle": "Measured Voltage Values in Relation to Bend Radius",
+    "intensityTableTitle": "Measured Voltage Values in Relation to Angle of Incidence",
+    "temperatureTableTitle": "Measured Voltage Values in Relation to Temperature",
+    "attenuationValues": "Calculated Attenuation Values",
+    "voltageCharts": "Voltage Graphs",
+    "attenuationCharts": "Attenuation Graphs",
+    "frequencySetting": "Audio Oscillator Frequency: {{frequency}} Hz",
+    "inputVoltageSetting": "Input Voltage: {{voltages}} V",
     "gainSetting": "Gain: {{gains}}",
-    "analogGraphLabel": "Analog signals",
-    "digitalGraphLabel": "Digital signals",
-    "allGraphsLabel": "All signals",
-    "measurementDevice": "Measurement device",
-    "modules": "Modules",
-    "cables": "Cables",
-    "additionalEquipment": "Additional equipment",
-    "moduleSettings": "Module settings",
-    "attenuationFormula": "Formula for calculating attenuation",
-    "attenuationFormulaLegend": "where V1 is the reference voltage and V2 is the voltage compared to it. The above equations are shown with a negative sign to display the attenuation in positive values, in accordance with the practice of the optical fiber industry.",
-    "naFormula": "Formula for calculating the numerical aperture",
+    "analogGraphLabel": "Analog Signals",
+    "digitalGraphLabel": "Digital Signals",
+    "allGraphsLabel": "All Signals",
+    "measurementDevice": "Measurement Device Used",
+    "modules": "Modules Used",
+    "cables": "Cables Used",
+    "additionalEquipment": "Additional Equipment",
+    "moduleSettings": "Module Settings",
+    "attenuationFormula": "Attenuation Calculation Formula",
+    "attenuationFormulaLegend": "where V1 is the reference voltage and V2 is the voltage we are comparing with it. The equations above include a negative sign to display attenuation as positive values, in accordance with optical fiber industry practice.",
+    "naFormula": "Numerical Aperture Calculation Formula",
     "naFormulaLegend": "where θa is the acceptance angle of the optical fiber, which was experimentally measured.",
-    "attenuationValues": "Calculated attenuation values",
-    "acceptanceAngle": "Acceptance angle",
-    "numericalAperture": "Numerical aperture",
-    "experimentResults": "Experiment results",
-    "measuredAcceptanceAngle": "Measured acceptance angle",
-    "calculatedNA": "Calculated numerical aperture",
-    "manufacturerNA": "Numerical aperture given by the manufacturer",
-    "faq": "Frequently asked questions",
-    "chartSelection": "Chart selection",
-    "analogSignalAttenuation": "Analog signal attenuation",
-    "digitalSignalAttenuation": "Digital signal attenuation",
-    "criticalBendRadius": "Critical bend radius",
-    "experiment1AnalogResults": "For analog signals, it was found that with decreasing fiber bend radius, the signal attenuation increased significantly. The red wavelength showed greater sensitivity to bending than the green wavelength.",
-    "experiment1DigitalResults": "Digital signals were practically immune to fiber bends. Even at the smallest tested bend radius, there was no measurable attenuation.",
-    "criticalRadiusResults": "The critical bend radius, at which significant attenuation begins (approximately 3 dB), was found to be 12.5 mm for the red and 7.5 mm for the green wavelength in the analog mode.",
-    "graphTitle": "Graph {{number}}",
-    "experimentSummary": "Experiment summary",
-    "experiment2Results": "The measurement of the acceptance angle of the optical fiber confirmed that the experimentally determined numerical aperture (NA) is very close to the value specified by the manufacturer. This confirms the correctness of the measurement method and shows that the properties of the tested fiber correspond to the specification. The red wavelength showed a slightly wider acceptance angle than the green wavelength.",
-    "selectSection": "Please select a section from the navigation on the left",
+    "acceptanceAngle": "Acceptance Angle",
+    "numericalAperture": "Numerical Aperture",
+    "experimentResults": "Experiment Results",
+    "measuredAcceptanceAngle": "Measured Acceptance Angle",
+    "calculatedNA": "Calculated Numerical Aperture",
+    "manufacturerNA": "Manufacturer's Specified Numerical Aperture",
+    "faq": "Frequently Asked Questions",
+    "chartSelection": "Chart Selection",
+    "analogSignalAttenuation": "Analog Signal Attenuation",
+    "digitalSignalAttenuation": "Digital Signal Attenuation",
+    "criticalBendRadius": "Critical Bend Radius",
+    "experiment1AnalogResults": "For analog signals, it was found that as the bend radius of the optical fiber decreases, signal attenuation significantly increases. The red wavelength shows greater sensitivity to bending than the green wavelength.",
+    "experiment1DigitalResults": "Digital signals were practically immune to fiber bending. Even at the smallest tested bend radius, no measurable attenuation occurred.",
+    "criticalRadiusResults": "The critical bend radius at which significant attenuation begins to occur (approximately 3 dB) was determined to be 12.5 mm for red and 7.5 mm for green wavelength in analog mode.",
+    "experiment2Results": "Measuring the acceptance angle of the optical fiber demonstrated that the experimentally determined numerical aperture (NA) is very close to the value specified by the manufacturer. This confirms the correctness of the measurement method and shows that the properties of the tested fiber match the specification. The red wavelength exhibited a slightly wider acceptance angle than the green wavelength.",
+    "experiment3Results": "Measuring the effect of temperature on signal transmission through optical fiber showed that with increasing temperature, there is a slight increase in transmitted voltage. This effect was more pronounced for analog signals than for digital ones. Overall, however, the temperature effect in the tested range of 25-70 °C was relatively small and did not have a significant impact on transmission functionality.",
+    "temperatureResults": "Effect of Temperature on Signal Transmission",
+    "graph1Description": "Graph No. 1 - Voltage vs. Bend Radius for Red Wavelength - Analog",
+    "graph2Description": "Graph No. 2 - Voltage vs. Bend Radius for Green Wavelength - Analog",
+    "graph3Description": "Graph No. 3 - Voltage vs. Bend Radius for Analog Signals",
+    "graph4Description": "Graph No. 4 - Voltage vs. Bend Radius for Red Wavelength - Digital",
+    "graph5Description": "Graph No. 5 - Voltage vs. Bend Radius for Green Wavelength - Digital",
+    "graph6Description": "Graph No. 6 - Voltage vs. Bend Radius for Digital Signals",
+    "graph7Description": "Graph No. 7 - Voltage vs. Bend Radius for All Signals",
+    "graph8Description": "Graph No. 8 - Attenuation vs. Bend Radius for Red Wavelength - Analog",
+    "graph9Description": "Graph No. 9 - Attenuation vs. Bend Radius for Green Wavelength - Analog",
+    "graph10Description": "Graph No. 10 - Attenuation vs. Bend Radius for Analog Signals",
+    "graph11Description": "Graph No. 11 - Attenuation vs. Bend Radius for Red Wavelength - Digital",
+    "graph12Description": "Graph No. 12 - Attenuation vs. Bend Radius for Green Wavelength - Digital",
+    "graph13Description": "Graph No. 13 - Attenuation vs. Bend Radius for Digital Signals",
+    "graph14Description": "Graph No. 14 - Attenuation vs. Bend Radius for All Signals",
+    "graph15Description": "Graph No. 15 - Voltage vs. Angle of Incidence for Red Wavelength - Analog",
+    "graph16Description": "Graph No. 16 - Voltage vs. Angle of Incidence for Green Wavelength - Analog",
+    "graph17Description": "Graph No. 17 - Voltage vs. Angle of Incidence for Analog Signals",
+    "graph18Description": "Graph No. 18 - Voltage vs. Angle of Incidence for Red Wavelength - Digital",
+    "graph19Description": "Graph No. 19 - Voltage vs. Angle of Incidence for Green Wavelength - Digital",
+    "graph20Description": "Graph No. 20 - Voltage vs. Angle of Incidence for Digital Signals",
+    "graph21Description": "Graph No. 21 - Voltage vs. Angle of Incidence for All Signals",
+    "graph22Description": "Graph No. 22 - Attenuation vs. Angle of Incidence for Red Wavelength - Analog",
+    "graph23Description": "Graph No. 23 - Attenuation vs. Angle of Incidence for Green Wavelength - Analog",
+    "graph24Description": "Graph No. 24 - Attenuation vs. Angle of Incidence for Analog Signals",
+    "graph25Description": "Graph No. 25 - Attenuation vs. Angle of Incidence for Red Wavelength - Digital",
+    "graph26Description": "Graph No. 26 - Attenuation vs. Angle of Incidence for Green Wavelength - Digital",
+    "graph27Description": "Graph No. 27 - Attenuation vs. Angle of Incidence for Digital Signals",
+    "graph28Description": "Graph No. 28 - Attenuation vs. Angle of Incidence for All Signals",
+    "graph29Description": "Graph No. 29 - Voltage vs. Temperature for Red Wavelength - Analog",
+    "graph30Description": "Graph No. 30 - Voltage vs. Temperature for Green Wavelength - Analog",
+    "graph31Description": "Graph No. 31 - Voltage vs. Temperature for Analog Signals",
+    "graph32Description": "Graph No. 32 - Voltage vs. Temperature for Red Wavelength - Digital",
+    "graph33Description": "Graph No. 33 - Voltage vs. Temperature for Green Wavelength - Digital",
+    "graph34Description": "Graph No. 34 - Voltage vs. Temperature for Digital Signals",
+    "graph35Description": "Graph No. 35 - Voltage vs. Temperature for All Signals",
+    "experimentSummary": "Experiment Summary",
+    "selectSection": "Select a section from the navigation on the left",
     "audioOscillator": "AUDIO OSCILLATOR",
     "fiberOpticTx": "FIBER OPTIC TX",
     "fiberOpticRx": "FIBER OPTIC RX",
     "txGain": "TX Gain (PCB jumper)",
-    "inputSignalLevel": "Input Signal Level Select",
+    "inputSignalLevel": "Input Signal Level Selection",
+    "inputVoltage": "Input Voltage",
     "sensitivityRange": "Sensitivity Range (PCB jumper)",
-    "photoDetectorGain": "Photo Detector Gain",
-    "outputSignalLevel": "Output Signal Level Select",
+    "photoDetectorGain": "Photodetector Gain",
+    "outputSignalLevel": "Output Signal Level Selection",
     "EMONA_TIMS": "EMONA TIMS 301C - PC enabled",
     "NOTEBOOK": "Notebook with USB port",
     "AUDIO_OSCILLATOR": "AUDIO OSCILLATOR",
     "FIBER_OPTIC_TX_RED": "FIBER OPTIC TX (RED)",
     "FIBER_OPTIC_TX_GREEN": "FIBER OPTIC TX (GREEN)",
     "FIBER_OPTIC_RX": "FIBER OPTIC RX",
-    "BANANA_CABLES": "4x - 4 mm banana connection cable",
+    "BANANA_CABLES": "4x - 4 mm banana patch cable",
     "OPTICAL_PATCH_CABLE": "Optical patch cable 1m",
-    "FIBER_HOLDERS": "2x - fiber holder",
+    "OPTICAL_PATCH_CABLES": "2x - optical patch cables 1m",
+    "FIBER_HOLDERS": "2x - patch cable holder",
     "PICOSCOPE": "PicoScope 7 software",
     "RADIUS_PAPER": "Paper with pre-drawn fiber bend radii",
     "ANGLE_PAPER": "Paper with pre-drawn angles",
     "redWavelength": "RED",
     "greenWavelength": "GREEN",
     "analog": "analog",
-    "digital": "digital"
+    "digital": "digital",
+    "HAIR_DRYER": "Hair dryer or other heat source"
   },
   "settings": {
     "profile": "Profile",
     "email": "Email",
     "username": "Username",
-    "name": "Name",
-    "surname": "Surname",
+    "name": "First Name",
+    "surname": "Last Name",
     "localization": "Localization",
     "history": "History",
-    "deleteAll": "Delete all",
+    "deleteAll": "Delete All",
     "delete": "Delete",
-    "noPreview": "No preview",
-    "faq": "Frequently asked questions"
+    "noPreview": "No Preview",
+    "faq": "Frequently Asked Questions"
   },
   "login": {
     "title": "Login",
@@ -174,10 +239,7 @@
     "password": "Password",
     "login": "Login",
     "loggingIn": "Logging in...",
-    "noAccount": "Don't have an account?",
-    "wrongPassword": "Wrong password",
-    "wrongEmail": "Wrong email",
-    "loginError": "Login error"
+    "noAccount": "Don't have an account yet?"
   },
   "register": {
     "title": "Register",
@@ -185,126 +247,95 @@
     "password": "Password",
     "register": "Register",
     "registering": "Registering...",
-    "alreadyAccount": "Already have an account?",
-    "wrongPassword": "Wrong password",
-    "wrongEmail": "Wrong email",
-    "emailInUse": "Email is already in use"
+    "alreadyAccount": "Already have an account?"
   },
   "faq": {
     "dashboard": [
       {
         "question": "What are the basic functions of the web application?",
-        "answer": "The application allows for the planning of optical fiber paths, viewing data collected during experiments, and managing user profiles."
+        "answer": "The application allows planning optical fiber routes, displaying data measured during experiments, and managing user profiles."
       },
       {
         "question": "What does the Planner page contain?",
-        "answer": "The Planner page contains tools for planning optical fiber paths and visualizing various installation options."
+        "answer": "The Planner page contains tools for planning optical fiber routes and visualizing various installation options."
       },
       {
         "question": "What does the Data page contain?",
-        "answer": "The Data page displays data collected from experiments with optical fibers and allows for their analysis using graphs."
+        "answer": "The Data page displays measured data from experiments with optical fibers and allows their analysis using graphs."
       },
       {
         "question": "Where can I change my profile settings?",
-        "answer": "You can change your profile settings on the Settings page, where you can manage your personal data and items in the history of exported plans."
+        "answer": "You can change your profile settings on the Settings page, where you can manage your personal information and items in the history of exported plans."
       }
     ],
     "planner": [
       {
-        "question": "How can I start planning?",
-        "answer": "To start planning, select the tool you want to use. You can add objects such as windows, doors, service points, and other objects to the surface. Or you can select the mode for drawing a wall or deleting it."
+        "question": "How do I start planning?",
+        "answer": "First, choose the tool you want to use. You can add either objects like 'Window', 'Door', 'Service Point', 'Fiber Start', and 'Fiber End' or 'Wall'. To delete an object, select the 'Erase' tool."
       },
       {
-        "question": "How can I delete objects?",
-        "answer": "Select the 'Erase' tool and click on the objects you want to delete."
+        "question": "How do I save my plan?",
+        "answer": "You can save the current plan by entering a plan name and clicking the 'Export Plan' button. Your plan will be saved, and you can later load it by selecting it from the list of saved plans."
       },
       {
-        "question": "How can I save my plan?",
-        "answer": "Enter the plan name in the appropriate field and click the 'Export plan' button. Your plan will be saved and you can load it later."
-      },
-      {
-        "question": "How can I load a saved plan?",
-        "answer": "Select the plan from the list of saved plans and click on it. The plan will be automatically loaded and displayed."
+        "question": "How do I load a saved plan?",
+        "answer": "Select a plan from the list of saved plans and click on it. The plan will automatically load and display."
       },
       {
         "question": "Where can I manage all saved plans?",
-        "answer": "You can manage all saved plans on the Settings page in the 'History' section, where all the plans you have saved are listed."
+        "answer": "You can manage all saved plans on the Settings page in the 'History' section, which lists all the plans you have saved."
       },
       {
-        "question": "How can I delete the current plan?",
-        "answer": "Click on the trash icon next to the plan name to delete it. This will reset the grid and the drawn plan will be deleted."
+        "question": "How do I delete the current plan?",
+        "answer": "To delete the current plan, click on the trash icon next to the plan selection section. This will reset the grid and delete the drawn plan."
       },
       {
-        "question": "How can I set the fiber tracing limit?",
-        "answer": "You can set the fiber tracing limit in the 'Fiber tracing limit' section, where you can enable or disable the passage of objects such as doors, windows, and service points."
+        "question": "How do I set fiber routing?",
+        "answer": "You can set fiber routing restrictions in the 'Planning' section, where you can enable or disable passage through 'Door', 'Window', and 'Service Point' objects and choose between the 'Wall-side Routing' or 'Suspended Ceiling Routing' algorithms. You can clear planned routes from the grid by clicking the 'Clear Routes' button."
       },
       {
-        "question": "How can I delete the displayed paths?",
-        "answer": "You can delete the displayed paths by clicking the 'Delete paths' button. This will remove the paths from the plan."
-      },
-      {
-        "question": "Where can I find a list of all planned paths with their lengths?",
-        "answer": "You can find a list of all planned paths with their lengths in the 'Fiber paths' section, where all the paths you have planned are listed."
-      },
-      {
-        "question": "How can I highlight the fiber path?",
-        "answer": "You can highlight the fiber path by clicking on the item in the 'Fiber paths' section. This will highlight the path you have planned."
-      },
-      {
-        "question": "What is the scale of the planning surface?",
-        "answer": "The scale of the planning surface is 0.5m/cell."
-      },
-      {
-        "question": "How can I view or hide the grid in the planner?",
-        "answer": "You can view or hide the grid by checking the 'Grid' box in the lower right corner of the planning surface."
+        "question": "Where can I find a list of all planned routes with their lengths?",
+        "answer": "You can find a list of all planned routes with their lengths in the 'Fiber Routes' section, which lists all the routes you have planned. Clicking on a route's endpoint in the grid or clicking on a route in the list will highlight that route in the grid."
       }
     ],
     "data": [
       {
         "question": "What experiments are available in the Data section?",
-        "answer": "The Data section contains two experiments: Experiment 1 investigates the dependence of voltage on the radius of fiber bend, and Experiment 2 focuses on the acceptance angle of optical fiber."
+        "answer": "In the Data section, three experiments are available: Experiment No. 1 examines the voltage dependence on the bend radius of optical fiber, Experiment No. 2 concerns the acceptance angle of optical fiber, and Experiment No. 3 examines the effect of temperature on optical fiber properties."
       },
       {
         "question": "How can I navigate between different parts of the experiments?",
-        "answer": "You can navigate between different parts of the experiments using the navigation menu on the left side of the page, where the experiments are divided into individual sections."
+        "answer": "To navigate between different parts of the experiments, you can use the navigation menu on the left side of the page, where the experiments are divided into individual sections. In the mobile version, navigation is located at the top of the page."
+      },
+      {
+        "question": "How can I minimize the navigation to see more content on the page?",
+        "answer": "You can minimize the navigation by clicking on the arrow next to the experiment title, and you can expand the navigation again in the same way."
       },
       {
         "question": "How can I filter the displayed graphs?",
-        "answer": "You can filter the displayed graphs using the buttons in the 'Chart selection' section, where you can select which signals you want to display (red/green wavelength, analog/digital signals)."
+        "answer": "You can filter graphs using the buttons in the 'Chart Selection' section, where you can select which signals you want to display (red/green wavelength, analog/digital signals)."
       }
     ],
     "settings": [
       {
-        "question": "How can I change my username?",
-        "answer": "You can change your username by clicking the edit icon next to your name."
+        "question": "How do I change my username, first name, or last name?",
+        "answer": "You can change your username, first name, or last name by clicking on the edit icon next to your username, first name, or last name."
       },
       {
-        "question": "How can I change my name?",
-        "answer": "You can change your name by clicking the edit icon next to your name."
+        "question": "How do I change the application language?",
+        "answer": "You can change the application language by clicking on the edit icon next to localization and selecting the desired language."
       },
       {
-        "question": "How can I change my surname?",
-        "answer": "You can change your surname by clicking the edit icon next to your surname."
+        "question": "How do I delete a specific plan or all records in history?",
+        "answer": "You can delete a specific plan or all records in history by clicking the 'Delete' button next to the corresponding record or by clicking the 'Delete All' button in the history section."
       },
       {
-        "question": "How can I change the language of the application?",
-        "answer": "You can change the language of the application by clicking the edit icon next to the localization and selecting the desired language."
+        "question": "How do I display a large preview of the floor plan in a history item?",
+        "answer": "You can display a large preview of the floor plan by clicking on the preview image in the history item."
       },
       {
-        "question": "How can I delete all records in the history?",
-        "answer": "You can delete all records in the history by clicking the 'Delete all' button in the 'History' section."
-      },
-      {
-        "question": "How can I view a large preview of the plan in the history item?",
-        "answer": "You can view a large preview of the plan by clicking on the preview image in the history item."
-      },
-      {
-        "question": "How can I edit a record in the history?",
-        "answer": "You can edit a record in the history by clicking the edit icon next to the corresponding record."
-      },
-      {
-        "question": "How can I delete an item in the history?",
-        "answer": "You can delete an item in the history by clicking the 'Delete' button next to the corresponding item."
+        "question": "How do I edit a record in history?",
+        "answer": "You can edit a record in history by clicking on the edit icon next to the corresponding record."
       }
     ]
   }

@@ -8,7 +8,7 @@ export async function POST(request: Request) {
     const { email } = await request.json()
 
     if (!email) {
-      return NextResponse.json({ status: 400 })
+      return NextResponse.json({ status: 400 }, { status: 400 })
     }
 
     const baseUsername = email.split('@')[0]
@@ -26,8 +26,8 @@ export async function POST(request: Request) {
       username: username,
     })
 
-    return NextResponse.json({ status: 200 })
+    return NextResponse.json({ status: 200 }, { status: 200 })
   } catch {
-    return NextResponse.json({ status: 500 })
+    return NextResponse.json({ status: 500 }, { status: 500 })
   }
 } 

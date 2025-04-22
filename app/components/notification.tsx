@@ -1,27 +1,42 @@
-'use client'
-
 import { useState, useEffect } from 'react'
 import { Transition } from '@headlessui/react'
-import { ExclamationCircleIcon } from '@heroicons/react/24/outline'
+import { ExclamationCircleIcon, InformationCircleIcon } from '@heroicons/react/24/outline'
 import { XMarkIcon } from '@heroicons/react/20/solid'
 import { useTranslation } from 'react-i18next'
-import { ErrorNotificationProps } from './types'
+import { NotificationProps } from './types'
 
-export default function ErrorNotification({ message }: ErrorNotificationProps) {
+export default function Notification({ message, type }: NotificationProps) {
   const [show, setShow] = useState(true)
+  const [lastMessage, setLastMessage] = useState<string | null>(null)
+  const [timestamp, setTimestamp] = useState<number>(0)
   const { t } = useTranslation()
 
   useEffect(() => {
     if (message) {
-      setShow(true);
+      setShow(true)
+      setLastMessage(message)
+      setTimestamp(Date.now())
+      
       const timer = setTimeout(() => {
-        setShow(false);
-      }, 2000);
-      return () => clearTimeout(timer);
+        setShow(false)
+      }, 2000)
+      
+      return () => clearTimeout(timer)
     }
-  }, [message]);
+  }, [message, timestamp])
 
-  if (!show || !message) return null;
+  useEffect(() => {
+    if (!message && lastMessage) {
+      setLastMessage(null)
+    }
+  }, [message, lastMessage])
+
+  if (!show || !message) return null
+
+  const isError = type === 'error'
+  const iconClass = isError ? 'text-red-400' : 'text-gray-400'
+  const title = isError ? t("notification.errorTitle") : t("notification.infoTitle")
+  const Icon = isError ? ExclamationCircleIcon : InformationCircleIcon
 
   return (
     <>
@@ -35,10 +50,10 @@ export default function ErrorNotification({ message }: ErrorNotificationProps) {
               <div className="p-4">
                 <div className="flex items-start">
                   <div className="shrink-0">
-                    <ExclamationCircleIcon aria-hidden="true" className="size-6 text-red-400" />
+                    <Icon aria-hidden="true" className={`size-6 ${iconClass}`} />
                   </div>
                   <div className="ml-3 w-0 flex-1 pt-0.5">
-                    <p className="text-sm font-medium text-gray-900">{t("error.title")}</p>
+                    <p className="text-sm font-medium text-gray-900">{title}</p>
                     <p className="mt-1 text-sm text-gray-500">{message}</p>
                   </div>
                   <div className="ml-4 flex shrink-0">
@@ -61,4 +76,4 @@ export default function ErrorNotification({ message }: ErrorNotificationProps) {
       </div>
     </>
   )
-}
+} 

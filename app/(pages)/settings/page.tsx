@@ -1,17 +1,14 @@
 'use client'
 
 import { auth } from '../../lib/firebase'
-import { CheckIcon, XMarkIcon, PencilSquareIcon, ChevronUpDownIcon } from '@heroicons/react/24/outline'
 import { useEffect, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18next from "../../lib/i18n";
 import { localizations, profileFields } from '../constants';
-import ErrorNotification from '../../components/errorNotification'
-import { UserData, HistoryData } from '../types'
-import { Combobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions } from '@headlessui/react'
-import ImagePreview from '../../components/ImagePreview'
-import Image from 'next/image'
-import { FaqItem } from '../types'
+import Notification from '../../components/notification'
+import { UserData, HistoryData, FaqItem } from '../types'
+import { ImagePreview, ProfileSection, HistorySection } from '../../components/settingsComponents'
+import FAQ from '../../components/faq'
 
 export default function SettingsPage() {
   const [userData, setUserData] = useState<UserData | null>(null)
@@ -21,7 +18,7 @@ export default function SettingsPage() {
   const [editHistoryId, setEditHistoryId] = useState<string | null>(null)
   const [editHistoryValue, setEditHistoryValue] = useState('')
   const [error, setError] = useState("");
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [info, setInfo] = useState("");
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const { t } = useTranslation("");
 
@@ -29,14 +26,6 @@ export default function SettingsPage() {
     if (!data) return false;
     return data.startsWith('data:image/') && data.includes('base64,');
   };
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${day}. ${month}. ${year}`;
-  }
 
   const fetchUserData = useCallback(async () => {
     try {
@@ -50,127 +39,96 @@ export default function SettingsPage() {
         setHistoryData(data.history);
       }
     } catch {
-      setError(t("error.fetchError"));
+      setError('');
+      setTimeout(() => setError(t("error.fetchError")), 10);
     }
   }, [t]);
 
-  const handleUpdate = async (field: string) => {
-    if (editField === field) {
-      try {
-        const userEmail = auth.currentUser?.email || '';
-
-        const response = await fetch('/api/settings', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            email: userEmail,
-            updates: {
-              [field]: editValue,
-            },
-          }),
-        })
-        
-        if (response.ok) {
-          await fetchUserData()
-          setEditField(null)
-          setEditValue('')
+  const handleUpdate = async (options: {
+    field?: string,
+    value?: string,
+    localization?: string,
+    historyId?: string,
+    historyValue?: string
+  }) => {
+    try {
+      const userEmail = auth.currentUser?.email || '';
+      const updates: { [key: string]: string } = {};
+      if (options.field && options.value !== undefined) {
+        updates[options.field] = options.value;
+      }
+      if (options.localization) {
+        updates.localization = options.localization;
+      }
+      if (options.historyId && options.historyValue !== undefined) {
+        updates.id = options.historyId;
+        updates.name = options.historyValue;
+      }
+      const response = await fetch('/api/settings', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: userEmail,
+          updates,
+        }),
+      });
+      if (response.ok) {
+        await fetchUserData();
+        setEditField(null);
+        setEditValue('');
+        setEditHistoryId(null);
+        setEditHistoryValue('');
+        setError("");
+        setInfo('');
+        setTimeout(() => setInfo(t("info.updateSuccess")), 10);
+        if (options.localization) {
+          await i18next.changeLanguage(options.localization);
+          setTimeout(() => setInfo(t("info.updateSuccess")), 10);
         }
-      } catch {
-        setError(t("error.updateError"));
-      }
-    } else {
-      setEditField(field)
-      setEditValue(userData?.[field as keyof UserData] || '')
-    }
-  }
-
-  const handleLocalizationUpdate = async (newValue: string) => {
-    try {
-      const userEmail = auth.currentUser?.email || '';
-
-      const response = await fetch('/api/settings', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: userEmail,
-          updates: {
-            localization: newValue
-          },
-        }),
-      })
-      
-      if (response.ok) {
-        await fetchUserData()
-        await i18next.changeLanguage(newValue)
-        setEditField(null)
+      } else {
+        setError('');
+        setTimeout(() => setError(t("error.updateError")), 10);
+        setInfo("")
       }
     } catch {
-      setError(t("error.updateError"));
-    }
-  }
-
-  const handleDeleteAllHistory = async () => {
-    try {
-      const userEmail = auth.currentUser?.email || '';
-      const response = await fetch(`/api/settings?email=${encodeURIComponent(userEmail)}`, {
-        method: 'DELETE',
-      });
-
-      if (response.ok) {
-        setHistoryData([]);
-      }
-    } catch {
-      setError(t("error.deleteError"));
+      setError('');
+      setTimeout(() => setError(t("error.updateError")), 10);
+      setInfo("")
     }
   };
 
-  const handleDeleteHistoryRecord = async (id: string) => {
-    try {
-      const response = await fetch(`/api/settings?id=${encodeURIComponent(id)}`, {
-        method: 'DELETE',
-      });
-
-      if (response.ok) {
-        setHistoryData(prev => prev.filter(record => record.id !== id));  
-      }
-    } catch {
-      setError(t("error.deleteError"));
-    }
-  };
-
-  const handleHistoryUpdate = async (id: string) => {
+  const handleDelete = async (options: { historyId?: string, all?: boolean } = {}) => {
     try {
       const userEmail = auth.currentUser?.email || '';
-
-      const response = await fetch('/api/settings', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: userEmail,
-          updates: {
-            id,
-            name: editHistoryValue,
-          },
-        }),
-      })
-      
+      let url = '/api/settings';
+      const params = [];
+      if (options.historyId) params.push(`id=${encodeURIComponent(options.historyId)}`);
+      if (options.all) params.push(`email=${encodeURIComponent(userEmail)}`);
+      if (params.length) url += '?' + params.join('&');
+      const response = await fetch(url, { method: 'DELETE' });
       if (response.ok) {
-        setHistoryData(prev => prev.map(record => 
-          record.id === id ? { ...record, name: editHistoryValue } : record
-        ));
-        setEditHistoryId(null)
-        setEditHistoryValue('')
+        if (options.historyId) {
+          setHistoryData(prev => prev.filter(record => record.id !== options.historyId));
+          setTimeout(() => setInfo(t("info.deleteSuccess")), 10);
+        } else if (options.all) {
+          setHistoryData([]);
+          setTimeout(() => setInfo(t("info.allDeletedSuccess")), 10);
+        }
+        setError("");
+        setInfo('');
+      } else {
+        setError('');
+        setTimeout(() => setError(t("error.deleteError")), 10);
+        setInfo("")
       }
     } catch {
-      setError(t("error.updateError"));
+      setError('');
+      setTimeout(() => setError(t("error.deleteError")), 10);
+      setInfo("")
     }
-  }
+  };
 
   useEffect(() => {
     fetchUserData();
@@ -182,238 +140,55 @@ export default function SettingsPage() {
 
   return (
     <>
-      {/* Image preview */}
       {previewImage && (
         <ImagePreview 
           src={previewImage} 
           onClose={() => setPreviewImage(null)} 
         />
       )}
-
-      {/* Container */}
       <div className="mx-auto max-w-7xl pt-6 lg:flex lg:gap-x-16 lg:px-8">
         <div className="sm:px-6 lg:flex-auto lg:px-0">
           <div className="mx-auto max-w-2xl space-y-16 sm:space-y-20 lg:mx-0 lg:max-w-none">
-            
-            {/* Profile */}
-            <div id="profile">
-              <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{t("settings.profile")}</h2>
-              <dl className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
-                {profileFields.map(({ label, field }, index) => (
-                  <div key={index} className="py-6 sm:flex justify-between">
-                    <dt className="font-medium text-gray-900 sm:w-1/3 sm:flex-none sm:pr-6 text-left">{t(label)}</dt>
-                    <dd className="mt-1 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto sm:w-1/3 text-left">
-                      {editField === field ? (
-                        field === 'localization' ? (
-                          <Combobox
-                            value={editValue}
-                            onChange={(value) => handleLocalizationUpdate(value as string)}
-                          >
-                            <div className="relative mt-2">
-                              <ComboboxInput
-                                className="block w-full rounded-md bg-white py-1.5 pl-3 pr-12 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
-                                onChange={(event) => setEditValue(event.target.value)}
-                                displayValue={(value) => localizations.find(loc => loc.value === value)?.label || ''}
-                              />
-                              <ComboboxButton className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
-                                <ChevronUpDownIcon className="size-5 text-gray-400" aria-hidden="true" />
-                              </ComboboxButton>
-                              <ComboboxOptions className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black/5 focus:outline-none sm:text-sm">
-                                {localizations.map(loc => (
-                                  <ComboboxOption
-                                    key={loc.value}
-                                    value={loc.value}
-                                    className="group relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 data-[focus]:bg-indigo-600 data-[focus]:text-white data-[focus]:outline-none"
-                                  >
-                                    <span className="block truncate group-data-[selected]:font-semibold">{loc.label}</span>
-                                    <span className="absolute inset-y-0 right-0 hidden items-center pr-4 text-indigo-600 group-data-[selected]:flex group-data-[focus]:text-white">
-                                      <CheckIcon className="size-5" aria-hidden="true" />
-                                    </span>
-                                  </ComboboxOption>
-                                ))}
-                              </ComboboxOptions>
-                            </div>
-                          </Combobox>
-                        ) : (
-                          <div className="relative w-full">
-                            <input
-                              type="text"
-                              value={editValue}
-                              onChange={(e) => setEditValue(e.target.value)}
-                              onKeyDown={(e) => e.key === 'Escape' ? setEditField(null) : e.key === 'Enter' && handleUpdate(field)}
-                              className="border rounded px-2 py-1 w-full"
-                              autoFocus
-                              disabled={field === 'email'}
-                            />
-                            <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex space-x-2">
-                              <CheckIcon
-                                className="h-5 w-5 text-green-500 cursor-pointer"
-                                onClick={() => handleUpdate(field)}
-                              />
-                              <XMarkIcon
-                                className="h-5 w-5 text-red-500 cursor-pointer"
-                                onClick={() => setEditField(null)}
-                              />
-                            </div>
-                          </div>
-                        )
-                      ) : (
-                        <div className="text-gray-900 sm:w-1/3 text-left">
-                          {field === 'email' 
-                            ? <span className="text-gray-500">{userData?.[field as keyof UserData] || ''}</span>
-                            : field === 'localization' 
-                              ? localizations.find(loc => loc.value === userData?.localization)?.label || ''
-                              : userData?.[field as keyof UserData] || ''}
-                        </div>
-                      )}
-                      {field !== 'localization' && field !== 'email' && (
-                        <button
-                          type="button"
-                          onClick={() => handleUpdate(field)}
-                          className="font-semibold text-indigo-600 hover:text-indigo-500"
-                        >
-                          {editField !== field && <PencilSquareIcon className="h-5 w-5" />}
-                        </button>
-                      )}
-                      {field === 'localization' && !editField && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditField('localization')
-                            setEditValue(userData?.localization || 'cs')
-                          }}
-                          className="font-semibold text-indigo-600 hover:text-indigo-500"
-                        >
-                          <PencilSquareIcon className="h-5 w-5" />
-                        </button>
-                      )}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-
-            {/* History */}
+            <ProfileSection 
+              userData={userData}
+              profileFields={profileFields}
+              localizations={localizations}
+              editField={editField}
+              setEditField={setEditField}
+              editValue={editValue}
+              setEditValue={setEditValue}
+              handleUpdate={(field) => {
+                if (editField === 'localization') {
+                  handleUpdate({ localization: editValue });
+                } else {
+                  handleUpdate({ field, value: editValue });
+                }
+              }}
+              handleLocalizationUpdate={(value) => handleUpdate({ localization: value })}
+              t={t}
+            />
             {historyData.length > 0 && (
-              <div id="history">
-                <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900 flex justify-between items-center">
-                  {t("settings.history")}
-                <button
-                  type="button"
-                  onClick={handleDeleteAllHistory}
-                  className="border border-red-600 text-red-600 hover:bg-red-600 hover:text-white rounded px-2 py-1 text-sm transition duration-200"
-                >
-                  {t("settings.deleteAll")}
-                </button>
-              </h2>
-              <dl className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
-                {historyData.map(({ id, date, name, preview }, index) => (
-                  <div key={index} className="py-6 flex justify-between items-center">
-                    <div className="flex-1">
-                      <span className="text-gray-500">{formatDate(date)}</span>
-                    </div>
-                    <div className="flex-1 text-left">
-                      {editHistoryId === id ? (
-                        <div className="relative w-full">
-                          <input
-                            type="text"
-                            value={editHistoryValue}
-                            onChange={(e) => setEditHistoryValue(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Escape' ? setEditHistoryId(null) : e.key === 'Enter' && handleHistoryUpdate(id)}
-                            className="border rounded px-2 py-1 w-full"
-                            autoFocus
-                          />
-                          <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex space-x-2">
-                            <CheckIcon
-                              className="h-5 w-5 text-green-500 cursor-pointer"
-                              onClick={() => handleHistoryUpdate(id)}
-                            />
-                            <XMarkIcon
-                              className="h-5 w-5 text-red-500 cursor-pointer"
-                              onClick={() => {
-                                setEditHistoryId(null)
-                                setEditHistoryValue('')
-                              }}
-                            />
-                          </div>
-                        </div>
-                      ) : (
-                        <span className="font-medium text-gray-900">
-                          {name}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      {isValidImageData(preview) ? (
-                        <Image 
-                          src={preview || ''} 
-                          alt={name} 
-                          width={64}
-                          height={48}
-                          className="rounded object-cover border border-gray-200 cursor-pointer transition-all duration-200" 
-                          onClick={() => setPreviewImage(preview || null)}
-                          onError={(e) => {
-                            console.error("Chyba při načítání náhledu:", preview?.substring(0, 30) + "...");
-                            e.currentTarget.style.display = 'none';
-                            e.currentTarget.nextElementSibling?.classList.remove('hidden');
-                          }}
-                        />
-                      ) : (
-                        <div className="w-16 h-12 rounded bg-gray-200 flex items-center justify-center text-xs text-gray-500">
-                          {t("settings.noPreview")}
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex-1 text-right flex justify-end items-center space-x-4">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditHistoryId(id)
-                          setEditHistoryValue(name)
-                        }}
-                        className="font-semibold text-indigo-600 hover:text-indigo-500"
-                      >
-                        <PencilSquareIcon className="h-5 w-5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteHistoryRecord(id)}
-                        className="border border-red-600 text-red-600 hover:bg-red-600 hover:text-white rounded px-2 py-1 text-sm transition duration-200"
-                      >
-                        {t("settings.delete")}
-                      </button>
-                    </div>
-                  </div>
-                ))}
-                </dl>
-              </div>
+              <HistorySection 
+                historyData={historyData}
+                editHistoryId={editHistoryId}
+                editHistoryValue={editHistoryValue}
+                setEditHistoryId={setEditHistoryId}
+                setEditHistoryValue={setEditHistoryValue}
+                handleHistoryUpdate={(id) => handleUpdate({ historyId: id, historyValue: editHistoryValue })}
+                handleDeleteHistoryRecord={(id) => handleDelete({ historyId: id })}
+                handleDeleteAllHistory={() => handleDelete({ all: true })}
+                setPreviewImage={setPreviewImage}
+                isValidImageData={isValidImageData}
+                formatDate={(date) => new Date(date).toLocaleDateString('cs-CZ')}
+                t={t}
+              />
             )}
-
-            {/* FAQ */}
-            <div id="faq">
-              <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{t("settings.faq")}</h2>
-              <dl className="px-4 mb-6 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
-                {(t("faq.settings", { returnObjects: true }) as FaqItem[]).map(({ question, answer }, index: number) => (
-                  <div key={index} className="py-6">
-                    <dt className="flex justify-between items-center font-medium text-gray-900 cursor-pointer" onClick={() => setOpenIndex(openIndex === index ? null : index)}>
-                      <span>{question}</span>
-                      <span className="h-5 w-5">
-                        {openIndex === index ? '−' : '+'}
-                      </span>
-                    </dt>  
-                    <dd className={`mt-4 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto ${openIndex === index ? 'block' : 'hidden'}`}>
-                      {answer}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+            <FAQ items={t("faq.settings", { returnObjects: true }) as FaqItem[]} />
           </div>
         </div>
       </div>
-
-      {/* Error notification */}
-      <ErrorNotification message={error} />
+      <Notification message={error} type="error" />
+      <Notification message={info} type="info" />
     </>
   )
 }
