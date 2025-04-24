@@ -68,7 +68,7 @@ export default function LoginPage() {
   }, [t]);
 
   return (
-    <>
+    <main>
       <AuthFormContainer>
         <AuthForm 
           title={t("login.title")}
@@ -86,6 +86,6 @@ export default function LoginPage() {
         />
       </AuthFormContainer>
       <Notification message={error} type="error" />
-    </>
+    </main>
   )
 }

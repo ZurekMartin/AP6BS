@@ -27,78 +27,56 @@ export default function Header({ pageTitle }: HeaderProps) {
   };
 
   return (
-    <>
-    <div className="min-h-full">
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <Disclosure as="nav" className="border-b border-gray-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 justify-between">
-            <div className="flex items-center sm:hidden">
-              <h2 className="text-base/7 font-semibold text-gray-900 flex-1">{pageTitle}</h2>
-            </div>
-            <div className="flex">
-              <div className="hidden sm:-my-px sm:ml-0 sm:flex sm:space-x-8">
-                {navigation.map((item) => (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    aria-current={item.href === currentPath ? 'page' : undefined}
-                    className={
-                      item.href === currentPath
-                        ? 'border-indigo-500 text-gray-900 inline-flex items-center border-b-2 px-1 pt-1 text-sm font-medium'
-                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center border-b-2 px-1 pt-1 text-sm font-medium'
-                    }
-                  >
-                    {t(item.name)}
-                  </Link>
-                ))}
-              </div>
-            </div>
-            <div className="flex items-center">
-              <button onClick={handleSignOut} className="text-sm text-gray-700 hover:text-gray-900 hidden sm:block">
-                {t('navigation.signOut')}
-              </button>
-            </div>
-            <div className="-mr-2 flex items-center sm:hidden">
-              <DisclosureButton className="group relative inline-flex items-center justify-center rounded-md bg-white p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-                <span className="absolute -inset-0.5" />
-                <span className="sr-only">{t('navigation.openMainMenu')}</span>
-                <Bars3Icon aria-hidden="true" className="block size-6 group-data-[open]:hidden" />
-                <XMarkIcon aria-hidden="true" className="hidden size-6 group-data-[open]:block" />
-              </DisclosureButton>
-            </div>
-          </div>
+    <header>
+      <Disclosure as="nav" className="border-b border-gray-200 bg-white px-8 mx-auto max-w-7xl">
+        <div className="flex h-16 items-center justify-between">
+          <h2 className="text-base/7 font-semibold text-gray-900 sm:hidden">{pageTitle}</h2>
+          <nav className="hidden sm:flex sm:space-x-8">
+            {navigation.map((item) => (
+              <Link
+                key={item.name}
+                href={item.href}
+                aria-current={item.href === currentPath ? 'page' : undefined}
+                className={`text-sm text-gray-700 hover:text-gray-900 ${item.href === currentPath ? 'font-bold' : ''}`}
+              >
+                {t(item.name)}
+              </Link>
+            ))}
+          </nav>
+          <button onClick={handleSignOut} className="text-sm text-gray-700 hover:text-gray-900 hidden sm:block">
+            {t('navigation.signOut')}
+          </button>
+          <DisclosureButton className="group -mr-2 p-2 text-gray-400 sm:hidden">
+            <span className="sr-only">{t('navigation.openMainMenu')}</span>
+            <Bars3Icon aria-hidden="true" className="block size-6 group-data-[open]:hidden" />
+            <XMarkIcon aria-hidden="true" className="hidden size-6 group-data-[open]:block" />
+          </DisclosureButton>
         </div>
-
         <DisclosurePanel className="sm:hidden">
-          <div className="space-y-1 pb-3 pt-2">
+          <hr className="border-t border-gray-200" />
+          <nav>
             {navigation.map((item) => (
               <DisclosureButton
                 key={item.name}
                 as="a"
                 href={item.href}
                 aria-current={item.href === currentPath ? 'page' : undefined}
-                className={
-                  item.href === currentPath
-                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700 block border-l-4 py-2 pl-3 pr-4 text-base font-medium'
-                    : 'border-transparent text-gray-600 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-800 block border-l-4 py-2 pl-3 pr-4 text-base font-medium'
-                }
+                className={`block py-4 text-base text-gray-700 hover:text-gray-900 ${item.href === currentPath ? 'font-bold' : ''}`}
               >
                 {t(item.name)}
               </DisclosureButton>
             ))}
+            <hr className="border-t border-gray-200" />
             <DisclosureButton
               onClick={handleSignOut}
-              className="block border-l-4 py-2 pl-3 pr-4 text-base font-medium text-gray-700 hover:text-gray-900"
+              className="block py-4 text-base text-gray-700 hover:text-gray-900"
             >
               {t('navigation.signOut')}
             </DisclosureButton>
-          </div>
+          </nav>
         </DisclosurePanel>
       </Disclosure>
-    </div>
-  </div>
-  <Notification message={error} type="error" />
-  </>
-)
+      <Notification message={error} type="error" />
+    </header>
+  )
 }

@@ -92,7 +92,7 @@ export default function RegisterPage() {
   }, [t]);
 
   return (
-    <>
+    <main>
       <AuthFormContainer>
         <AuthForm 
           title={t("register.title")}
@@ -110,6 +110,6 @@ export default function RegisterPage() {
         />
       </AuthFormContainer>
       <Notification message={error} type="error" />
-    </>
+    </main>
   )
 }

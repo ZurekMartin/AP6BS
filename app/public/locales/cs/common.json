@@ -1,5 +1,5 @@
 {
-  "loading": "Načítání",
+  "loading": "Načítání...",
   "update": "Aktualizovat",
   "save": "Uložit",
   "navigation": {
@@ -61,8 +61,8 @@
     "routingAlgorithm": "Algoritmus trasování",
     "besideWallRoute": "Trasování podél stěny",
     "dropceilingRoute": "Trasování stropním podhledem",
-    "planFiber": "Naplánovat trasy",
-    "clearFiberPaths": "Smazat trasy",
+    "planFiber": "Zobrazit trasy",
+    "clearFiberPaths": "Skrýt trasy",
     "planManagement": "Správa plánů",
     "planManagementTooltip": "Po zadání názvu plánu a kliku na tlačítko 'Exportovat plán' se plán automaticky exportuje. V případě, že chcete načíst již existující plán, stačí plán vybrat ze seznamu.",
     "planName": "Název plánu",
@@ -83,7 +83,6 @@
     "totalCableCountUnit": "ks",
     "faq": "Časté otázky",
     "mobileMenu": "Mobilní menu",
-    "mobileEditMessage": "Rozšířené funkce nejsou dostupné v mobilní verzi.",
     "closeMenu": "Zavřít menu"
   },
   "data": {
@@ -149,9 +148,8 @@
     "analogSignalAttenuation": "Útlum analogového signálu",
     "digitalSignalAttenuation": "Útlum digitálního signálu",
     "criticalBendRadius": "Kritický poloměr ohybu",
-    "experiment1AnalogResults": "U analogových signálů bylo zjištěno, že s klesajícím poloměrem ohybu optického vlákna se výrazně zvyšuje útlum signálu. Červená vlnová délka vykazuje větší citlivost na ohyb než zelená.",
-    "experiment1DigitalResults": "Digitální signály byly vůči ohybům vlákna prakticky imunní. Ani při nejmenším testovaném poloměru ohybu nedošlo k měřitelnému útlumu.",
-    "criticalRadiusResults": "Kritický poloměr ohybu, při kterém začíná docházet k významnému útlumu (cca 3 dB), byl zjištěn u poloměru ohybu 12,5 mm pro červenou a 7,5 mm pro zelenou vlnovou délku v analogovém režimu.",
+    "experiment1Results": "Měření vlivu poloměru ohybu na optické vlákno ukázalo, že u analogových signálů se s klesajícím poloměrem ohybu výrazně zvyšuje útlum signálu, přičemž červená vlnová délka je citlivější než zelená. Naproti tomu digitální signály byly vůči ohybům prakticky imunní. Kritický poloměr ohybu, při kterém začíná docházet k významnému útlumu (cca 3 dB), byl zjištěn u hodnoty 12,5 mm pro červenou a 7,5 mm pro zelenou vlnovou délku v analogovém režimu.",
+    "bendRadiusResults": "Vliv poloměru ohybu na přenos signálu",
     "experiment2Results": "Měření akceptačního úhlu optického vlákna prokázalo, že experimentálně zjištěná numerická apertura (NA) se velmi blíží hodnotě udávané výrobcem. Toto potvrzuje správnost měřicí metody a ukazuje, že vlastnosti testovaného vlákna odpovídají specifikaci. Červená vlnová délka vykazovala o něco širší akceptační úhel než zelená vlnová délka.",
     "experiment3Results": "Měření vlivu teploty na přenos signálu optickým vláknem ukázalo, že s rostoucí teplotou dochází k mírnému nárůstu přenášeného napětí. Tento efekt byl výraznější u analogových signálů než u digitálních. Celkově však byl vliv teploty v testovaném rozsahu 25-70 °C relativně malý a neměl zásadní dopad na funkčnost přenosu.",
     "temperatureResults": "Vliv teploty na přenos signálu",
@@ -190,7 +188,7 @@
     "graph33Description": "Graf č. 33 - Závislost napětí na teplotě pro zelenou vlnovou délku - digital",
     "graph34Description": "Graf č. 34 - Závislost napětí na teplotě pro digitální signály",
     "graph35Description": "Graf č. 35 - Závislost napětí na teplotě pro všechny signály",
-    "experimentSummary": "Shrnutí experimentu",
+    "experimentSummary": "Vliv akceptačního úhlu na přenos signálu",
     "selectSection": "Vyberte sekci z navigace vlevo",
     "audioOscillator": "AUDIO OSCILLATOR",
     "fiberOpticTx": "FIBER OPTIC TX",
@@ -218,7 +216,8 @@
     "greenWavelength": "GREEN",
     "analog": "analog",
     "digital": "digital",
-    "HAIR_DRYER": "Fén nebo jiný zdroj tepla"
+    "HAIR_DRYER": "Fén nebo jiný zdroj tepla",
+    "mobileChartsMessage": "Grafy nejsou dostupné v mobilní verzi."
   },
   "settings": {
     "profile": "Profil",

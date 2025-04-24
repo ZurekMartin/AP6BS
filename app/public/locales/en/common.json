@@ -1,5 +1,5 @@
 {
-  "loading": "Loading",
+  "loading": "Loading...",
   "update": "Update",
   "save": "Save",
   "navigation": {
@@ -61,8 +61,8 @@
     "routingAlgorithm": "Routing Algorithm",
     "besideWallRoute": "Wall-side Routing",
     "dropceilingRoute": "Suspended Ceiling Routing",
-    "planFiber": "Plan Routes",
-    "clearFiberPaths": "Clear Routes",
+    "planFiber": "Show Routes",
+    "clearFiberPaths": "Hide Routes",
     "planManagement": "Plan Management",
     "planManagementTooltip": "After entering a plan name and clicking 'Export Plan', the plan will be automatically exported. To load an existing plan, simply select it from the list.",
     "planName": "Plan Name",
@@ -83,7 +83,6 @@
     "totalCableCountUnit": "pcs",
     "faq": "Frequently Asked Questions",
     "mobileMenu": "Mobile Menu",
-    "mobileEditMessage": "Extended functions are not available in the mobile version.",
     "closeMenu": "Close Menu"
   },
   "data": {
@@ -149,9 +148,8 @@
     "analogSignalAttenuation": "Analog Signal Attenuation",
     "digitalSignalAttenuation": "Digital Signal Attenuation",
     "criticalBendRadius": "Critical Bend Radius",
-    "experiment1AnalogResults": "For analog signals, it was found that as the bend radius of the optical fiber decreases, signal attenuation significantly increases. The red wavelength shows greater sensitivity to bending than the green wavelength.",
-    "experiment1DigitalResults": "Digital signals were practically immune to fiber bending. Even at the smallest tested bend radius, no measurable attenuation occurred.",
-    "criticalRadiusResults": "The critical bend radius at which significant attenuation begins to occur (approximately 3 dB) was determined to be 12.5 mm for red and 7.5 mm for green wavelength in analog mode.",
+    "experiment1Results": "The measurement of bend radius effects on optical fiber showed that for analog signals, attenuation significantly increases as the bend radius decreases, with the red wavelength being more sensitive than green. In contrast, digital signals were practically immune to bending effects. The critical bend radius at which significant attenuation begins to occur (approximately 3 dB) was determined to be 12.5 mm for red and 7.5 mm for green wavelength in analog mode.",
+    "bendRadiusResults": "Effect of Bend Radius on Signal Transmission",
     "experiment2Results": "Measuring the acceptance angle of the optical fiber demonstrated that the experimentally determined numerical aperture (NA) is very close to the value specified by the manufacturer. This confirms the correctness of the measurement method and shows that the properties of the tested fiber match the specification. The red wavelength exhibited a slightly wider acceptance angle than the green wavelength.",
     "experiment3Results": "Measuring the effect of temperature on signal transmission through optical fiber showed that with increasing temperature, there is a slight increase in transmitted voltage. This effect was more pronounced for analog signals than for digital ones. Overall, however, the temperature effect in the tested range of 25-70 °C was relatively small and did not have a significant impact on transmission functionality.",
     "temperatureResults": "Effect of Temperature on Signal Transmission",
@@ -190,7 +188,7 @@
     "graph33Description": "Graph No. 33 - Voltage vs. Temperature for Green Wavelength - Digital",
     "graph34Description": "Graph No. 34 - Voltage vs. Temperature for Digital Signals",
     "graph35Description": "Graph No. 35 - Voltage vs. Temperature for All Signals",
-    "experimentSummary": "Experiment Summary",
+    "experimentSummary": "Effect of Acceptance Angle on Signal Transmission",
     "selectSection": "Select a section from the navigation on the left",
     "audioOscillator": "AUDIO OSCILLATOR",
     "fiberOpticTx": "FIBER OPTIC TX",
@@ -218,7 +216,8 @@
     "greenWavelength": "GREEN",
     "analog": "analog",
     "digital": "digital",
-    "HAIR_DRYER": "Hair dryer or other heat source"
+    "HAIR_DRYER": "Hair dryer or other heat source",
+    "mobileChartsMessage": "Charts are not available in the mobile version."
   },
   "settings": {
     "profile": "Profile",

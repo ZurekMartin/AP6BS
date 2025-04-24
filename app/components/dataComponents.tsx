@@ -20,7 +20,7 @@ export const SubsectionTitle = ({ children, className = "" }: SubsectionTitlePro
 export const ResultItem = ({ title, content, className = "" }: ResultItemProps) => (
   <div className={`bg-gray-50 p-4 rounded-md ${className}`}>
     <h5 className="text-sm font-medium text-gray-900">{title}</h5>
-    <p className="mt-1 text-sm text-gray-600">{content}</p>
+    <p className="mt-1 text-sm text-gray-600 text-justify">{content}</p>
   </div>
 );
 
@@ -30,7 +30,7 @@ export const FormulaBox = ({ title, formula, legend }: FormulaBoxProps) => (
     <div className="mt-2 p-4 bg-gray-50 rounded-md">
       <p className="text-center font-medium" dangerouslySetInnerHTML={{ __html: formula }}></p>
     </div>
-    <p className="text-xs text-gray-500 italic mt-2">{legend}</p>
+    <p className="text-xs text-gray-500 italic mt-2 text-justify">{legend}</p>
   </SectionContainer>
 );
 
@@ -202,17 +202,26 @@ export const ChartComponent = ({ chartType, chartConfigs, activeDatasets, update
   
   return (
     <div className="space-y-6">
-      <ChartSelector
-        options={chartOptions}
-        activeOption={activeDatasetValue}
-        setActiveOption={(value) => updateActiveDataset(config.activeDatasetKey, value)}
-        t={t}
-      />
-      <div className="rounded-lg border border-gray-200 p-6">
-        <Line options={config.options} data={filterDatasets(config.data, activeDatasetValue, t)} />
-        <p className="text-center italic mt-4">
-          {t(`data.graph${getChartNumber(config.baseChartNumber, activeDatasetValue)}Description`)}
-        </p>
+      <div className="lg:hidden">
+        <SectionContainer>
+          <div className="flex items-center justify-center py-8 px-4 text-center">
+            <p className="text-gray-500 text-sm">{t("data.mobileChartsMessage")}</p>
+          </div>
+        </SectionContainer>
+      </div>
+      <div className="hidden lg:block">
+        <ChartSelector
+          options={chartOptions}
+          activeOption={activeDatasetValue}
+          setActiveOption={(value) => updateActiveDataset(config.activeDatasetKey, value)}
+          t={t}
+        />
+        <div className="rounded-lg border border-gray-200 p-6 mb-6 mt-6">
+          <Line options={config.options} data={filterDatasets(config.data, activeDatasetValue, t)} />
+          <p className="text-center italic mt-4">
+            {t(`data.graph${getChartNumber(config.baseChartNumber, activeDatasetValue)}Description`)}
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -265,7 +274,7 @@ export const NavigationSidebar = ({ navigationItems, activeSection, setActiveSec
                   onClick={() => setActiveSection(subsection.id)}
                   className={`${activeSection === subsection.id ? 'bg-indigo-50 text-indigo-600' : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'} 
                     group w-full flex ${isNavCollapsed && !isMobile ? 'justify-center' : 'items-center'} 
-                    pl-2 pr-1 py-2 text-left text-sm font-medium rounded-md focus:outline-none`}
+                    pl-2 pr-1 py-2 text-sm font-medium rounded-md focus:outline-none`}
                   title={subsection.title}
                 >
                   {isNavCollapsed && !isMobile ? getIconForSection(subsection.id) : subsection.title}
@@ -279,12 +288,12 @@ export const NavigationSidebar = ({ navigationItems, activeSection, setActiveSec
   );
 
   return (
-    <div className={`transition-all duration-300 ${isNavCollapsed ? 'lg:w-1/12' : 'lg:w-1/3'} pb-6 max-lg:w-full max-lg:mb-4 max-lg:order-1`}>
+    <aside className={`transition-all duration-300 ${isNavCollapsed ? 'lg:w-1/12' : 'lg:w-1/3'} pb-0 sm:pb-6 max-lg:w-full max-lg:order-1`}>
       <div className="sticky top-4">
         <nav className="space-y-1 hidden lg:block">{renderNavItems(false)}</nav>
         <nav className="space-y-1 lg:hidden">{renderNavItems(true)}</nav>
       </div>
-    </div>
+    </aside>
   );
 };
 
@@ -372,7 +381,7 @@ export const ExperimentContent = ({
   
   if (activeSection === 'experiment1-experimentResults') {
     return (
-      <div>
+      <>
         <FormulaBox
           title={t("data.attenuationFormula")}
           formula={`<span style='font-style:italic'>${t("data.lossLabel")} = -20 &middot; Log(<span style='display:inline-block;vertical-align:middle;text-align:center;margin:0 3px'><span style='display:block;border-bottom:1px solid;padding:0 2px'>V<sub>2</sub></span><span style='display:block;padding:0 2px'>V<sub>1</sub></span></span>)</span>`}
@@ -398,18 +407,16 @@ export const ExperimentContent = ({
         <SectionContainer className="mb-6">
           <SectionTitle>{t("data.experimentResults")}</SectionTitle>
           <div className="mt-4 space-y-4">
-            <ResultItem title={t("data.analogSignalAttenuation")} content={t("data.experiment1AnalogResults")} />
-            <ResultItem title={t("data.digitalSignalAttenuation")} content={t("data.experiment1DigitalResults")} />
-            <ResultItem title={t("data.criticalBendRadius")} content={t("data.criticalRadiusResults")} />
+            <ResultItem title={t("data.bendRadiusResults")} content={t("data.experiment1Results")} />
           </div>
         </SectionContainer>
-      </div>
+      </>
     );
   }
     
   if (activeSection === 'experiment2-experimentResults') {
     return (
-      <div>
+      <>
         <FormulaBox
           title={t("data.naFormula")}
           formula={`<span style='font-style:italic'>${t("data.numericalAperture")} = sin &theta;<sub>a</sub></span>`}
@@ -429,7 +436,7 @@ export const ExperimentContent = ({
             <ResultItem title={t("data.experimentSummary")} content={t("data.experiment2Results")} />
           </div>
         </SectionContainer>
-      </div>
+      </>
     );
   }
 
@@ -444,12 +451,12 @@ export const ExperimentContent = ({
     );
   }
     
-  return <div>{t("data.selectSection")}</div>;
+  return <p>{t("data.selectSection")}</p>;
 };
 
 export const PageTitle = ({ title }: PageTitleProps) => (
   <>
-    <h2 className="hidden sm:block px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{title}</h2>
-    <hr className="hidden sm:block px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/" />
+    <h2 className="text-base/7 font-semibold text-gray-900">{title}</h2>
+    <hr className="mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/" />
   </>
 ); 

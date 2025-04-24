@@ -334,88 +334,88 @@ export default function PlannerPage() {
     setTooltipPosition({ x: e.clientX, y: e.clientY }); 
   };
 
+  const showMobileMargin = !!fiberPaths[0];
+
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-        <PageTitle title={t("planner.planner")} />
-        <div className="mx-auto max-w-7xl pt-0 sm:pt-6 lg:flex lg:gap-x-16 lg:px-8">
-          <div className="sm:px-6 lg:flex-auto lg:px-0">
-            <div className="mx-auto max-w-2xl space-y-16 sm:space-y-20 lg:mx-0 lg:max-w-none">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-0 sm:gap-6">
-                <div className="lg:col-span-2 flex flex-col gap-0 sm:gap-6">
-                  <PlannerCanvas 
-                    canvasRef={canvasRef}
-                    selectedTool={selectedTool}
-                    handleMouseDown={handleMouseDown}
-                    handleMouseMove={handleMouseMove}
-                    handleMouseUp={handleMouseUp}
-                    showGrid={showGrid}
-                    setShowGrid={setShowGrid}
-                    savedPlans={savedPlans}
-                    selectedPlan={selectedPlan}
-                    setSelectedPlan={setSelectedPlan}
-                    loadSelectedPlan={loadSelectedPlan}
-                    findAllFiberPaths={findAllFiberPaths}
-                    clearFiberPaths={() => setFiberPaths([])}
-                    deleteCurrentPlan={() => { setObjects([]); setSelectedPlan(''); setFiberPaths([]); }}
-                  />
-                  <div className="hidden sm:block">
-                    <PlanManagement
-                      planName={planName}
-                      setPlanName={setPlanName}
-                      exportPlan={exportPlan}
-                      isExporting={isExporting}
-                      savedPlans={savedPlans}
-                      selectedPlan={selectedPlan}
-                      setSelectedPlan={setSelectedPlan}
-                      loadSelectedPlan={loadSelectedPlan}
-                      deleteCurrentPlan={() => { setObjects([]); setSelectedPlan(''); setFiberPaths([]); }}
-                      error={error}
-                      showTooltip={showTooltip}
-                      hideTooltip={() => setTooltipText(null)}
-                    />
-                  </div>
-                </div>
-                <div className="lg:col-span-1 space-y-6">
-                  <div className="hidden sm:block">
-                    <ToolPanel 
-                      selectedTool={selectedTool}
-                      setSelectedTool={setSelectedTool}
-                    />
-                  </div>
-                  <div className="hidden sm:block">
-                    <PlanningSettings
-                      routingConfig={routingConfig}
-                      setRoutingConfig={setRoutingConfig}
-                      findAllFiberPaths={findAllFiberPaths}
-                      clearFiberPaths={() => setFiberPaths([])}
-                      showTooltip={showTooltip}
-                      hideTooltip={() => setTooltipText(null)}
-                    />
-                  </div>
-                  <FiberPathsList
-                    fiberPaths={fiberPaths}
-                    calculatePathDistance={(path: Point[]) => calculatePath(path)}
-                    highlightPath={(index: number) => setHighlightedPathIndex(index === highlightedPathIndex ? null : index)}
-                    highlightedPathIndex={highlightedPathIndex}
-                    showCableRequirements={showCableRequirements}
-                    setShowCableRequirements={setShowCableRequirements}
-                    getCableRequirements={getCableRequirements}
-                    showTooltip={showTooltip}
-                    hideTooltip={() => setTooltipText(null)}
-                  />
-                </div>
-              </div>
-            </div>
+      <main className="mx-auto max-w-7xl py-6 px-8">
+        <article className="space-y-0 sm:space-y-6">
+          <div className="hidden sm:block">
+            <PageTitle title={t("planner.planner")} />
           </div>
-        </div>
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 mt-2">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 sm:gap-6">
+            <section className="lg:col-span-2 flex flex-col gap-6">
+              <PlannerCanvas 
+                canvasRef={canvasRef}
+                selectedTool={selectedTool}
+                handleMouseDown={handleMouseDown}
+                handleMouseMove={handleMouseMove}
+                handleMouseUp={handleMouseUp}
+                showGrid={showGrid}
+                setShowGrid={setShowGrid}
+                savedPlans={savedPlans}
+                selectedPlan={selectedPlan}
+                setSelectedPlan={setSelectedPlan}
+                loadSelectedPlan={loadSelectedPlan}
+                findAllFiberPaths={findAllFiberPaths}
+                clearFiberPaths={() => setFiberPaths([])}
+                deleteCurrentPlan={() => { setObjects([]); setSelectedPlan(''); setFiberPaths([]); }}
+              />
+              <div className="hidden sm:block">
+                <PlanManagement
+                  planName={planName}
+                  setPlanName={setPlanName}
+                  exportPlan={exportPlan}
+                  isExporting={isExporting}
+                  savedPlans={savedPlans}
+                  selectedPlan={selectedPlan}
+                  setSelectedPlan={setSelectedPlan}
+                  loadSelectedPlan={loadSelectedPlan}
+                  deleteCurrentPlan={() => { setObjects([]); setSelectedPlan(''); setFiberPaths([]); }}
+                  error={error}
+                  showTooltip={showTooltip}
+                  hideTooltip={() => setTooltipText(null)}
+                />
+              </div>
+            </section>
+            <aside className={`lg:col-span-1 ${showMobileMargin ? 'mb-6' : ''} sm:mb-0 sm:space-y-6`}>
+              <div className="hidden sm:block">
+                <ToolPanel 
+                  selectedTool={selectedTool}
+                  setSelectedTool={setSelectedTool}
+                />
+              </div>
+              <div className="hidden sm:block">
+                <PlanningSettings
+                  routingConfig={routingConfig}
+                  setRoutingConfig={setRoutingConfig}
+                  findAllFiberPaths={findAllFiberPaths}
+                  clearFiberPaths={() => setFiberPaths([])}
+                  showTooltip={showTooltip}
+                  hideTooltip={() => setTooltipText(null)}
+                />
+              </div>
+              <FiberPathsList
+                fiberPaths={fiberPaths}
+                calculatePathDistance={(path: Point[]) => calculatePath(path)}
+                highlightPath={(index: number) => setHighlightedPathIndex(index === highlightedPathIndex ? null : index)}
+                highlightedPathIndex={highlightedPathIndex}
+                showCableRequirements={showCableRequirements}
+                setShowCableRequirements={setShowCableRequirements}
+                getCableRequirements={getCableRequirements}
+                showTooltip={showTooltip}
+                hideTooltip={() => setTooltipText(null)}
+              />
+            </aside>
+          </div>
+          
           <FAQ items={t("faq.planner", { returnObjects: true }) as FaqItem[]} />
-        </div>
-        <Tooltip tooltipText={tooltipText} tooltipPosition={tooltipPosition} />
-        <Notification message={error} type="error" />
-        <Notification message={info} type="info" />
-      </div> 
+          
+          <Tooltip tooltipText={tooltipText} tooltipPosition={tooltipPosition} />
+          <Notification message={error} type="error" />
+          <Notification message={info} type="info" />
+        </article>
+      </main> 
     </DndProvider>
   );
 }
