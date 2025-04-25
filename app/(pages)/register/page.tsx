@@ -92,7 +92,7 @@ export default function RegisterPage() {
   }, [t]);
 
   return (
-    <>
+    <main className="w-screen h-screen min-h-0 min-w-0 max-h-screen max-w-screen overflow-hidden flex items-center justify-center bg-white">
       <AuthFormContainer>
         <AuthForm 
           title={t("register.title")}
@@ -110,6 +110,6 @@ export default function RegisterPage() {
         />
       </AuthFormContainer>
       <Notification message={error} type="error" />
-    </>
+    </main>
   )
 }

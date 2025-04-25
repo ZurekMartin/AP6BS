@@ -50,12 +50,17 @@ export const ProfileSection: React.FC<{
   t 
 }) => (
   <div id="profile">
-    <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{t("settings.profile")}</h2>
-    <dl className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
+    <h2 className="text-base/7 font-semibold text-gray-900">{t("settings.profile")}</h2>
+    <dl className="mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
       {profileFields.map(({ label, field }, index) => (
-        <div key={index} className="py-6 sm:flex justify-between">
-          <dt className="font-medium text-gray-900 sm:w-1/3 sm:flex-none sm:pr-6 text-left">{t(label)}</dt>
-          <dd className="mt-1 flex justify-between gap-x-6 sm:mt-0 sm:flex-auto sm:w-1/3 text-left">
+        <div
+          key={index}
+          className={`py-6 items-center ${editField === field ? 'grid grid-cols-3' : 'flex justify-between'} sm:flex sm:justify-between`}
+        >
+          <div className="flex-1 text-left col-span-1">
+            <dt className="font-medium text-gray-900">{t(label)}</dt>
+          </div>
+          <div className={`flex-1 text-left ${editField === field ? 'col-span-2' : ''}`}> 
             {editField === field ? (
               field === 'localization' ? (
                 <Combobox
@@ -111,7 +116,7 @@ export const ProfileSection: React.FC<{
                 </div>
               )
             ) : (
-              <div className="text-gray-900 sm:w-1/3 text-left">
+              <div className="text-gray-900">
                 {field === 'email' 
                   ? <span className="text-gray-500">{userData?.[field as keyof UserData] || ''}</span>
                   : field === 'localization' 
@@ -119,28 +124,26 @@ export const ProfileSection: React.FC<{
                     : userData?.[field as keyof UserData] || ''}
               </div>
             )}
-            {field !== 'localization' && field !== 'email' && (
+          </div>
+          <div className={`flex-1 text-right flex justify-end ${editField === field ? 'hidden' : ''} sm:flex`}>
+            {field !== 'email' && (
               <button
                 type="button"
-                onClick={() => handleUpdate(field)}
+                onClick={() => {
+                  if (field === 'localization') {
+                    setEditField('localization')
+                    setEditValue(userData?.localization || 'cs')
+                  } else {
+                    setEditField(field)
+                    setEditValue(userData?.[field as keyof UserData]?.toString() || '')
+                  }
+                }}
                 className="font-semibold text-indigo-600 hover:text-indigo-500"
               >
                 {editField !== field && <PencilSquareIcon className="h-5 w-5" />}
               </button>
             )}
-            {field === 'localization' && !editField && (
-              <button
-                type="button"
-                onClick={() => {
-                  setEditField('localization')
-                  setEditValue(userData?.localization || 'cs')
-                }}
-                className="font-semibold text-indigo-600 hover:text-indigo-500"
-              >
-                <PencilSquareIcon className="h-5 w-5" />
-              </button>
-            )}
-          </dd>
+          </div>
         </div>
       ))}
     </dl>
@@ -175,7 +178,7 @@ export const HistorySection: React.FC<{
   t 
 }) => (
   <div id="history">
-    <h2 className="px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900 flex justify-between items-center">
+    <h2 className="text-base/7 font-semibold text-gray-900 flex justify-between items-center">
       {t("settings.history")}
       <button
         type="button"
@@ -185,13 +188,16 @@ export const HistorySection: React.FC<{
         {t("settings.deleteAll")}
       </button>
     </h2>
-    <dl className="px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
+    <dl className="mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/6">
       {historyData.map(({ id, date, name, preview }, index) => (
-        <div key={index} className="py-6 flex justify-between items-center">
-          <div className="flex-1">
+        <div
+          key={index}
+          className={`py-6 items-center ${editHistoryId === id ? 'grid grid-cols-3' : 'flex justify-between'} sm:flex sm:justify-between`}
+        >
+          <div className="flex-1 col-span-1">
             <span className="text-gray-500">{formatDate(date)}</span>
           </div>
-          <div className="flex-1 text-left">
+          <div className={`flex-1 text-left ${editHistoryId === id ? 'col-span-2' : ''}`}> 
             {editHistoryId === id ? (
               <div className="relative w-full">
                 <input
@@ -222,28 +228,30 @@ export const HistorySection: React.FC<{
               </span>
             )}
           </div>
-          <div className="flex-1">
-            {isValidImageData(preview) ? (
-              <Image 
-                src={preview || ''} 
-                alt={name} 
-                width={64}
-                height={48}
-                className="rounded object-cover border border-gray-200 cursor-pointer transition-all duration-200" 
-                onClick={() => setPreviewImage(preview || null)}
-                onError={(e) => {
-                  console.error("Chyba při načítání náhledu:", preview?.substring(0, 30) + "...");
-                  e.currentTarget.style.display = 'none';
-                  e.currentTarget.nextElementSibling?.classList.remove('hidden');
-                }}
-              />
-            ) : (
-              <div className="w-16 h-12 rounded bg-gray-200 flex items-center justify-center text-xs text-gray-500">
-                {t("settings.noPreview")}
-              </div>
-            )}
+          <div className={`hidden sm:block flex-1 ${editHistoryId === id ? 'hidden' : ''}`}>
+            <div className="w-full flex items-center justify-center">
+              {isValidImageData(preview) ? (
+                <Image 
+                  src={preview || ''} 
+                  alt={name} 
+                  width={64}
+                  height={48}
+                  className="rounded object-cover border border-gray-200 cursor-pointer transition-all duration-200" 
+                  onClick={() => setPreviewImage(preview || null)}
+                  onError={(e) => {
+                    console.error("Chyba při načítání náhledu:", preview?.substring(0, 30) + "...");
+                    e.currentTarget.style.display = 'none';
+                    e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                  }}
+                />
+              ) : (
+                <div className="w-16 h-12 rounded bg-gray-200 flex items-center justify-center text-xs text-gray-500">
+                  {t("settings.noPreview")}
+                </div>
+              )}
+            </div>
           </div>
-          <div className="flex-1 text-right flex justify-end items-center space-x-4">
+          <div className={`flex-1 text-right flex justify-end items-center space-x-4 ${editHistoryId === id ? 'hidden' : ''} sm:flex`}>
             <button
               type="button"
               onClick={() => {

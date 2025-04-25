@@ -2,9 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckIcon, ChevronUpDownIcon, TrashIcon, QuestionMarkCircleIcon, ChevronUpIcon, Bars3Icon, XMarkIcon } from '@heroicons/react/20/solid';
 import { Combobox, ComboboxButton, ComboboxOption, ComboboxOptions } from '@headlessui/react';
-import { Point, RoutingConfig, SavedPlan, PlannerToolType, RoutingAlgorithm } from '../(pages)/types';
-import { routingAlgorithms } from '../(pages)/constants';
-import { PageTitleProps } from './types';
+import { Point, RoutingConfig, SavedPlan, PlannerToolType, RoutingAlgorithm, PageTitleProps } from './types';
+import { routingAlgorithms } from './constants';
 
 export const ToolPanel = ({ selectedTool, setSelectedTool }: { 
   selectedTool: PlannerToolType; 
@@ -16,7 +15,7 @@ export const ToolPanel = ({ selectedTool, setSelectedTool }: {
     `px-4 py-2 ${selectedTool === tool ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'} rounded-md transition-colors duration-200`;
   
   return (
-    <div className="bg-white rounded-lg shadow-md p-4">
+    <section className="bg-white rounded-lg shadow-md p-4">
       <h2 className="font-bold text-lg mb-3">{t('planner.insertObjects')}</h2>
       <div className="grid grid-cols-2 gap-2">
         {['window', 'door', 'servicePoint', 'fiberStart', 'fiberEnd'].map(tool => (
@@ -43,7 +42,7 @@ export const ToolPanel = ({ selectedTool, setSelectedTool }: {
           </button>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 
@@ -68,7 +67,7 @@ export const PlanManagement = ({
   const { t } = useTranslation();
   
   return (
-    <div className="bg-white rounded-lg shadow-md p-4">
+    <section className="bg-white rounded-lg shadow-md p-4">
       <h2 className="font-bold text-lg mb-3 flex items-center">
         {t('planner.planManagement')}
         <QuestionMarkCircleIcon 
@@ -84,12 +83,12 @@ export const PlanManagement = ({
           value={planName}
           onChange={(e) => setPlanName(e.target.value)}
           placeholder={t('planner.planName')}
-          className="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          className="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <button
           onClick={exportPlan}
           disabled={isExporting}
-          className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md transition-colors duration-200 disabled:bg-blue-300 disabled:cursor-not-allowed"
+          className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md disabled:bg-blue-300 disabled:cursor-not-allowed"
         >
           {isExporting ? t('loading') : t('planner.exportPlan')}
         </button>
@@ -100,8 +99,8 @@ export const PlanManagement = ({
             if (value) loadSelectedPlan(value);
           }}>
             <div className="relative flex-1 min-w-[180px]">
-              <ComboboxButton className="relative w-full rounded-md bg-white py-1.5 pl-3 pr-10 text-left text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6">
-                <span className="block truncate">
+              <ComboboxButton className="w-full rounded-md bg-white py-1.5 pl-3 pr-10 text-left text-gray-900 outline outline-1 outline-gray-300 focus:outline-2 focus:outline-indigo-600 sm:text-sm/6">
+                <span className="truncate">
                   {selectedPlan ? savedPlans.find(plan => plan.id === selectedPlan)?.name : t('planner.selectPlan')}
                 </span>
                 <span className="absolute inset-y-0 right-0 flex items-center pr-2">
@@ -113,9 +112,9 @@ export const PlanManagement = ({
                   <ComboboxOption 
                     key={plan.id} 
                     value={plan.id} 
-                    className="group relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 data-[focus]:bg-indigo-600 data-[focus]:text-white data-[focus]:outline-none"
+                    className="group relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 data-[focus]:bg-indigo-600 data-[focus]:text-white"
                   >
-                    <span className="block truncate group-data-[selected]:font-semibold">{plan.name}</span>
+                    <span className="truncate group-data-[selected]:font-semibold">{plan.name}</span>
                     <span className="absolute inset-y-0 right-0 hidden items-center pr-4 text-indigo-600 group-data-[selected]:flex group-data-[focus]:text-white">
                       <CheckIcon className="h-5 w-5" aria-hidden="true" />
                     </span>
@@ -129,7 +128,7 @@ export const PlanManagement = ({
           <TrashIcon className="w-5 h-5" />
         </button>
       </div>
-    </div>
+    </section>
   );
 };
 
@@ -159,7 +158,7 @@ export const PlanningSettings = ({
   );
   
   return (
-    <div className="bg-white rounded-lg shadow-md p-4">
+    <section className="bg-white rounded-lg shadow-md p-4">
       <h2 className="font-bold text-lg mb-3 flex items-center">
         {t('planner.planning')}
         <QuestionMarkCircleIcon 
@@ -181,8 +180,8 @@ export const PlanningSettings = ({
           }}
         >
           <div className="relative w-full">
-            <ComboboxButton className="relative w-full rounded-md bg-white py-1.5 pl-3 pr-10 text-left text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6">
-              <span className="block truncate">
+            <ComboboxButton className="w-full rounded-md bg-white py-1.5 pl-3 pr-10 text-left text-gray-900 outline outline-1 outline-gray-300 focus:outline-2 focus:outline-indigo-600 sm:text-sm/6">
+              <span className="truncate">
                 {routingConfig.algorithm ? t(`planner.${routingConfig.algorithm}`) : t('planner.routingAlgorithm')}
               </span>
               <span className="absolute inset-y-0 right-0 flex items-center pr-2">
@@ -194,9 +193,9 @@ export const PlanningSettings = ({
                 <ComboboxOption 
                   key={algorithm.value} 
                   value={algorithm.value} 
-                  className="group relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 data-[focus]:bg-indigo-600 data-[focus]:text-white data-[focus]:outline-none"
+                  className="group relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 data-[focus]:bg-indigo-600 data-[focus]:text-white"
                 >
-                  <span className="block truncate group-data-[selected]:font-semibold">{t(algorithm.label)}</span>
+                  <span className="truncate group-data-[selected]:font-semibold">{t(algorithm.label)}</span>
                   <span className="absolute inset-y-0 right-0 hidden items-center pr-4 text-indigo-600 group-data-[selected]:flex group-data-[focus]:text-white">
                     <CheckIcon className="h-5 w-5" aria-hidden="true" />
                   </span>
@@ -209,18 +208,18 @@ export const PlanningSettings = ({
       <div className="grid grid-cols-2 gap-2">
         <button
           onClick={findAllFiberPaths}
-          className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md transition-colors duration-200"
+          className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md"
         >
           {t('planner.planFiber')}
         </button>
         <button
           onClick={clearFiberPaths}
-          className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-md transition-colors duration-200"
+          className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-md"
         >
           {t('planner.clearFiberPaths')}
         </button>
       </div>
-    </div>
+    </section>
   );
 };
 
@@ -263,7 +262,7 @@ export const FiberPathsList = ({
   );
   
   return (
-    <div className="bg-white rounded-lg shadow-md p-4">
+    <section className="bg-white rounded-lg shadow-md p-4">
       <h2 className="font-bold text-lg mb-3 flex items-center justify-between">
         <span className="flex items-center">
           {t('planner.fiberPaths')}
@@ -275,7 +274,7 @@ export const FiberPathsList = ({
         </span>
         <button
           onClick={() => setShowCableRequirements(!showCableRequirements)}
-          className="text-gray-500 hover:text-gray-700 focus:outline-none"
+          className="text-gray-500 hover:text-gray-700"
         >
           <ChevronUpIcon className={`h-5 w-5 transition-transform ${showCableRequirements ? 'rotate-180' : ''}`} />
         </button>
@@ -338,7 +337,7 @@ export const FiberPathsList = ({
           )}
         </table>
       </div>
-    </div>
+    </section>
   );
 };
 
@@ -391,10 +390,7 @@ export const MobileMenu = ({
     <div ref={menuRef} className="absolute bottom-16 left-0 right-0 mx-4 bg-white rounded-lg shadow-lg p-4 z-50">
       <div className="flex justify-between items-center mb-4">
         <h3 className="font-bold text-lg">{title}</h3>
-        <button 
-          onClick={onClose}
-          className="text-gray-500 hover:text-gray-700"
-        >
+        <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
           <XMarkIcon className="h-5 w-5" />
         </button>
       </div>
@@ -410,8 +406,8 @@ export const MobileMenu = ({
               }
             }}>
               <div className="relative w-full">
-                <ComboboxButton className="relative w-full rounded-md bg-white py-1.5 pl-3 pr-10 text-left text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6">
-                  <span className="block truncate">
+                <ComboboxButton className="w-full rounded-md bg-white py-1.5 pl-3 pr-10 text-left text-gray-900 outline outline-1 outline-gray-300 focus:outline-2 focus:outline-indigo-600 sm:text-sm/6">
+                  <span className="truncate">
                     {selectedPlan ? savedPlans.find(plan => plan.id === selectedPlan)?.name : t('planner.selectPlan')}
                   </span>
                   <span className="absolute inset-y-0 right-0 flex items-center pr-2">
@@ -423,9 +419,9 @@ export const MobileMenu = ({
                     <ComboboxOption 
                       key={plan.id} 
                       value={plan.id} 
-                      className="group relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 data-[focus]:bg-indigo-600 data-[focus]:text-white data-[focus]:outline-none"
+                      className="group relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 data-[focus]:bg-indigo-600 data-[focus]:text-white"
                     >
-                      <span className="block truncate group-data-[selected]:font-semibold">{plan.name}</span>
+                      <span className="truncate group-data-[selected]:font-semibold">{plan.name}</span>
                       <span className="absolute inset-y-0 right-0 hidden items-center pr-4 text-indigo-600 group-data-[selected]:flex group-data-[focus]:text-white">
                         <CheckIcon className="h-5 w-5" aria-hidden="true" />
                       </span>
@@ -441,20 +437,16 @@ export const MobileMenu = ({
         </div>
       )}
       
-      <p className="text-sm text-gray-500 mb-4 italic">
-        {t('planner.mobileEditMessage')}
-      </p>
-      
       <div className="grid grid-cols-2 gap-2">
         <button
           onClick={findAllFiberPaths}
-          className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md transition-colors duration-200"
+          className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md"
         >
           {t('planner.planFiber')}
         </button>
         <button
           onClick={clearFiberPaths}
-          className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-md transition-colors duration-200"
+          className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-md"
         >
           {t('planner.clearFiberPaths')}
         </button>
@@ -488,10 +480,6 @@ export const PlannerCanvas = ({
   const { t } = useTranslation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-  };
-  
   return (
     <div className="bg-white rounded-lg shadow-md overflow-hidden relative">
       <canvas
@@ -509,7 +497,7 @@ export const PlannerCanvas = ({
         onMouseLeave={handleMouseUp}
       />
       <div className="absolute bottom-4 right-4 hidden sm:block">
-        <div className="bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-md border border-gray-200 flex items-center">
+        <label className="bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-md border border-gray-200 flex items-center">
           <input 
             type="checkbox" 
             id="showGrid"
@@ -517,17 +505,13 @@ export const PlannerCanvas = ({
             onChange={() => setShowGrid(!showGrid)} 
             className="mr-2 w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500" 
           />
-          <label htmlFor="showGrid" className="text-sm font-medium text-gray-900 mr-3">
-            {t('planner.grid')}
-          </label>
-          <span className="text-sm font-medium text-gray-500 border-l border-gray-300 pl-3">
-            {t('planner.gridScale')}
-          </span>
-        </div>
+          <span className="text-sm font-medium text-gray-900 mr-3">{t('planner.grid')}</span>
+          <span className="text-sm font-medium text-gray-500 border-l border-gray-300 pl-3">{t('planner.gridScale')}</span>
+        </label>
       </div>
       
       <div className="absolute bottom-4 right-4 sm:hidden">
-        <div className="bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-md border border-gray-200 flex items-center">
+        <label className="bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-md border border-gray-200 flex items-center">
           <input 
             type="checkbox" 
             id="showGridMobile"
@@ -535,27 +519,21 @@ export const PlannerCanvas = ({
             onChange={() => setShowGrid(!showGrid)} 
             className="mr-2 w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500" 
           />
-          <label htmlFor="showGridMobile" className="text-sm font-medium text-gray-900 mr-3">
-            {t('planner.grid')}
-          </label>
-          <span className="text-sm font-medium text-gray-500 border-l border-gray-300 pl-3">
-            {t('planner.gridScale')}
-          </span>
-        </div>
+          <span className="text-sm font-medium text-gray-900 mr-3">{t('planner.grid')}</span>
+          <span className="text-sm font-medium text-gray-500 border-l border-gray-300 pl-3">{t('planner.gridScale')}</span>
+        </label>
       </div>
       
-      <div className="absolute bottom-4 left-4 sm:hidden">
-        <button
-          onClick={toggleMobileMenu}
-          className="mobile-menu-button bg-white/90 backdrop-blur-sm p-2 rounded-lg shadow-md border border-gray-200"
-        >
-          <Bars3Icon className="h-6 w-6 text-gray-700" />
-        </button>
-      </div>
+      <button 
+        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+        className="mobile-menu-button absolute bottom-4 left-4 sm:hidden bg-white/90 backdrop-blur-sm p-2 rounded-lg shadow-md border border-gray-200"
+      >
+        <Bars3Icon className="h-6 w-6 text-gray-700" />
+      </button>
       
       <MobileMenu
         isOpen={isMobileMenuOpen}
-        onClose={toggleMobileMenu}
+        onClose={() => setIsMobileMenuOpen(false)}
         title={t('planner.mobileMenu')}
         savedPlans={savedPlans}
         selectedPlan={selectedPlan}
@@ -586,7 +564,7 @@ export const Tooltip = ({
 
 export const PageTitle = ({ title }: PageTitleProps) => (
   <>
-    <h2 className="hidden sm:block px-4 sm:px-6 lg:px-8 text-base/7 font-semibold text-gray-900">{title}</h2>
-    <hr className="hidden sm:block px-4 sm:px-6 lg:px-8 mt-6 divide-y divide-gray-100 border-t border-gray-200 text-sm/" />
+    <h2 className="text-base/7 font-semibold text-gray-900">{title}</h2>
+    <hr className="mt-6 divide-y divide-gray-100 border-t border-gray-200" />
   </>
 );
