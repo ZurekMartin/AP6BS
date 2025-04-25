@@ -20,7 +20,7 @@ export const SubsectionTitle = ({ children, className = "" }: SubsectionTitlePro
 export const ResultItem = ({ title, content, className = "" }: ResultItemProps) => (
   <div className={`bg-gray-50 p-4 rounded-md ${className}`}>
     <h5 className="text-sm font-medium text-gray-900">{title}</h5>
-    <p className="mt-1 text-sm text-gray-600 text-justify">{content}</p>
+    <p className="mt-1 text-sm text-gray-600 text-justify" dangerouslySetInnerHTML={{ __html: content }}></p>
   </div>
 );
 
@@ -30,7 +30,7 @@ export const FormulaBox = ({ title, formula, legend }: FormulaBoxProps) => (
     <div className="mt-2 p-4 bg-gray-50 rounded-md">
       <p className="text-center font-medium" dangerouslySetInnerHTML={{ __html: formula }}></p>
     </div>
-    <p className="text-xs text-gray-500 italic mt-2 text-justify">{legend}</p>
+    <p className="text-xs text-gray-500 italic mt-2 text-justify" dangerouslySetInnerHTML={{ __html: legend }}></p>
   </SectionContainer>
 );
 
