@@ -352,7 +352,7 @@ export const ExperimentContent = ({
         experiment={experiment3Data || {}}
         headers={["", ...(experiment3Data?.temperatures || []).map((temp: string) => `${temp}°C [V]`)]}
         tableTitle="data.temperatureTableTitle" 
-        tableLabel="data.table4Label"
+        tableLabel="data.table5Label"
         t={t}
       />
     );
@@ -391,14 +391,19 @@ export const ExperimentContent = ({
         <SectionContainer className="mb-6">
           <DataTable
             title={t("data.attenuationValues")}
-            headers={[
-              "", ...(experiment1Data.bendRadii ?? []).slice(0, -1).map((radius: string) => `${radius} mm [dB]`)
-            ]}
+            headers={
+              [
+                "",
+                ...((experiment1Data.bendRadii ?? []).map((radius) =>
+                  (radius === 'NO_BEND' ? t("data.comparisonLabel") : `${radius} mm`) + " [dB]"
+                ))
+              ]
+            }
             rows={[
-              [t("data.redAnalogLabel"), ...(experiment1Data.attenuation?.redAnalog ?? []).slice(0, -1)],
-              [t("data.greenAnalogLabel"), ...(experiment1Data.attenuation?.greenAnalog ?? []).slice(0, -1)],
-              [t("data.redDigitalLabel"), ...(experiment1Data.attenuation?.redDigital || []).slice(0, -1)],
-              [t("data.greenDigitalLabel"), ...(experiment1Data.attenuation?.greenDigital || []).slice(0, -1)]
+              [t("data.redAnalogLabel"), ...(experiment1Data.attenuation?.redAnalog ?? [])],
+              [t("data.greenAnalogLabel"), ...(experiment1Data.attenuation?.greenAnalog ?? [])],
+              [t("data.redDigitalLabel"), ...(experiment1Data.attenuation?.redDigital || [])],
+              [t("data.greenDigitalLabel"), ...(experiment1Data.attenuation?.greenDigital || [])]
             ]}
             tableLabel={t("data.table2Label")}
           />
@@ -422,13 +427,32 @@ export const ExperimentContent = ({
           formula={`<span style='font-style:italic'>${t("data.numericalAperture")} = sin &theta;<sub>a</sub></span>`}
           legend={t("data.naFormulaLegend")}
         />
+        
+        <SectionContainer className="mb-6">
+          <DataTable
+            title={t("data.attenuationValues")}
+            headers={
+              [
+                "",
+                ...((experiment2Data.angles ?? []).map((angle) => `${angle}° [dB]`))
+              ]
+            }
+            rows={[
+              [t("data.redAnalogLabel"), ...(experiment2Data.attenuation?.redAnalog ?? [])],
+              [t("data.greenAnalogLabel"), ...(experiment2Data.attenuation?.greenAnalog ?? [])],
+              [t("data.redDigitalLabel"), ...(experiment2Data.attenuation?.redDigital || [])],
+              [t("data.greenDigitalLabel"), ...(experiment2Data.attenuation?.greenDigital || [])]
+            ]}
+            tableLabel={t("data.table4Label")}
+          />
+        </SectionContainer>
 
         <SectionContainer className="mb-6">
           <SectionTitle>{t("data.experimentResults")}</SectionTitle>
           <div className="mt-4 space-y-4">
             <ResultItemRow
               items={[
-                { title: t("data.measuredAcceptanceAngle"), content: experiment2Data.numericalAperture?.measuredAcceptanceAngle ?? 'N/A' },
+                { title: t("data.measuredAcceptanceAngle"), content: (experiment2Data.numericalAperture?.measuredAcceptanceAngle ?? 'N/A') + (experiment2Data.numericalAperture?.measuredAcceptanceAngle ? '°' : '') },
                 { title: t("data.calculatedNA"), content: experiment2Data.numericalAperture?.calculatedValue ?? 'N/A' },
                 { title: t("data.manufacturerNA"), content: experiment2Data.numericalAperture?.manufacturerValue ?? 'N/A' }
               ]}
