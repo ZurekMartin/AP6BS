@@ -298,3 +298,85 @@ export interface UserData {
   username?: string;
   localization?: string;
 }
+
+export type RoutingAlgorithm = 'besideWallRoute' | 'dropceilingRoute';
+
+export type ObjectType = 'window' | 'door' | 'fiberStart' | 'fiberEnd' | 'wall' | 'servicePoint';
+
+export type PlannerToolType = 'window' | 'door' | 'fiberStart' | 'fiberEnd' | 'wall' | 'servicePoint' | 'erase' | null;
+
+export type ActiveDatasetState = {
+  [key: string]: string;
+};
+
+export type ConfigParams = {
+  experiment: ExperimentDataType;
+  dataKey: string;
+  labelsFn: (item: string) => string;
+  titles: [string, string, string];
+  baseNumber: number;
+  datasetKey: string;
+};
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface GridObject {
+  type: ObjectType;
+  x: number;
+  y: number;
+  x2?: number;
+  y2?: number;
+  rotation?: number;
+  width?: number;
+  height?: number;
+}
+
+export interface ObjectConfig {
+  width: number;
+  height: number;
+  wallThreshold: number;
+  usePerpendicularDirection: boolean;
+  removeExisting: boolean;
+  eraseRadius: number;
+  color?: string;
+  fillColor?: string;
+}
+
+export interface FilterOption {
+  value: string;
+  label: string;
+}
+
+export interface RoutingConfig {
+  allowThroughDoors: boolean;
+  allowThroughWindows: boolean;
+  allowThroughServicePoints: boolean;
+  algorithm: RoutingAlgorithm;
+}
+
+export interface PathNode {
+  x: number;
+  y: number;
+  g: number;
+  h: number;
+  f: number;
+  parent: PathNode | null;
+  direction?: { x: number; y: number };
+  wallProximity?: number;
+}
+
+export interface SavedPlan {
+  id: string;
+  name: string;
+  date: string;
+  image: string;
+  settings?: string;
+}
+
+export interface ChartDataset {
+  id: string;
+  data: string[];
+}

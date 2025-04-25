@@ -1,5 +1,5 @@
-import { GridObject, Point, RoutingConfig, PathNode, ObjectType, RoutingAlgorithm } from '../types';
-import { GRID_SIZE, DEFAULT_ROUTING_CONFIG, OBJECT_CONFIGS, CABLE_LENGTHS } from '../constants';
+import { GridObject, Point, RoutingConfig, PathNode, ObjectType, RoutingAlgorithm } from '../../components/types';
+import { GRID_SIZE, DEFAULT_ROUTING_CONFIG, OBJECT_CONFIGS, CABLE_LENGTHS } from '../../components/constants';
 
 export { DEFAULT_ROUTING_CONFIG, OBJECT_CONFIGS };
 export type { RoutingConfig };

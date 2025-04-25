@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react"
 import { useTranslation } from 'react-i18next'
-import { FaqItem } from "../types"
+import { FaqItem } from "../../components/types"
 import FAQ from "../../components/faq"
 import { BackgroundUp, BackgroundDown } from "../../components/backgroundComponents";
 

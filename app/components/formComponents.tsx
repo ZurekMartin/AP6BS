@@ -1,7 +1,6 @@
 import React from 'react';
 import i18next from '../lib/i18n';
 import { InputFieldProps, SubmitButtonProps, AuthFormProps, AuthFormContainerProps } from './types';
-import { BackgroundUp, BackgroundDown } from "./backgroundComponents";
 
 export const InputField = ({ id, name, type, value, onChange, label, required = true }: InputFieldProps) => (
   <div>
@@ -110,9 +109,7 @@ export const AuthForm = ({
 );
 
 export const AuthFormContainer = ({ children }: AuthFormContainerProps) => (
-  <div className="flex min-h-screen items-center justify-center relative px-8 py-6">
-    <BackgroundUp />
-    <BackgroundDown />
+  <div className="flex min-h-screen h-full w-full min-w-0 min-h-0 items-center justify-center relative px-8 py-6 overflow-hidden">
     <LanguageSwitcher />
     {children}
   </div>

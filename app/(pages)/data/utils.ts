@@ -1,5 +1,5 @@
-import { datasetColors, filterMaps, NO_BEND } from '../constants';
-import { TranslationFunction, NavigationSectionItem, ChartDataset, ChartData, ChartConfig, ConfigParams, ExperimentDataType } from '../types';
+import { datasetColors, filterMaps, NO_BEND } from '../../components/constants';
+import { TranslationFunction, NavigationSectionItem, ChartDataset, ChartData, ChartConfig, ConfigParams, ExperimentDataType } from '../../components/types';
 
 export const createDataset = (label: string, data: string[], color: string, opacity = 0.5) => ({
   label,

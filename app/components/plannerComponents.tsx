@@ -2,9 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckIcon, ChevronUpDownIcon, TrashIcon, QuestionMarkCircleIcon, ChevronUpIcon, Bars3Icon, XMarkIcon } from '@heroicons/react/20/solid';
 import { Combobox, ComboboxButton, ComboboxOption, ComboboxOptions } from '@headlessui/react';
-import { Point, RoutingConfig, SavedPlan, PlannerToolType, RoutingAlgorithm } from '../(pages)/types';
-import { routingAlgorithms } from '../(pages)/constants';
-import { PageTitleProps } from './types';
+import { Point, RoutingConfig, SavedPlan, PlannerToolType, RoutingAlgorithm, PageTitleProps } from './types';
+import { routingAlgorithms } from './constants';
 
 export const ToolPanel = ({ selectedTool, setSelectedTool }: { 
   selectedTool: PlannerToolType; 

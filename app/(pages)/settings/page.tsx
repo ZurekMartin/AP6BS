@@ -4,9 +4,9 @@ import { auth } from '../../lib/firebase'
 import { useEffect, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18next from "../../lib/i18n";
-import { localizations, profileFields } from '../constants';
+import { localizations, profileFields } from '../../components/constants';
 import Notification from '../../components/notification'
-import { UserData, HistoryData, FaqItem } from '../types'
+import { UserData, HistoryData, FaqItem } from '../../components/types'
 import { ImagePreview, ProfileSection, HistorySection } from '../../components/settingsComponents'
 import FAQ from '../../components/faq'
 

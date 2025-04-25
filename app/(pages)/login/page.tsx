@@ -68,7 +68,7 @@ export default function LoginPage() {
   }, [t]);
 
   return (
-    <main>
+    <main className="w-screen h-screen min-h-0 min-w-0 max-h-screen max-w-screen overflow-hidden flex items-center justify-center bg-white">
       <AuthFormContainer>
         <AuthForm 
           title={t("login.title")}

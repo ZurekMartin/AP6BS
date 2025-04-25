@@ -13,13 +13,13 @@ export default function FAQ({ items }: FaqProps) {
         {items.map(({ question, answer }, index: number) => (
           <div key={index} className="py-6">
             <dt 
-              className="flex items-center justify-between font-medium text-gray-900 cursor-pointer" 
+              className="flex items-center justify-between font-medium text-gray-900 cursor-pointer text-sm" 
               onClick={() => setOpenIndex(openIndex === index ? null : index)}
             >
               {question}
               <span>{openIndex === index ? '−' : '+'}</span>
             </dt>  
-            <dd className={openIndex === index ? 'mt-4' : 'mt-4 hidden'}>
+            <dd className={openIndex === index ? 'mt-4 text-sm' : 'mt-4 hidden text-sm'}>
               {answer}
             </dd>
           </div>

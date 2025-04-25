@@ -3,8 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend } from 'chart.js';
-import { experiment1Data, experiment2Data, experiment3Data } from '../constants';
-import { ActiveDatasetState, FaqItem } from '../types';
+import { experiment1Data, experiment2Data, experiment3Data } from '../../components/constants';
+import { ActiveDatasetState, FaqItem } from '../../components/types';
 import { getNavigationItems, createConfig } from './utils';
 import { NavigationSidebar, ExperimentContent, PageTitle } from '../../components/dataComponents';
 import FAQ from '../../components/faq';
