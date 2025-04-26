@@ -27,7 +27,8 @@
     "planNameRequired": "Název plánu je povinný",
     "planExistsError": "Plán s tímto názvem již existuje",
     "planLoadError": "Chyba při načítání plánu",
-    "planSelectRequired": "Vyberte plán k načtení"
+    "planSelectRequired": "Vyberte plán k načtení",
+    "invalidCredentials": "Neplatné přihlašovací údaje"
   },
   "info": {
     "planSaved": "Plán byl úspěšně uložen",
@@ -291,11 +292,11 @@
       },
       {
         "question": "Jak mohu nastavit trasování vlákna?",
-        "answer": "Omezení pro trasování vlákna můžete nastavit v sekci 'Plánování', kde můžete povolit nebo zakázat průchod objekty typu 'Dveře', 'Okno' a 'Servisní průchod' a zvolit trasovací algoritmus 'Podél stěny' nebo 'Stropním podhledem'. Naplánované trasy můžete z gridu smazat při kliknutí na tlačítko 'Smazat trasy'."
+        "answer": "Omezení pro trasování vlákna můžete nastavit v sekci 'Plánování', kde můžete povolit nebo zakázat průchod objekty typu 'Dveře', 'Okno' a 'Servisní průchod' a zvolit trasovací algoritmus 'Podél stěny' nebo 'Stropním podhledem'. Naplánované trasy můžete v gridu skrýt při kliknutí na tlačítko 'Skrýt trasy'."
       },
       {
         "question": "Kde najdu seznam všech naplánovaných tras s jejich délkami?",
-        "answer": "Seznam všech naplánovaných tras s jejich délkami najdete v sekci 'Trasy vláken', kde jsou uvedeny všechny trasy, které jste plánovali. Po kliknutí na koncový bod trasy v gridu nebo po kliknutí na trasu v seznamu se daná trasy v gridu zvýrazní."
+        "answer": "Seznam všech naplánovaných tras s jejich délkami najdete v sekci 'Trasy vláken', kde jsou uvedeny všechny trasy, které jste plánovali. Po kliknutí na koncový bod trasy v gridu nebo po kliknutí na trasu v seznamu se daná trasa v gridu zvýrazní."
       }
     ],
     "data": [

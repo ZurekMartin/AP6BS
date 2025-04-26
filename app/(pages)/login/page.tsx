@@ -37,6 +37,9 @@ export default function LoginPage() {
             case "auth/user-not-found":
               setError(t("error.wrongEmail"));
               break;
+            case "auth/invalid-credentials":
+              setError(t("error.invalidCredentials"));
+              break;
             default:
               setError(error.message);
           }
