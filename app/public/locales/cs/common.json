@@ -219,7 +219,10 @@
     "analog": "analog",
     "digital": "digital",
     "HAIR_DRYER": "Fén nebo jiný zdroj tepla",
-    "mobileChartsMessage": "Grafy nejsou dostupné v mobilní verzi."
+    "mobileChartsMessage": "Grafy nejsou dostupné v mobilní verzi.",
+    "bendRadiusColumnLabel": "Poloměr ohybu",
+    "angleColumnLabel": "Úhel dopadu",
+    "temperatureColumnLabel": "Teplota"
   },
   "settings": {
     "profile": "Profil",

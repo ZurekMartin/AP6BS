@@ -219,7 +219,10 @@
     "analog": "analog",
     "digital": "digital",
     "HAIR_DRYER": "Hair dryer or other heat source",
-    "mobileChartsMessage": "Charts are not available in the mobile version."
+    "mobileChartsMessage": "Charts are not available in the mobile version.",
+    "bendRadiusColumnLabel": "Bend Radius",
+    "angleColumnLabel": "Angle of Incidence",
+    "temperatureColumnLabel": "Temperature"
   },
   "settings": {
     "profile": "Profile",

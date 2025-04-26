@@ -227,21 +227,47 @@ export const ChartComponent = ({ chartType, chartConfigs, activeDatasets, update
   );
 };
 
-export const MeasurementsTable = ({ experiment, headers, tableTitle, tableLabel, t }: MeasurementsTableProps) => (
-  <SectionContainer>
-    <DataTable
-      title={t(tableTitle)}
-      headers={headers}
-      rows={[
-        [t("data.redAnalogLabel"), ...experiment.redAnalog],
-        [t("data.greenAnalogLabel"), ...experiment.greenAnalog],
-        [t("data.redDigitalLabel"), ...experiment.redDigital],
-        [t("data.greenDigitalLabel"), ...experiment.greenDigital]
-      ]}
-      tableLabel={t(tableLabel)}
-    />
-  </SectionContainer>
-);
+export const MeasurementsTable = ({ experiment, headers, tableTitle, tableLabel, t }: MeasurementsTableProps) => {
+  const paramKeys = ['redAnalog', 'greenAnalog', 'redDigital', 'greenDigital'];
+  const paramLabels = paramKeys.map(key => t(`data.${key}Label`) + " [V]");
+  
+  const transposedRows: (string | number)[][] = [];
+  
+  let firstColumnHeader = "";
+  if (tableTitle === "data.voltageTableTitle") {
+    firstColumnHeader = t("data.bendRadiusColumnLabel");
+  } else if (tableTitle === "data.intensityTableTitle") {
+    firstColumnHeader = t("data.angleColumnLabel");
+  } else if (tableTitle === "data.temperatureTableTitle") {
+    firstColumnHeader = t("data.temperatureColumnLabel");
+  }
+  
+  const transposedHeaders = [firstColumnHeader, ...paramLabels];
+  
+  const measurementLabels = headers.slice(1);
+  
+  measurementLabels.forEach((label, index) => {
+    const row = [
+      label,
+      experiment.redAnalog[index],
+      experiment.greenAnalog[index],
+      experiment.redDigital[index],
+      experiment.greenDigital[index]
+    ];
+    transposedRows.push(row);
+  });
+  
+  return (
+    <SectionContainer>
+      <DataTable
+        title={t(tableTitle)}
+        headers={transposedHeaders}
+        rows={transposedRows}
+        tableLabel={t(tableLabel)}
+      />
+    </SectionContainer>
+  );
+};
 
 export const getIconForSection = (sectionId: string) => {
   const iconMap = {
@@ -324,8 +350,9 @@ export const ExperimentContent = ({
         <MeasurementsTable
           experiment={experiment1Data || {}}
           headers={[
-            "", ...(experiment1Data?.bendRadii || []).map((radius: string) => 
-              (radius === 'NO_BEND' ? t("data.comparisonLabel") : `${radius} mm`) + " [V]"
+            t("data.bendRadiusColumnLabel"),
+            ...(experiment1Data?.bendRadii || []).map((radius: string) => 
+              (radius === 'NO_BEND' ? t("data.comparisonLabel") : `${radius} mm`)
             )
           ]}
           tableTitle="data.voltageTableTitle"
@@ -339,7 +366,10 @@ export const ExperimentContent = ({
       return (
         <MeasurementsTable
           experiment={experiment2Data || {}}
-          headers={["", ...(experiment2Data?.angles || []).map((angle: string) => `${angle}° [V]`)]}
+          headers={[
+            t("data.angleColumnLabel"),
+            ...(experiment2Data?.angles || []).map((angle: string) => `${angle}°`)
+          ]}
           tableTitle="data.intensityTableTitle"
           tableLabel="data.table3Label"
           t={t}
@@ -350,7 +380,10 @@ export const ExperimentContent = ({
     return (
       <MeasurementsTable
         experiment={experiment3Data || {}}
-        headers={["", ...(experiment3Data?.temperatures || []).map((temp: string) => `${temp}°C [V]`)]}
+        headers={[
+          t("data.temperatureColumnLabel"),
+          ...(experiment3Data?.temperatures || []).map((temp: string) => `${temp} °C`)
+        ]}
         tableTitle="data.temperatureTableTitle" 
         tableLabel="data.table5Label"
         t={t}
@@ -393,18 +426,22 @@ export const ExperimentContent = ({
             title={t("data.attenuationValues")}
             headers={
               [
-                "",
-                ...((experiment1Data.bendRadii ?? []).map((radius) =>
-                  (radius === 'NO_BEND' ? t("data.comparisonLabel") : `${radius} mm`) + " [dB]"
-                ))
+                t("data.bendRadiusColumnLabel"),
+                t("data.redAnalogLabel") + " [dB]",
+                t("data.greenAnalogLabel") + " [dB]",
+                t("data.redDigitalLabel") + " [dB]",
+                t("data.greenDigitalLabel") + " [dB]"
               ]
             }
-            rows={[
-              [t("data.redAnalogLabel"), ...(experiment1Data.attenuation?.redAnalog ?? [])],
-              [t("data.greenAnalogLabel"), ...(experiment1Data.attenuation?.greenAnalog ?? [])],
-              [t("data.redDigitalLabel"), ...(experiment1Data.attenuation?.redDigital || [])],
-              [t("data.greenDigitalLabel"), ...(experiment1Data.attenuation?.greenDigital || [])]
-            ]}
+            rows={
+              (experiment1Data.bendRadii ?? []).map((radius, index) => [
+                (radius === 'NO_BEND' ? t("data.comparisonLabel") : `${radius} mm`),
+                experiment1Data.attenuation?.redAnalog[index] ?? '',
+                experiment1Data.attenuation?.greenAnalog[index] ?? '',
+                experiment1Data.attenuation?.redDigital[index] ?? '',
+                experiment1Data.attenuation?.greenDigital[index] ?? ''
+              ])
+            }
             tableLabel={t("data.table2Label")}
           />
         </SectionContainer>
@@ -433,16 +470,22 @@ export const ExperimentContent = ({
             title={t("data.attenuationValues")}
             headers={
               [
-                "",
-                ...((experiment2Data.angles ?? []).map((angle) => `${angle}° [dB]`))
+                t("data.angleColumnLabel"),
+                t("data.redAnalogLabel") + " [dB]",
+                t("data.greenAnalogLabel") + " [dB]",
+                t("data.redDigitalLabel") + " [dB]",
+                t("data.greenDigitalLabel") + " [dB]"
               ]
             }
-            rows={[
-              [t("data.redAnalogLabel"), ...(experiment2Data.attenuation?.redAnalog ?? [])],
-              [t("data.greenAnalogLabel"), ...(experiment2Data.attenuation?.greenAnalog ?? [])],
-              [t("data.redDigitalLabel"), ...(experiment2Data.attenuation?.redDigital || [])],
-              [t("data.greenDigitalLabel"), ...(experiment2Data.attenuation?.greenDigital || [])]
-            ]}
+            rows={
+              (experiment2Data.angles ?? []).map((angle, index) => [
+                `${angle}°`,
+                experiment2Data.attenuation?.redAnalog[index] ?? '',
+                experiment2Data.attenuation?.greenAnalog[index] ?? '',
+                experiment2Data.attenuation?.redDigital[index] ?? '',
+                experiment2Data.attenuation?.greenDigital[index] ?? ''
+              ])
+            }
             tableLabel={t("data.table4Label")}
           />
         </SectionContainer>
