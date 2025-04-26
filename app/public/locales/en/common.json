@@ -28,7 +28,7 @@
     "planExistsError": "A plan with this name already exists",
     "planLoadError": "Plan load error",
     "planSelectRequired": "Select a plan to load",
-    "invalidCredentials": "Invalid credentials"
+    "invalidCredential": "Invalid credential"
   },
   "info": {
     "planSaved": "Plan successfully saved",

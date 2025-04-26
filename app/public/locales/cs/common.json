@@ -28,7 +28,7 @@
     "planExistsError": "Plán s tímto názvem již existuje",
     "planLoadError": "Chyba při načítání plánu",
     "planSelectRequired": "Vyberte plán k načtení",
-    "invalidCredentials": "Neplatné přihlašovací údaje"
+    "invalidCredential": "Neplatné přihlašovací údaje"
   },
   "info": {
     "planSaved": "Plán byl úspěšně uložen",
