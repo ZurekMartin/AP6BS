@@ -201,7 +201,7 @@
     "sensitivityRange": "Sensitivity Range (PCB jumper)",
     "photoDetectorGain": "Photodetector Gain",
     "outputSignalLevel": "Output Signal Level Selection",
-    "EMONA_TIMS": "EMONA TIMS 301C - PC enabled",
+    "EMONA_TIMS": "EMONA TIMS-301C - PC enabled",
     "NOTEBOOK": "Notebook with USB port",
     "AUDIO_OSCILLATOR": "AUDIO OSCILLATOR",
     "FIBER_OPTIC_TX_RED": "FIBER OPTIC TX (RED)",
