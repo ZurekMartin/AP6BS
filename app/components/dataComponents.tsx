@@ -417,7 +417,7 @@ export const ExperimentContent = ({
       <>
         <FormulaBox
           title={t("data.attenuationFormula")}
-          formula={`<span style='font-style:italic'>${t("data.lossLabel")} = -20 &middot; Log(<span style='display:inline-block;vertical-align:middle;text-align:center;margin:0 3px'><span style='display:block;border-bottom:1px solid;padding:0 2px'>V<sub>2</sub></span><span style='display:block;padding:0 2px'>V<sub>1</sub></span></span>)</span>`}
+          formula={`<span style='font-style:italic'>${t("data.lossLabel")} = -20 Log(<span style='display:inline-block;vertical-align:middle;text-align:center;margin:0 3px'><span style='display:block;border-bottom:1px solid;padding:0 2px'>V<sub>2</sub></span><span style='display:block;padding:0 2px'>V<sub>1</sub></span></span>)</span>`}
           legend={t("data.attenuationFormulaLegend")}
         />
         
