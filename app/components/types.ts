@@ -182,7 +182,7 @@ export interface FormulaBoxProps {
 
 export interface ModuleSettings {
   audioOscillator: {
-    frequency: number;
+    frequency: string;
   };
   fiberOpticTx: {
     txGain: string;

@@ -135,7 +135,7 @@ export const experiment1Data = {
     
     equipmentSettings: {
         audioOscillator: {
-            frequency: 1000
+            frequency: '1 000'
         },
         fiberOpticTx: {
             txGain: 'LO',
@@ -184,7 +184,7 @@ export const experiment2Data = {
     
     moduleSettings: {
         audioOscillator: {
-            frequency: 1000
+            frequency: '1 000'
         },
         fiberOpticTx: {
             txGain: 'LO',
@@ -239,7 +239,7 @@ export const experiment3Data = {
     
     equipmentSettings: {
         audioOscillator: {
-            frequency: 1000
+            frequency: '1 000'
         },
         fiberOpticTx: {
             txGain: 'LO',
