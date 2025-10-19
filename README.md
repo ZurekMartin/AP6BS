@@ -2,9 +2,8 @@
 
 Webová aplikace vytvořená v rámci předmětu AP6BS
 
-## Odkaz na aplikaci
-
-Aplikace je dostupná online: [https://ap6bs.vercel.app/](https://ap6bs.vercel.app/)
+## Bakalářská práce
+Bakalářská práce oboru SWI
 
 ### Funkcionalita
 
